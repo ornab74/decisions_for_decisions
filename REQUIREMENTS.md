@@ -23,12 +23,14 @@ Each Linux test runs two fresh 28-scenario GUI scans, two individual scene scans
 
 | CPU test | Peak GUI + worker | Peak TUI + worker | GUI scan after loading | TUI scan including load |
 |---|---:|---:|---:|---:|
-| [Linux x64, FP32](https://github.com/ornab74/decisions_for_decisions/actions/runs/53092343663/job/164406536847) | 3,149.1 MiB | 3,069.7 MiB | 57.37 s and 57.40 s | 65.38 s |
-| [Linux ARM64, FP32](https://github.com/ornab74/decisions_for_decisions/actions/runs/53092343663/job/164406536519) | 3,395.7 MiB | 3,354.1 MiB | 75.54 s and 74.85 s | 78.96 s |
-| [Windows x64, BF16](https://github.com/ornab74/decisions_for_decisions/actions/runs/53092111489/job/164405778614) | Unmeasured | Unmeasured | 28.25 s | 34.76 s |
+| [Linux x64, FP32](results/v2-linux-x64.json) | 3,093.4 MiB | 2,996.3 MiB | 93.58 s and 94.50 s | 100.42 s |
+| [Linux ARM64, FP32](results/v2-linux-arm64.json) | 3,380.7 MiB | 3,375.5 MiB | 69.67 s and 69.51 s | 74.48 s |
+| [Windows x64, FP32](https://github.com/ornab74/decisions_for_decisions/actions/runs/53093369377/job/164409792125) | Unmeasured | Unmeasured | 75.74 s | 87.70 s |
 | [Local Debian x64, BF16](results/linux-llama-local.json) | 2,169.5 MiB | 2,125.3 MiB | 237.13 s and 286.41 s | 322.35 s |
 
-The first three rows are pre-release native checks on different GitHub runners. The GitHub Linux startup times were 8.16 seconds on x64 and 5.80 seconds on ARM64. The Windows TUI reported 28.3 seconds for the model pass itself. Differences include hardware, chosen floating-point path, file cache and host load. These timings cannot isolate an operating-system effect. The final tagged Linux release also provides per-architecture benchmark JSON files with CPU and artifact information.
+The first three rows are installed builds from the [v2.0.0 release workflow](https://github.com/ornab74/decisions_for_decisions/actions/runs/53093369377). Linux GUI startup took 7.77 seconds on x64 and 5.51 seconds on ARM64. The Windows TUI reported 77.6 seconds for inference and 87.70 seconds for the destination request, including model load. The Linux TUI measurements additionally cover process launch and shutdown.
+
+The CPU, selected numerical precision, file cache and background load affect performance. On other runners a [pre-release Windows x64 BF16 run](https://github.com/ornab74/decisions_for_decisions/actions/runs/53092111489/job/164405778614) took 28.25 seconds per GUI forward pass. Earlier [Linux x64](https://github.com/ornab74/decisions_for_decisions/actions/runs/53092343663/job/164406536847) and [Linux ARM64](https://github.com/ornab74/decisions_for_decisions/actions/runs/53092343663/job/164406536519) runs peaked at 3,149.1 and 3,395.7 MiB respectively. These comparisons cannot isolate an operating-system effect.
 
 The fourth row records a separate pre-release build on a shared Xeon Platinum 8573C with a four-CPU quota and 16 GiB memory limit. Other checks ran concurrently. Startup took 40.79 seconds. The GUI process alone peaked at 74.4 MiB, while its worker peaked at 2,097.9 MiB. Their individual peaks occurred at different times. The full run produced three distinct destination execution IDs. The [measurement log](results/linux-llama-local.json) includes the hashes of that build and timestamps for both GUI scans.
 
@@ -41,11 +43,13 @@ The fourth row records a separate pre-release build on a shared Xeon Platinum 85
 | Training and calibration report | 29,403 bytes |
 | **Weight directory total** | **7,236,196,898 bytes, about 6.74 GiB** |
 | Linux x64 private CPU Python and libraries in the local test | About 1.01 GiB allocated |
-| Extracted Linux x64 application in the local test | About 147 MiB allocated |
+| Extracted v2.0.0 Linux x64 application | 167.2 MiB allocated |
+| Extracted v2.0.0 Linux ARM64 application | 158.4 MiB allocated |
+| Linux ARM64 private CPU Python and libraries | About 854 MiB allocated |
 | CPU setup allowance including transfer and installation space | 12 GB free |
 | NVIDIA setup allowance including CUDA libraries | 26 GB free |
 
-These figures use GB for decimal bytes and GiB for binary bytes. The weights are identical across devices. Installing both engines adds runtime files but needs only one model directory. On Linux, a per-user installation and a retained extracted archive occupy separate space. The download staging file is on the same filesystem as its final destination. Verify available space on **both drives** when the models and runtime are in different locations. Choose a filesystem that supports files larger than 4 GiB.
+Using model file sizes plus allocated application and runtime space, the installed CPU stack totaled about **8.50 GB on Linux x64** and **8.30 GB on Linux ARM64**, excluding the downloaded archive. These figures use GB for decimal bytes and GiB for binary bytes. The weights are identical across devices. Installing both engines adds runtime files but needs only one model directory. On Linux, a per-user installation and a retained extracted archive occupy separate space. The download staging file is on the same filesystem as its final destination. Verify available space on **both drives** when the models and runtime are in different locations. Choose a filesystem that supports files larger than 4 GiB.
 
 ## What the CPU holds in memory
 

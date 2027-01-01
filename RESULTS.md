@@ -6,6 +6,21 @@ The [CPU report](results/llama-local-cpu.json) compares two fresh passes on the 
 
 At the historical Seattle time the new calculation returned Low, with shares of 60.9% Low, 20.7% Medium and 18.4% High. The three complete examples produced Low, Medium and High. The fourth was withheld. The [comparison script](scripts/check_local.py) finishes inference before it reads the archived scores. These are fidelity measurements on simulated scenes.
 
+### Which operations ran during a scan?
+
+The [CPU operation trace](results/llama-forward-trace.json) records a separate scan using the same inference code as the worker. A PyTorch observer recorded the actual calls to linear layers and scaled dot-product attention. It checked all 32 blocks in order, independently of the progress messages and receipt. The observer does not read the H200 predictions. The following counts apply to one batch of 28 scenarios and 25 field probes.
+
+| Operation | Calls |
+|---|---:|
+| Causal attention across 32 heads | 32 |
+| 4,096 by 4,096 query, key, value and output matrices | 128 |
+| 11,008 by 4,096 feed-forward matrices | 64 |
+| 4,096 by 11,008 feed-forward matrices | 32 |
+
+The 4,096 by 4,096 matrix used on the last 28 scene vectors matched all 16,777,216 FP32 entries of `base.blocks.31.w.attention_wo` in the H200 checkpoint. Of these, 16,777,200 differed from the original base projection decoded at training precision. The selector gave mean risk weights of 24.05% to the lexical expert, 29.83% to context, 11.36% to the final semantic readout and 34.75% to the field expert. Those weights describe one batch and are not measures of causal importance or accuracy.
+
+To repeat this test from a [source installation](LOCAL_SETUP.md#5-source-installation) with PyTorch, run `python scripts/audit_forward.py --device cpu --models /path/to/models`. The [script](scripts/audit_forward.py) accepts `--device cuda` for a GPU test. It raises an error for missing blocks, unexpected devices or a projection that differs from the trained checkpoint. Use [check_local.py](scripts/check_local.py) separately for comparison with the H200 reference.
+
 ## Destination study with observed pavement
 
 The frozen destination-only model predicted **Low at all 411 eligible Finnish stations** in a single winter check. It matched 12 of 411 derived pavement bands (2.92%) and missed all 162 High bands. Always Medium matched 237 of 411. The local control made the same categorical predictions. Road surface categories are a proxy and cannot measure a person's travel risk. [Protocol](results/FIELD_PROTOCOL.md) · [Scores](results/field-scores.json) · [Input sensitivity after the test](results/sensitivity.json)

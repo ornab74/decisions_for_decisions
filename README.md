@@ -7,7 +7,7 @@ Enter a destination or five observations. Every valid scan runs the original **L
 > [!WARNING]
 > A destination band describes **simulated scenarios**. It cannot establish current road conditions or a safe route. In a prospective winter test the destination system predicted Low at every eligible site and missed all 162 High pavement bands. Do not use these results for driving decisions or vehicle control.
 
-[Download v2.0.0](https://github.com/ornab74/decisions_for_decisions/releases/tag/v2.0.0) · [Setup and troubleshooting](LOCAL_SETUP.md) · [RAM and disk](REQUIREMENTS.md) · [CPU verification](results/llama-local-cpu.json) · [Original H200 backup](backup/README.md) · [Research paper](#paper)
+[Download v2.0.0](https://github.com/ornab74/decisions_for_decisions/releases/tag/v2.0.0) · [Setup and troubleshooting](LOCAL_SETUP.md) · [RAM and disk](REQUIREMENTS.md) · [CPU verification](results/llama-local-cpu.json) · [Layer and weight trace](RESULTS.md#which-operations-ran-during-a-scan) · [Original H200 backup](backup/README.md) · [Research paper](#paper)
 
 | Platform | Download | First launch |
 |---|---|---|
@@ -23,6 +23,10 @@ Check the [package hashes](https://github.com/ornab74/decisions_for_decisions/re
 2. In **Destination**, enter `Seattle, WA` or another place. The app resolves it locally, runs 28 simulated scenes and combines their risk scores using the spatial model. On CPUs this can take several minutes. The interface shows layer progress.
 3. Open **Models** to inspect the processor, scan ID, prompt count, token count and inference time. Repeating the same scan runs all 32 layers again. The model file may stay open across scans.
 4. In **Scene lab**, try **Rain** and **Incomplete**. The first exercises all four decision experts. The second demonstrates abstention. **Surface lattice** is a separate two-frame motion experiment.
+
+![Linux desktop after one local CPU scan of 28 Seattle scenarios](docs/local-destination.png)
+
+*One Linux CPU scan under load.* The [progress screen](docs/local-progress.png) shows layer 8 during inference. The [Models tab](docs/local-models.png) shows 53 prompts, 2,178 input tokens, all 32 layers and the same scan ID that starts with `2ca16807` in the result. The NAZA selection identifies the input format. This standalone window runs its own local worker.
 
 ### Start in the terminal
 
@@ -44,7 +48,7 @@ The original training run updated a dense 4,096 × 4,096 final attention output 
 
 The local CPU implementation matched all 28 original H200 risk choices and all 28 surface and visibility choices in a [comparison of fresh forward passes](results/llama-local-cpu.json). The maximum absolute risk score difference was 0.00002294 or less. That comparison checks numerical fidelity. The [field evaluation](RESULTS.md) addresses a different question about observed pavement. Hardware validation for the new CUDA path remains open.
 
-**Upgrading from 1.0.0** · The old 78 MiB figure measured an earlier app with saved destination scores and a separate small scene model. It does not describe the 7B runtime. Install the v2 engine and weights even if you previously used v1. During native CPU tests the combined GUI and worker peaked at 3,149 MiB on Linux x64 and 3,396 MiB on Linux ARM64. See [full measurements and limits](REQUIREMENTS.md).
+**Upgrading from 1.0.0** · The old 78 MiB figure measured an earlier app with saved destination scores and a separate small scene model. It does not describe the 7B runtime. Install the v2 engine and weights even if you previously used v1. In the tagged v2.0.0 CPU tests the combined GUI and worker peaked at 3,093 MiB on Linux x64 and 3,381 MiB on Linux ARM64. See [full measurements and limits](REQUIREMENTS.md).
 
 <a id="paper"></a>
 

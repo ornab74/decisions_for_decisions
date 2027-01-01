@@ -1,0 +1,137 @@
+{
+  "release": "https://github.com/ornab74/decisions_for_decisions/releases/tag/v2.0.0",
+  "tag": "v2.0.0",
+  "downloaded_files": 17,
+  "downloaded_bytes": 307563172,
+  "packages": {
+    "RoadReview-2.0.0-Linux-arm64.tar.gz": {
+      "internal_files_checked": 1119,
+      "matching_worker_sources": 10,
+      "cuda_and_cpu_lockfiles_match": true,
+      "archived_scores_or_alternate_model_files": false,
+      "benchmark_matches_archive": true,
+      "distinct_destination_scans": 3
+    },
+    "RoadReview-2.0.0-Linux-x64.tar.gz": {
+      "internal_files_checked": 1120,
+      "matching_worker_sources": 10,
+      "cuda_and_cpu_lockfiles_match": true,
+      "archived_scores_or_alternate_model_files": false,
+      "benchmark_matches_archive": true,
+      "distinct_destination_scans": 3
+    },
+    "RoadReview-2.0.0-Windows-x64-portable.zip": {
+      "internal_files_checked": 1696,
+      "matching_worker_sources": 10,
+      "cuda_and_cpu_lockfiles_match": true,
+      "archived_scores_or_alternate_model_files": false
+    }
+  },
+  "workflow": "https://github.com/ornab74/decisions_for_decisions/actions/runs/53093369377",
+  "source_commit": "b98d8a110a4985a028b98d11c4584f56329d1bb973c8425783b566f8c4922d6d",
+  "assets": {
+    "LICENSE": {
+      "bytes": 7023,
+      "sha256": "f28d05612fee8ef09283d4e755c468080b13d1cd92c9ae1aa52c84b075799e23"
+    },
+    "LOCAL_SETUP.md": {
+      "bytes": 18437,
+      "sha256": "4090abcec59eac48b5c94db62c6e9824d82eda8b241b4bce9818f9c887cd163d"
+    },
+    "Notice": {
+      "bytes": 113,
+      "sha256": "a8289f73f0ed7772a5feeb0693894cc7e0c99f1cb7cc0b1a81d336f8864d1b9b"
+    },
+    "REQUIREMENTS.md": {
+      "bytes": 9871,
+      "sha256": "984721d78c62ed24c0834414920f535ffc09320118247c72eb7ddf9b4e8c0628"
+    },
+    "Research-paper.md": {
+      "bytes": 171624,
+      "sha256": "27b07e3196ea3a9ed63e86bee29711a01e0dffc28b88fd865150e737db03e7fc"
+    },
+    "RoadReview-2.0.0-Linux-arm64-benchmark.json": {
+      "bytes": 5769,
+      "sha256": "bfbd37dbce6c67e9f6f2970b87b29ce403019270960e11a84147ad4715d3b404"
+    },
+    "RoadReview-2.0.0-Linux-arm64.tar.gz": {
+      "bytes": 67036990,
+      "sha256": "f61be1c4f8eb3c026463aaf534c8eb32c6accabfa6a94efae174fe4fffec726a"
+    },
+    "RoadReview-2.0.0-Linux-x64-benchmark.json": {
+      "bytes": 5803,
+      "sha256": "06629b856426ed9405076e21c258480a21c1be243ede7c40042cc92d42a63f94"
+    },
+    "RoadReview-2.0.0-Linux-x64.tar.gz": {
+      "bytes": 71689289,
+      "sha256": "0c14b7d6115afe72cfabca554bca9540e22e56193fd741b50476f870f1ab1b8d"
+    },
+    "RoadReview-2.0.0-Windows-x64-portable.zip": {
+      "bytes": 51745997,
+      "sha256": "6e1d17c233c1c7dc826e7f9b5f46faa204e8ee4e00d5ed09b2d476ae775da964"
+    },
+    "RoadReview-2.0.0-Windows-x64-setup.exe": {
+      "bytes": 37795355,
+      "sha256": "1b287bed36682471fb8ba410a41a29fcb9a9098fa9dc01690bc220783cc1f7d9"
+    },
+    "RoadReview-source.zip": {
+      "bytes": 79061255,
+      "sha256": "770020bdd24bc78fb323d27e4b638080ed1d118f6826665b7224b8e43de90002"
+    },
+    "SHA256SUMS": {
+      "bytes": 1258,
+      "sha256": "a0fa35300f633713b403dbb0fb7400590767073a3eda98de0d6bbcf62403838d"
+    },
+    "SHA256SUMS.base": {
+      "bytes": 76,
+      "sha256": "23ceb09a95ed39c055b0ab6a8479b4f2d3d9f351334d8e8e66a2a5a6683c6fc9"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 1431,
+      "sha256": "931bacd5de6ebbfaf15cf84509d3f700f41fffcaf2aaed89d2b82a06ebd2aaf1"
+    },
+    "USE_POLICY.md": {
+      "bytes": 4766,
+      "sha256": "7c23fb36d80141c4ab8cdbb61ee4790102ebd2bf7aeff414453177d4f2110e5d"
+    },
+    "weights.py": {
+      "bytes": 8115,
+      "sha256": "d01102f22fcb5eb977395d2925bf289392b0c2d5561b2028554bd3e35061e82a"
+    }
+  },
+  "source_files_verified_against_tag": 144,
+  "windows_installer_cpu": {
+    "job": "https://github.com/ornab74/decisions_for_decisions/actions/runs/53093369377/job/164409792125",
+    "dtype": "float32",
+    "gui": {
+      "scan_id": "daa8f987e0c4320ba122e524",
+      "inference_ms": 75742.4,
+      "layers": 32,
+      "scenes": 28,
+      "input_tokens": 2178,
+      "prompts": 53
+    },
+    "tui": {
+      "scan_id": "11a01ee84ab2e305e4b253e3",
+      "inference_seconds_rounded": 77.6,
+      "destination_seconds": 87.7,
+      "layers": 32,
+      "scenes": 28,
+      "input_tokens": 2178
+    }
+  },
+  "linux_cpu": {
+    "x64": {
+      "job": "https://github.com/ornab74/decisions_for_decisions/actions/runs/53093369377/job/164409792231",
+      "report": "v2-linux-x64.json"
+    },
+    "arm64": {
+      "job": "https://github.com/ornab74/decisions_for_decisions/actions/runs/53093369377/job/164409791917",
+      "report": "v2-linux-arm64.json"
+    }
+  },
+  "cuda": {
+    "verified": "Pinned wheel resolution on all three build runners and rejection when no GPU is available.",
+    "hardware_execution_tested": false
+  }
+}

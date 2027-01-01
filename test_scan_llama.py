@@ -71,6 +71,36 @@ class PrefixAttention(unittest.TestCase):
         with self.assertRaises(ValueError):
             scan_llama.select_device("h200-replay")
 
+    def test_forward_audit_counts_only_backbone_shapes(self):
+        from scripts.audit_forward import ForwardTrace
+
+        with ForwardTrace() as observed:
+            x = torch.ones(1, 32, 1, 128)
+            y = torch.nn.functional.scaled_dot_product_attention(x, x, x)
+            # Use meta tensors to check shape accounting without allocating 172 MiB.
+            a = torch.empty((16, 4096), device="meta")
+            w = torch.empty((11008, 4096), device="meta")
+            torch.nn.functional.linear(a, w)
+            torch.nn.functional.linear(a, w[:12])
+        self.assertEqual(observed.events, ["attention", "expand"])
+        torch.testing.assert_close(x, y)
+
+    def test_forward_audit_rejects_a_skipped_layer_or_wrong_projection(self):
+        from scripts.audit_forward import BLOCK, ForwardTrace
+
+        observed = ForwardTrace()
+        observed.devices.add("cpu")
+        observed.final = torch.ones(3, 3)
+        observed.events = BLOCK * 31
+        with self.assertRaisesRegex(RuntimeError, "operator trace"):
+            observed.check(observed.final, "cpu")
+        observed.events.extend(BLOCK)
+        with self.assertRaisesRegex(RuntimeError, "projection"):
+            observed.check(torch.zeros_like(observed.final), "cpu")
+        with self.assertRaisesRegex(RuntimeError, "operator trace"):
+            observed.check(observed.final, "cuda")
+        observed.check(observed.final, "cpu")
+
     def test_dense_trained_projection_is_present(self):
         weights = torch.load("h200/model.pt", map_location="cpu", weights_only=True)
         self.assertEqual(sum(p.numel() for p in weights.values()), 18837072)

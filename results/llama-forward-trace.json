@@ -1,0 +1,42 @@
+{
+  "purpose": "Forward-pass audit on 28 simulated scenarios. No historical score file is read.",
+  "device": "cpu",
+  "torch": "2.16.0+cpu",
+  "input_sha256": {
+    "h200/report.json": "63c7f9ce1135e6ccc52d900d5c4cd9db187f0534fbb7e9856eb9545c1da9bef5",
+    "h200/model.pt": "814bcef3e5cd26a6b3ced7c123f53dec4255ef120fd3c6d262eaefb423b7ced7",
+    "llama.bin": "3bfdde943555c78294626a6ccd40184162d066d39774bd2c98dae24943d32cc3"
+  },
+  "measured_calls": {
+    "attention": 32,
+    "linear_4096x4096": 128,
+    "linear_11008x4096": 64,
+    "linear_4096x11008": 32
+  },
+  "ordered_block_sequence_verified": true,
+  "projection": {
+    "name": "base.blocks.31.w.attention_wo",
+    "values": 16777216,
+    "different_from_bf16_base": 16777200,
+    "raw_float32_sha256": "b05a2876895b8d1e03f563500c5ebc3a165e310b9d77bc5bf0fbbee0b3419506",
+    "checkpoint_tensor_equal": true
+  },
+  "mean_risk_selector_weight": {
+    "lexical": 0.24054252281452396,
+    "context": 0.29833819238202913,
+    "semantic": 0.11357307292405024,
+    "fields": 0.34754621556827
+  },
+  "inference": {
+    "prompts": 53,
+    "input_tokens": 2178,
+    "prefix_nodes": 1014,
+    "dtype": "bfloat16",
+    "storage": "streamed",
+    "scan_id": "945739b13becc749b16f72d3",
+    "layers": 32,
+    "scenes": 28,
+    "device": "cpu",
+    "elapsed_ms": 364675.3
+  }
+}
