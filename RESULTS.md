@@ -99,6 +99,14 @@ The mean difference in loss, nearby minus full, was +0.0220 nats. The central 95
 
 [Training report](spatial/report.json) · [Exact training and evaluation data](spatial/training.json.gz) · [Published head](spatial/head.npz) · [Code and limitations](docs/SPATIAL.md)
 
+## Release verification for 3.0.0
+
+All three [native CPU jobs and publication](https://github.com/ornab74/decisions_for_decisions/actions/runs/53112599169) passed. We downloaded all 18 [public release files](https://github.com/ornab74/decisions_for_decisions/releases/tag/v3.0.0) and verified GitHub's digests and the checksum manifest. We compared 186 source files and all ten files in the spatial archive against the tagged commit. The [independent verification record](results/release-3.0.0.json) covers 1,701 Windows portable files, 1,125 Linux x64 files and 1,124 Linux ARM64 files. It also checks the worker source, engine locks, spatial classifier and Linux benchmark records. See [performance and memory measurements](REQUIREMENTS.md#published-linux-cpu-builds).
+
+We also ran a NAZA-format London request through the installed Linux x64 terminal release. The [installed release record](results/v3-installed-london.json) matches the [desktop run](results/v3-desktop/london.json) across all 486 logits and both central hidden-state hashes. The two runs have distinct scan IDs. This verifies reproducibility for that input on this CPU.
+
+---
+
 The following historical tests used other targets or interfaces. The field test below cannot be transferred to the version 3 queue estimate. There is no field accuracy estimate for version 3.
 
 ## Archived version 2 local Llama 2 7B inference

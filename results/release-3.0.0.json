@@ -1,0 +1,133 @@
+{
+  "release": "https://github.com/ornab74/decisions_for_decisions/releases/tag/v3.0.0",
+  "tag": "v3.0.0",
+  "source_commit": "644a52e5fbb2c3a591908143ed792e620077fb18138cb1cdb6c33149a8fa18c4",
+  "workflow": "https://github.com/ornab74/decisions_for_decisions/actions/runs/53112599169",
+  "downloaded_files": 18,
+  "downloaded_bytes": 309192451,
+  "assets": {
+    "LICENSE": {
+      "bytes": 7023,
+      "sha256": "f28d05612fee8ef09283d4e755c468080b13d1cd92c9ae1aa52c84b075799e23"
+    },
+    "LOCAL_SETUP.md": {
+      "bytes": 22452,
+      "sha256": "dfadcbf425e132abe18b5e5177701806912b7debc215c2a335161e0500f9ef39"
+    },
+    "Notice": {
+      "bytes": 113,
+      "sha256": "a8289f73f0ed7772a5feeb0693894cc7e0c99f1cb7cc0b1a81d336f8864d1b9b"
+    },
+    "REQUIREMENTS.md": {
+      "bytes": 9645,
+      "sha256": "d265617e93d1114f81eade80359e4d1e59cc78cb8e9ebd4087a778fbb8e635d7"
+    },
+    "Research-paper.md": {
+      "bytes": 178488,
+      "sha256": "2ccaf0d43a674118d6f8fe610639dc28179b72ec72d1e3bc8df59e3796e5fc7f"
+    },
+    "RoadReview-3.0.0-Linux-arm64-benchmark.json": {
+      "bytes": 13239,
+      "sha256": "ae9a95cf34bedc0eba7dfb900f60aed1d9c9503eac39e044c333d26e295a5cae"
+    },
+    "RoadReview-3.0.0-Linux-arm64.tar.gz": {
+      "bytes": 67135180,
+      "sha256": "0ff0552c83406eb0edbeb1c6f76eb9e52d39139c547a154bf76fd55712e57c91"
+    },
+    "RoadReview-3.0.0-Linux-x64-benchmark.json": {
+      "bytes": 13255,
+      "sha256": "35d44317f0a5b78e07578f10141b0dc2a3a3220ba8737483b96cf99c8960224c"
+    },
+    "RoadReview-3.0.0-Linux-x64.tar.gz": {
+      "bytes": 71774891,
+      "sha256": "80eb8a4c727aff92e9c61b2894de2a5216a53ae333624e0e214d4367c909c746"
+    },
+    "RoadReview-3.0.0-Windows-x64-portable.zip": {
+      "bytes": 51836513,
+      "sha256": "137f311c31efc53817af93b78785b265755983d12106bd802526cd3deb9fe3c8"
+    },
+    "RoadReview-3.0.0-Windows-x64-setup.exe": {
+      "bytes": 37879680,
+      "sha256": "3410d283d6fd435250144fcea7a27d8acf7a1273f4d94f05f45d907e7e3b782a"
+    },
+    "RoadReview-source.zip": {
+      "bytes": 80086630,
+      "sha256": "c513dfb0ff1c5449013c74cf5ac4ae236d56c2843bccbe7e76a1e270f38b5544"
+    },
+    "RoadReview-spatial.zip": {
+      "bytes": 218822,
+      "sha256": "c45887bec16a0a5c2b82eca56881003cce84ce377346285bb26b8701a41940b8"
+    },
+    "SHA256SUMS": {
+      "bytes": 1518,
+      "sha256": "ee57b1a5d1bbdcb98ed139ada806dc870fb21d7869caae8c9fb836190383ac59"
+    },
+    "SHA256SUMS.base": {
+      "bytes": 76,
+      "sha256": "23ceb09a95ed39c055b0ab6a8479b4f2d3d9f351334d8e8e66a2a5a6683c6fc9"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 1520,
+      "sha256": "d70be2aeb041cd9509472406372af5f4ee407ee5bef058b70e0ed83301fcf91d"
+    },
+    "USE_POLICY.md": {
+      "bytes": 4766,
+      "sha256": "7c23fb36d80141c4ab8cdbb61ee4790102ebd2bf7aeff414453177d4f2110e5d"
+    },
+    "weights.py": {
+      "bytes": 8640,
+      "sha256": "c45a56bf564dea2541eb702ef8b81ab7a552289655624b289cbd1f3ac5786334"
+    }
+  },
+  "packages": {
+    "RoadReview-3.0.0-Windows-x64-portable.zip": {
+      "internal_files_checked": 1701,
+      "matching_worker_sources": 13,
+      "cuda_and_cpu_lockfiles_match": true,
+      "included_spatial_classifier_sha256": "e26d83988c803bbd6ca4f3ae255471693e54b33e8000d786a903d04f6c338038",
+      "includes_training_dataset_or_alternate_model": false
+    },
+    "RoadReview-3.0.0-Linux-x64.tar.gz": {
+      "internal_files_checked": 1125,
+      "matching_worker_sources": 13,
+      "cuda_and_cpu_lockfiles_match": true,
+      "included_spatial_classifier_sha256": "e26d83988c803bbd6ca4f3ae255471693e54b33e8000d786a903d04f6c338038",
+      "includes_training_dataset_or_alternate_model": false,
+      "benchmark_matches_archive": true,
+      "distinct_destination_scans": 3,
+      "distinct_gui_hidden_states": 2,
+      "summary": {
+        "gui_peak_mib": 2132.4,
+        "tui_peak_mib": 2115.4,
+        "gui_load_ms": 5111.71,
+        "gui_scan_ms": [
+          7216.26,
+          6982.13
+        ],
+        "tui_with_load_ms": 11793.41
+      }
+    },
+    "RoadReview-3.0.0-Linux-arm64.tar.gz": {
+      "internal_files_checked": 1124,
+      "matching_worker_sources": 13,
+      "cuda_and_cpu_lockfiles_match": true,
+      "included_spatial_classifier_sha256": "e26d83988c803bbd6ca4f3ae255471693e54b33e8000d786a903d04f6c338038",
+      "includes_training_dataset_or_alternate_model": false,
+      "benchmark_matches_archive": true,
+      "distinct_destination_scans": 3,
+      "distinct_gui_hidden_states": 2,
+      "summary": {
+        "gui_peak_mib": 3223.4,
+        "tui_peak_mib": 3184.0,
+        "gui_load_ms": 6096.33,
+        "gui_scan_ms": [
+          19862.38,
+          19284.63
+        ],
+        "tui_with_load_ms": 24949.35
+      }
+    }
+  },
+  "source_files_matching_tag": 186,
+  "spatial_files_matching_tag": 10
+}

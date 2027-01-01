@@ -23,6 +23,19 @@ The Linux measurement runs a GUI simulation for Seattle, one for London, a Rain 
 
 See the [release benchmarks](https://github.com/ornab74/decisions_for_decisions/releases/tag/v3.0.0) for process memory, timing and file sizes. Both Linux architectures include an independent JSON log.
 
+### Published Linux CPU builds
+
+These are measurements of the installed 3.0.0 packages on the release runners. The GUI timings exclude initial loading. Terminal timing includes startup. The memory numbers sum each interface and its active worker. The installed figures include 7,236,196,898 model bytes and the allocated package, private Python and library directories. They exclude the download archive.
+
+| Release benchmark | GUI peak | Terminal peak | GUI Seattle | GUI London | Terminal Seattle | Installed |
+|---|---:|---:|---:|---:|---:|---:|
+| [Linux x64](https://github.com/ornab74/decisions_for_decisions/releases/download/v3.0.0/RoadReview-3.0.0-Linux-x64-benchmark.json) | 2,132.4 MiB | 2,115.4 MiB | 7.22 s | 6.98 s | 11.79 s | 8.51 GB |
+| [Linux ARM64](https://github.com/ornab74/decisions_for_decisions/releases/download/v3.0.0/RoadReview-3.0.0-Linux-arm64-benchmark.json) | 3,223.4 MiB | 3,184.0 MiB | 19.86 s | 19.28 s | 24.95 s | 8.32 GB |
+
+The x64 runner identified an AMD EPYC 9V45. The ARM runner did not report a CPU model. The [release verification](results/release-3.0.0.json) ties each log to its archive digest. The Windows installer also passed the GUI and terminal checks. We have no equivalent Windows memory measurement.
+
+### Local development host
+
 The [four-city Linux desktop session](results/v3-local-linux.json) used the local packaged x64 candidate with Tk 8.6 and a separate PyTorch 2.16 CPU worker using four threads and BF16. The combined peak was **2,141.1 MiB**, sampled every 200 ms from the two processes. The window alone reached 104.1 MiB. The worker's separate peak was 2,051.9 MiB. Their maxima occurred at different times. Wall times after loading were 134.68 s for London, 121.76 s for Sydney, 111.00 s for Seattle and 148.84 s for Tokyo.
 
 The local host was also doing an independent model audit during these scans. Its CPU quota was four cores. The other audit and scanner processes are excluded from the GUI memory figures and competed for CPU time. The locally built archive was 55.74 MiB and extracted to 136.5 MiB. The complete installed CPU stack used about **8.48 GB**, adding the actual model file lengths to allocated application, engine and Python space. This local candidate used a system Tk build for the desktop. The release workflow packages each target independently.
