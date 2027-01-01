@@ -1,0 +1,38 @@
+{
+  "registered": 529,
+  "eligible": 411,
+  "distributions": 2788,
+  "matched_bands": true,
+  "score_file_reproduced": true,
+  "max_absolute_error": 0.0,
+  "tolerance": 2e-06,
+  "eligible_min_time": "2027-01-01T04:03:17Z",
+  "eligible_max_time": "2027-01-01T04:09:55Z",
+  "surface_codes": {
+    "1": 12,
+    "2": 48,
+    "3": 113,
+    "4": 73,
+    "6": 127,
+    "7": 35,
+    "8": 3
+  },
+  "destination_shares": {
+    "min": [
+      0.5842840627368204,
+      0.21329887287962945,
+      0.1971190457137832
+    ],
+    "mean": [
+      0.5848770283300345,
+      0.21396489461891474,
+      0.20115807705105657
+    ],
+    "max": [
+      0.5895820814065873,
+      0.21404883160523455,
+      0.20166710565794507
+    ]
+  },
+  "airport_sha256": "1ffd63bd982414b993151015cd9036057ed8beb7f1924a7c82eaff60b8ac37b9"
+}
