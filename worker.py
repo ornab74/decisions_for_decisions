@@ -74,6 +74,8 @@ def run(models, device):
         try:
             if set(request) == {"grid", "request_id"}:
                 reply = predict.grid(request["grid"], progress)
+            elif set(request) == {"probe", "request_id"}:
+                reply = {"probe": predict.route_probe(request["probe"], progress)}
             elif set(request) == {"route_prompts", "request_id"}:
                 reply = predict.route_choices(request["route_prompts"], progress)
             elif set(request) == {"scenes", "request_id"}:

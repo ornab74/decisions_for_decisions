@@ -144,7 +144,7 @@ class Console:
         self.tabs.pack(fill="both", expand=True, padx=20, pady=(0, 2))
         trip = self.tabs.add("Destination")
         self.route_lab = None
-        if hasattr(client, "route_choices"):
+        if hasattr(client, "route_probe"):
             from route_tab import RouteTab
 
             route = self.tabs.add("Route lab")

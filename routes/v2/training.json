@@ -1,0 +1,34 @@
+{
+  "worlds": 3328,
+  "paths": 9984,
+  "fit_paths": 8736,
+  "fit_probes": 69888,
+  "input_draws": 48,
+  "label_draws": 384,
+  "validation_paths": 768,
+  "validation_raw48_mae": 4.39055,
+  "validation_smooth_mae": 3.97185,
+  "numpy": "2.3.5",
+  "torch": "2.16.0+cpu",
+  "simulation_only": true,
+  "plain": {
+    "best_epoch": 24,
+    "validation_mae": 2.2347
+  },
+  "full": {
+    "best_epoch": 18,
+    "validation_mae": 2.30501
+  },
+  "gate": {
+    "weights_pooled_nomination_challenge": [
+      0.3,
+      0.5,
+      0.2
+    ],
+    "calibration_paths": 384,
+    "check_paths": 96,
+    "check_mae": 2.27459,
+    "check_uniform_mae": 2.28086
+  },
+  "sha256": "16a0cf63c5f5ac2943531c8139e2f0c24514498036d6e54d6cd4e80dbee1ccad"
+}

@@ -95,6 +95,10 @@ def validate(report):
 
 
 def review(report):
+    if report.get("schema") == "route-experiment-v2":
+        from route_v2 import verify
+
+        return verify(report)
     validate(report)
     ctx = report["context"]
     maps, paths = build(ctx)

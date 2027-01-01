@@ -195,10 +195,15 @@ class LocalClient:
                 message = self.receive(mark)
                 if (
                     message.get("request_id") != request_id
-                    or path != list(range(1, 33))
+                    or path != list(range(1, 33)) * (2 if "probe" in payload else 1)
                     or self.status() != info
                 ):
                     raise RuntimeError("Incomplete local inference. No result issued.")
+                if "probe" in payload:
+                    from route_probe import check_probe
+
+                    check_probe(message["probe"], payload["probe"], info["engine"])
+                    return info, message
                 if "route_prompts" in payload:
                     stats = message["inference"]
                     logits = message["logits"]
@@ -241,6 +246,10 @@ class LocalClient:
                 self.close()
                 raise
             return info, message
+
+    def route_probe(self, rows):
+        info, message = self._execute({"probe": rows}, None)
+        return {**message["probe"], "backend": info}
 
     def route_choices(self, prompts):
         info, message = self._execute({"route_prompts": prompts}, None)

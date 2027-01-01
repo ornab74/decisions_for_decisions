@@ -60,6 +60,7 @@ for item in (
     *weights.BUNDLES["destination"],
     "portable/vision.npz",
     "routes/heads.npz",
+    "routes/v2/threshold.npz",
     "live_choices.json",
     "scenes.txt",
     "examples/incomplete.json",

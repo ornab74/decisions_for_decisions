@@ -5,8 +5,8 @@ import tkinter as tk
 import customtkinter as ctk
 
 from desktop import BG, COLORS, FONT, MINT, MUTED, button, label, panel
-from route_lab import scan
 from route_map import POLICIES
+from route_v2 import scan
 from route_world import EVENTS
 
 ROUTES = (MINT, "#8ac1ff", "#e8aaeb")
@@ -144,7 +144,7 @@ class RouteTab:
 
         def done(report):
             self.entry.configure(state="normal")
-            self.owner.ready(report["inference"]["passes"][1]["backend"])
+            self.owner.ready(report["inference"]["probe"]["backend"])
             self.show(report)
 
         def failed(err):
@@ -219,7 +219,7 @@ class RouteTab:
             text_color=COLORS[r["band"]],
         )
         self.control.configure(
-            text=f"No long links  {r['local_only']:.1f}     Classical  {r['classical_links']:.1f}     No selector  {r['no_selector']:.1f}"
+            text=f"No Llama  {r['no_llama']:.2f}     Plain  {r['no_wave_uniform']:.2f}     Smoothed  {r['smooth']:.1f}"
         )
         values = r["event_peaks"]
         self.where.configure(text="Peak intensity by event")
@@ -258,7 +258,7 @@ class RouteTab:
         )
         q = r["quantum"]
         self.diag.configure(
-            text=f"48-draw estimate  {r['mc48']:.1f}    •    Peak-only selector  {r['peak_selector']:.1f}\n5-qubit walk   •   entropy {q['entropy_bits']:.2f} bits   •   purity {q['purity']:.3f}\nClick the path to inspect a section. No actual roads are observed."
+            text=f"48-draw estimate  {r['mc48']:.1f}    •    Llama shift  {r['score'] - r['no_llama']:+.3f}\n13-qubit walk   •   site entropy {q['readout_bits']:.2f} bits\nClick the path to inspect a section. No actual roads are observed."
         )
 
     def plot(self, r, w, h):
@@ -276,13 +276,13 @@ class RouteTab:
             a, b = [r[k]["probability"] for k in ("quantum", "feedback_quantum")]
             top = max(a + b)
             titles = ("Initial site probability", "After Llama feedback")
-            note = f"Zone/site information   {q['zone_site_information_bits']:.3f} bits     •     Negativity   {q['negativity']:.3f}"
-            footer = "5-qubit simulation   /   32 sites   /   shared vertical scale"
+            note = f"Peak section   {q['peak']} → {r['feedback_quantum']['peak']}     •     Site entropy   {q['readout_bits']:.3f} bits"
+            footer = "13 qubits   /   8,192 amplitudes   /   shared vertical scale"
         else:
             a, b = ch["visibility"], [1 - v for v in ch["visibility"]]
             top = 1
             titles = ("Visibility", "Channel loss")
-            note = f"{ch['active']} of {ch['relays']} relays active     •     Bell CHSH   {self.result['bell']['sampled']:.3f}"
+            note = f"{ch['active']} of {ch['relays']} relays active     •     Min delay   {ch['one_way_min_s']:.1f} s"
             footer = (
                 "Simulated 1 AU shell   /   3 energy bins   /   no physical telemetry"
             )

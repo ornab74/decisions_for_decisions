@@ -502,6 +502,12 @@ def load(folder, base=None, *, device="auto", progress=None):
 
             return decode(model.base, prompts, progress)
 
+        def route_probe(rows, progress):
+            from route_probe import probe
+
+            return probe(model.base, rows, progress)
+
+        predict.route_probe = route_probe
         predict.route_choices = route_choices
         predict.grid = grid
     predict.many = many

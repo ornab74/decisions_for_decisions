@@ -99,7 +99,7 @@ class Terminal:
                 "Fixed simulation clock  ·  " + self.at.isoformat(timespec="minutes")
             )
         self.note("Enter a destination or /help. Try Seattle, WA or London, UK.")
-        if hasattr(self.client, "route_choices"):
+        if hasattr(self.client, "route_probe"):
             self.note("Use /route London UK for three simulated A-to-B corridors.")
 
     def bars(self, score):
@@ -230,7 +230,7 @@ class Terminal:
             self.client.configure(Path(folder), self.client.device)
             self.note(self.client.describe())
         elif s.partition(" ")[0] == "/route":
-            import route_lab
+            import route_v2 as route_lab
 
             query = s.partition(" ")[2].strip()
             if not query:

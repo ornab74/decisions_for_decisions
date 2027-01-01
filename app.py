@@ -65,6 +65,9 @@ def command_line(argv):
             p.add_argument("--origin")
             p.add_argument("--at", type=clock_arg)
             p.add_argument("--seed", type=int, default=42)
+            p.add_argument(
+                "--legacy", action="store_true", help="Use the original v1 route model"
+            )
             p.add_argument("--audit", action="store_true")
             p.add_argument("--json", action="store_true")
         if choice == "destination":
@@ -96,9 +99,11 @@ def command_line(argv):
 
 def package_test():
     import motion
+    import route_estimator
     import route_lab
 
     route_lab.weights()
+    route_estimator.bundle()
     from local_runtime import FROZEN, WORKER_FILES, lockfile, uv_path
     from weights import BUNDLES, verify_file
 
@@ -261,7 +266,10 @@ def main():
                 receipts=args.receipts,
             ).run()
         elif cmd == "route":
-            import route_lab
+            if args.legacy:
+                import route_lab
+            else:
+                import route_v2 as route_lab
 
             result = route_lab.scan(
                 client,
