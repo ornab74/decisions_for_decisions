@@ -73,5 +73,24 @@
       "diagnostic": "Starting local PyTorch  0/32\nValueError SHA-256 mismatch for <test-folder>/h200/model.pt",
       "fixture": "One bit flipped in a temporary copy of the checkpoint. A size-only placeholder for the base was never loaded."
     }
+  },
+  "signed_packaged_service": {
+    "device": "cpu",
+    "threads": 4,
+    "roadscanner_signed_status": "passed",
+    "request": "NAZA --road-review with Seattle, WA",
+    "scope": "Separate check against the downloaded Linux x64 binary running on loopback with --destination-mode simulation. No simultaneous GUI or terminal scan.",
+    "requested_scenarios": 28,
+    "input_tokens": 2178,
+    "layers": 32,
+    "scan_id": "52f7a78028f73391e25ad6c3",
+    "request_seconds": 167.95,
+    "label": "Low",
+    "simulation_only": true,
+    "displayed_percent": {
+      "Low": 61.1,
+      "Medium": 20.7,
+      "High": 18.2
+    }
   }
 }
