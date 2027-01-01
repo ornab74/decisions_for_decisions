@@ -8,7 +8,6 @@ from hashlib import sha256
 from pathlib import Path
 
 from screen import canonical, reason
-from selector import circuit
 from variants import CHALLENGE, ROUTING
 
 # Each entry pairs two surface forms with an ordinal scenario factor (0, 1, 2).
@@ -227,6 +226,8 @@ def approve(key, scene, labels, style):
 
 
 def build(directory=None):
+    from selector import circuit
+
     samples, bits = circuit(74)
     rng = random.Random(samples.tobytes())
     groups = list(

@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from weights import FILES, verify_file  # noqa: E402
+from weights import FILES, verify_file
 
 SIZE = FILES["llama.bin"][0]
 CHUNK = 896 * 1024 * 1024

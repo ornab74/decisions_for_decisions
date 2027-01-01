@@ -1,0 +1,142 @@
+name: Windows and Linux desktop
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v[0-9]*'
+permissions:
+  contents: read
+jobs:
+  build:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows-x64
+            os: windows-2025
+          - label: Linux-x64
+            os: ubuntu-22.04
+          - label: Linux-arm64
+            os: ubuntu-24.04-arm
+    steps:
+      - name: Fetch the exact public commit using Git's native object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -c core.autocrlf=false clone --depth=1 --single-branch --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install native build tools
+        run: python -m pip install -r requirements-build.txt
+      - name: Check model files and terminal behavior
+        shell: bash
+        run: |
+          set -euo pipefail
+          python weights.py release --check
+          python -m unittest -v test_portable test_destination
+      - name: Freeze the desktop and run embedded model checks
+        run: python scripts/build_desktop.py
+      - name: Test Linux window, TUI and a fresh installation
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v xvfb-run >/dev/null || ! command -v xauth >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb xauth
+          fi
+          xvfb-run -a -s '-screen 0 1366x900x24' ./dist/RoadReview/RoadReview gui-test
+          printf 'Seattle, WA\n/grid\n/quit\n' | ./dist/RoadReview/RoadReview tui --plain > session.txt
+          grep '28 scenarios' session.txt
+          python scripts/package_release.py
+          mkdir -p "$RUNNER_TEMP/test home"
+          HOME="$RUNNER_TEMP/test home" XDG_DATA_HOME="$RUNNER_TEMP/test home/share" bash dist/RoadReview/install.sh
+          "$RUNNER_TEMP/test home/.local/bin/road-review" replay
+      - name: Test Windows window, TUI and per-user installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          & .\dist\RoadReview\RoadReview.exe gui-test
+          if ($LASTEXITCODE -ne 0) { throw "GUI verification failed" }
+          "Seattle, WA`n/grid`n/quit" | & .\dist\RoadReview\RoadReview.exe tui --plain
+          if ($LASTEXITCODE -ne 0) { throw "TUI verification failed" }
+          python scripts/package_release.py
+          if ($LASTEXITCODE -ne 0) { throw "Archive creation failed" }
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path -LiteralPath $compiler)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup unavailable" }
+          }
+          & $compiler "scripts\windows.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
+          $setup = (Get-ChildItem -Path "release\*-setup.exe").FullName
+          $place = Join-Path $env:RUNNER_TEMP "Test Road Review"
+          $install = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR="' + $place + '"')) -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Fresh install failed" }
+          & (Join-Path $place 'RoadReview.exe') self-test
+          if ($LASTEXITCODE -ne 0) { throw "Installed program failed" }
+      - name: Check packaged download and verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          exe=./dist/RoadReview/RoadReview
+          if [[ "$RUNNER_OS" == "Windows" ]]; then exe="$exe.exe"; fi
+          "$exe" weights portable --dest fresh
+          "$exe" weights portable --dest fresh --check
+          python scripts/package_release.py --checksums
+          mv release/SHA256SUMS.txt "release/${{ matrix.label }}.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RoadReview-${{ matrix.label }}
+          path: release/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'ornab74/decisions_for_decisions'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the exact release commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -c core.autocrlf=false clone --depth=1 --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          path: release/
+          merge-multiple: true
+      - name: Verify archives and add the paper, source, downloader and training weights
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd release && sha256sum -c ./*.sha256)
+          git archive --format=zip --prefix=RoadReview-source/ -o release/RoadReview-source.zip HEAD
+          cp weights.py SHA256SUMS SHA256SUMS.base LOCAL_SETUP.md release/
+          cp README.md release/Research-paper.md
+          cp h200/{LICENSE,USE_POLICY.md,Notice} release/
+          cd release
+          sha256sum RoadReview-* weights.py SHA256SUMS SHA256SUMS.base LOCAL_SETUP.md Research-paper.md LICENSE USE_POLICY.md Notice > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Publish only verified artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Road review $GITHUB_REF_NAME" --notes-file docs/RELEASE.md --draft release/RoadReview-* release/*.md release/weights.py release/SHA256SUMS* release/LICENSE release/Notice
+          mkdir check-release
+          gh release download "$GITHUB_REF_NAME" --dir check-release
+          (cd check-release && sha256sum -c SHA256SUMS.txt)
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

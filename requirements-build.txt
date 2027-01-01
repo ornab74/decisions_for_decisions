@@ -1,0 +1,8 @@
+# Desktop build only. The packaged runtime does not need Python installed.
+customtkinter==6.0.0
+darkdetect==0.8.0
+numpy==2.3.5
+tzdata==2025.2
+waitress==3.0.2
+pyinstaller==6.22.3
+Pillow==11.3.0

@@ -12,3 +12,12 @@ __pycache__/
 runs/
 data/
 .ruff_cache/
+
+/build/
+/dist/
+/release/
+*.spec
+.venv-*/
+*.app/
+*.tgz
+*.tar.gz

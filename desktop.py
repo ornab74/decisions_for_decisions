@@ -1,5 +1,6 @@
 """CustomTkinter desktop for the screened simulation lab."""
 
+import os
 import tkinter as tk
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -11,7 +12,7 @@ PANEL = "#152431"
 MUTED = "#a1b5c5"
 MINT = "#6be6c2"
 COLORS = {"Low": MINT, "Medium": "#ffcc77", "High": "#ff9185"}
-FONT = "Arial"
+FONT = "Segoe UI" if os.name == "nt" else "DejaVu Sans"
 
 
 def label(parent, text, size=14, color="white", bold=False, **kwargs):
@@ -44,9 +45,7 @@ def panel(tab, column):
     return frame
 
 
-def vision_tab(tab, folder):
-    import vision
-
+def vision_tab(tab, folder, *, portable=False):
     left, right = panel(tab, 0), panel(tab, 1)
     label(left, "Two-frame occupancy", 19, bold=True).pack(
         fill="x", padx=24, pady=(17, 0)
@@ -65,11 +64,19 @@ def vision_tab(tab, folder):
     label(right, "Corridor occupancy in 2 seconds", 18, bold=True).pack(
         fill="x", padx=20, pady=(17, 3)
     )
-    if not (folder / "vision.pt").exists():
+    if portable:
+        import local_engine as vision
+
+        estimate = vision.raster
+        pixels, targets = vision.trajectories()
+    elif not (folder / "vision.pt").exists():
         label(right, "Train or download the vision checkpoint first.", 13, MUTED).pack()
         return
-    estimate = vision.load(folder)
-    (pixels, targets) = vision.split_frames()[1]
+    else:
+        import vision
+
+        estimate = vision.load(folder)
+        (pixels, targets) = vision.split_frames()[1]
     position = 0
     bars = {}
     for name in ("local", "nonlocal"):
@@ -110,7 +117,7 @@ def vision_tab(tab, folder):
                 )
         points = [
             (int(i % 16) * 24 + 12, int(i // 16) * 24 + 12)
-            for i in frames.flatten(1).argmax(1)
+            for i in frames.reshape(2, -1).argmax(1)
         ]
         grid.create_line(*points[0], *points[1], fill=MINT, width=2)
         for j, (x, y) in enumerate(points):

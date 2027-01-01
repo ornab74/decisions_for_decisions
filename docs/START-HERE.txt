@@ -1,0 +1,54 @@
+ROAD REVIEW   /   SEATTLE RELEASE   /   1.0.0
+================================================
+
+This is a simulation workbench. Do not use it for route safety, hazard
+warnings or vehicle control. In one winter pavement test, the destination
+simulation missed every High observation.
+
+WINDOWS
+Run the setup executable or extract the entire portable ZIP folder.
+Open RoadReview.exe for the desktop. Open Terminal.cmd for the terminal.
+Keep the _internal folder beside the executable.
+
+LINUX
+Extract the archive first. In the RoadReview folder run ./RoadReview
+for the desktop or ./RoadReview tui in a terminal. The optional
+./install.sh creates per-user application shortcuts and a command in
+~/.local/bin. No administrator rights or environment keys are needed.
+
+FIRST RUN
+Choose Destination, enter a city and region or decimal coordinates and
+press Enter. Check the matched city. Weather is off by default. The
+result is the median of simulated outcomes. Your actual starting point,
+road surface and route remain unknown.
+
+The destination runs locally using fixed H200 scores for 28 scenarios.
+Scene lab runs a CPU model on five separate inputs. Surface lattice
+uses two trained networks on simulated frames. No setup downloads occur.
+Models lets you check an existing folder or download original weights.
+
+COMMANDS
+Replace RoadReview with ./RoadReview on Linux or .\RoadReview.exe in
+Windows PowerShell. Open a shell in the extracted application folder.
+
+  RoadReview replay
+  RoadReview self-test
+  RoadReview tui
+  RoadReview destination "Seattle, WA"
+  RoadReview weights portable --dest models
+  RoadReview weights release --dest models
+  RoadReview weights release --dest models --check
+  RoadReview init
+  RoadReview serve --destination-mode simulation
+
+The optional Llama 2 base is 7.16 GB. Read the license and use policy
+in licenses/h200 before using the base or distributing the full model.
+The standalone app runs without it. Full Llama inference is a separate
+Python CUDA deployment. Downloaded files never silently replace the
+bundled models.
+
+The application source and research report are available at
+https://github.com/ornab74/decisions_for_decisions
+
+The geographic data is derived from GeoNames under CC BY 4.0.
+See licenses/assets/README.md for details.

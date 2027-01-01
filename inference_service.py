@@ -207,10 +207,11 @@ class PrivateAPI:
                 if not self.destination_slot.acquire(blocking=False):
                     return signed(503, {"error": "Destination simulator busy"})
                 try:
+                    scenarios = getattr(self.backend, "scenario_model", self.backend)
                     trip = review(
                         query,
-                        self.backend.classify,
-                        self.backend.status,
+                        scenarios.classify,
+                        scenarios.status,
                         source=source,
                         weather=self.destination_mode,
                     )

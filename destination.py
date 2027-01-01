@@ -127,6 +127,7 @@ def review(
 
 
 def via_client(client, destination, source="NAZA", **options):
+    client = getattr(client, "scenario_client", client)
     return review(
         destination,
         lambda scene: client.predict(scene, source),

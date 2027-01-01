@@ -95,8 +95,17 @@ class Console:
         self.inputs = {}
         self.bars = {}
         self.records = []
-        root.title("Road review   /   Live inference")
-        root.geometry("1090x838+108+50")
+        self.offline = hasattr(self.client, "scenario_client")
+        root.title(
+            "Road review   /   Seattle release"
+            if self.offline
+            else "Road review   /   Live inference"
+        )
+        root.geometry("1120x850")
+        mark = Path(__file__).resolve().parent / "docs/road-review.png"
+        if mark.is_file():
+            self.icon = tk.PhotoImage(file=mark)
+            root.iconphoto(True, self.icon)
         root.minsize(980, 810)
         head = row(root, 34, (22, 0))
         logo = tk.Canvas(head, width=45, height=45, bg=BG, highlightthickness=0)
@@ -106,7 +115,12 @@ class Console:
             logo.create_line(22 + dx * 5, 10, 22 + dx * 12, 34, fill=MINT, width=2)
         logo.create_line(22, 10, 22, 36, fill="#effffb", width=2, dash=(4, 4))
         label(head, "Road review", 26, bold=True).pack(side="left")
-        self.check = subtle(head, "Check link", self.ping, 102)
+        self.check = subtle(
+            head,
+            "Check models" if hasattr(self.client, "scenario_client") else "Check link",
+            self.ping,
+            112,
+        )
         self.check.pack(side="right")
         self.link = label(head, "Connecting…", 14, MUTED, True)
         self.link.pack(side="right", padx=18)
@@ -125,11 +139,14 @@ class Console:
         scan = self.tabs.add("Scene lab")
         history = self.tabs.add("Session")
         spatial = self.tabs.add("Surface lattice")
-        for tab in (trip, scan, spatial):
+        library = self.tabs.add("Models")
+        for tab in (trip, scan, spatial, library):
             tab.grid_columnconfigure((0, 1), weight=1, uniform="sides")
             tab.grid_rowconfigure(0, weight=1)
         from destination_tab import Trip
+        from model_tab import Models
 
+        self.models = Models(self, library)
         self.trip = Trip(self, trip)
         self.build_output(panel(scan, 1))
         self.build_inputs(panel(scan, 0))
@@ -164,7 +181,9 @@ class Console:
         if self.tabs.get() == "Surface lattice" and not self.spatial_ready:
             self.spatial_ready = True
             try:
-                vision_tab(tab, folder)
+                vision_tab(
+                    tab, folder, portable=getattr(self.client, "spatial_engine", False)
+                )
             except (ImportError, OSError, ValueError, RuntimeError):
                 label(
                     tab,
@@ -370,6 +389,17 @@ class Console:
             x = end
 
     def ready(self, info):
+        if hasattr(self.client, "scenario_client"):
+            self.link.configure(
+                text="Offline    ·    H200 replay   /   CPU scenes", text_color=MINT
+            )
+            self.digest.configure(
+                text="Verified    "
+                + self.client.scenario_client.status()["sha256"][:12]
+                + "   /   "
+                + self.client.status()["sha256"][:12]
+            )
+            return
         mode = "Llama 2" if info["kind"] == "llama" else "Lexical"
         self.link.configure(
             text=f"Connected    ·    {info['device']}    /    {mode}", text_color=MINT
@@ -419,8 +449,20 @@ class Console:
 
     def ping(self):
         if not self.busy:
-            self.link.configure(text="Checking link…", text_color=MUTED)
-            self.dispatch(self.client.status, self.ready)
+            self.link.configure(
+                text="Verifying…" if self.offline else "Checking link…",
+                text_color=MUTED,
+            )
+
+            def check():
+                if self.offline:
+                    from weights import BUNDLES, verify_file
+
+                    for name in BUNDLES["portable"]:
+                        verify_file(name, Path(__file__).resolve().parent / name)
+                return self.client.status()
+
+            self.dispatch(check, self.ready)
 
     def submit(self):
         if self.busy:
@@ -430,7 +472,11 @@ class Console:
         scene = {k: v.get().strip() for k, v in self.inputs.items()}
         source = self.source.get()
         self.title.configure(text="Assessing…", text_color=SOFT)
-        self.note.configure(text=f"Waiting for the signed {source} response.")
+        self.note.configure(
+            text="Evaluating locally…"
+            if hasattr(self.client, "scenario_client")
+            else f"Waiting for the signed {source} response."
+        )
 
         def call():
             start = time.perf_counter()
@@ -496,9 +542,20 @@ class Console:
         self.root.destroy()
 
 
-def open_live(client, folder):
+def open_live(client, folder, *, smoke=False):
     ctk.set_appearance_mode("dark")
     ctk.DrawEngine.preferred_drawing_method = "polygon_shapes"
     root = ctk.CTk(fg_color=BG)
-    Console(root, client, folder)
+    width, height = root.winfo_screenwidth(), root.winfo_screenheight()
+    scale = min(1.0, (width - 32) / 1120, (height - 85) / 850)
+    if scale < 1:
+        ctk.set_window_scaling(max(0.58, scale))
+        ctk.set_widget_scaling(max(0.58, scale))
+    ui = Console(root, client, folder)
+    if smoke:
+        from gui_smoke import check_window
+
+        finish = check_window(ui, folder)
     root.mainloop()
+    if smoke:
+        finish()

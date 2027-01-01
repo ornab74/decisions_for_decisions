@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import weights  # noqa: E402
+import weights
 
 ARCHIVE = ROOT / "backup/h200-run.tar.gz"
 INVENTORY = ROOT / "backup/h200-inventory.json"

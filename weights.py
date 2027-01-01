@@ -9,10 +9,18 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-REVISION = "7ec0e3b5bd7b7543f2320a58d1a9ff65e88d8ca40ee3dc99c8e1f0ce227188be"
+REVISION = "d0c27d947d43f2fb421a76f4a7a504d4a82382405e78489ef61071e2ca388a08"
 RAW = f"https://raw.githubusercontent.com/ornab74/decisions_for_decisions/{REVISION}/"
 BASE_URL = "https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGML/resolve/main/llama-2-7b-chat.ggmlv3.q8_0.bin"
 FILES = {
+    "portable/weights.npz": (
+        1770960,
+        "f4ed0f9b67851d2e74403512bc38c81c67efe0eb397b54638d13ad37aecd8b98",
+    ),
+    "results/seattle.json": (
+        6838,
+        "174b32db28ee7e4a7ba21f765a75c29d15a471892099953ba48b97e1954b8523",
+    ),
     "flow/weights.npz": (
         42402,
         "72c80cb9522ed82ed1a7e973640ae8ee9eefdac1d17af2807db18d616fcc444d",
@@ -63,6 +71,15 @@ FILES = {
     ),
 }
 BUNDLES = {
+    "portable": (
+        "portable/weights.npz",
+        "results/seattle.json",
+        "cpu/report.json",
+        "flow/weights.npz",
+        "flow/report.json",
+        "assets/places.csv.gz",
+        "assets/regions.json",
+    ),
     "destination": (
         "flow/weights.npz",
         "flow/report.json",
@@ -89,7 +106,7 @@ def verify_file(name, path):
         raise ValueError(f"SHA-256 mismatch for {path}")
 
 
-def fetch(name, path, *, check=False):
+def fetch(name, path, *, check=False, progress=None):
     if path.is_symlink():
         raise ValueError(f"Refusing a symlink at {path}")
     if check or path.exists():
@@ -114,6 +131,8 @@ def fetch(name, path, *, check=False):
                 if dest.tell() + len(chunk) > size:
                     raise ValueError(f"Download for {name} exceeds its expected length")
                 dest.write(chunk)
+                if progress:
+                    progress(dest.tell())
             dest.flush()
             os.fsync(dest.fileno())
         verify_file(name, temp)

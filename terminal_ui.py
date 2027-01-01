@@ -1,0 +1,205 @@
+"""Keyboard-first, line-oriented interface for Linux and Windows terminals."""
+
+import os
+import shutil
+import sys
+import textwrap
+from collections import deque
+
+from destination import via_client
+from live_client import FIELDS, LABELS, SOURCES
+
+TINT = {"Low": 42, "Medium": 221, "High": 210}
+ACCENT = 79
+MUTED = 110
+
+
+def terminal_color():
+    if (
+        not sys.stdout.isatty()
+        or os.getenv("TERM") == "dumb"
+        or "NO_COLOR" in os.environ
+    ):
+        return False
+    if os.name == "nt":
+        import ctypes
+
+        api = ctypes.windll.kernel32
+        handle = api.GetStdHandle(-11)
+        mode = ctypes.c_ulong()
+        if not api.GetConsoleMode(handle, ctypes.byref(mode)) or not api.SetConsoleMode(
+            handle, mode.value | 4
+        ):
+            return False
+    return True
+
+
+class Terminal:
+    def __init__(self, client, plain=False):
+        self.client = client
+        self.plain = plain or not terminal_color()
+        self.source = SOURCES[0]
+        self.weather = "simulation"
+        self.history = deque(maxlen=8)
+
+    @property
+    def width(self):
+        return min(78, max(24, shutil.get_terminal_size((76, 25)).columns - 2))
+
+    def tint(self, s, n=ACCENT):
+        return s if self.plain else f"\033[38;5;{n}m{s}\033[0m"
+
+    def note(self, s):
+        print(textwrap.fill(s, width=self.width))
+
+    def line(self):
+        print(self.tint(("-" if self.plain else "─") * self.width, MUTED))
+
+    def header(self):
+        self.line()
+        print(self.tint("  ROAD REVIEW") + "   /   " + self.source)
+        self.note(
+            "CPU  ·  frozen H200 scores"
+            if hasattr(self.client, "scenario_client")
+            else "Signed service  ·  " + self.client.status()["device"]
+        )
+        self.note(
+            "Simulation only. Road conditions and your starting point are unknown."
+        )
+        self.line()
+        self.note("Enter a destination or /help. Try Seattle, WA or London, UK.")
+
+    def bars(self, score):
+        n = max(5, min(46, self.width - 17))
+        for k in LABELS:
+            filled = round(n * score[k])
+            bar = ("#" if self.plain else "█") * filled
+            trail = ("." if self.plain else "░") * (n - filled)
+            print(
+                f"{k:6}  {self.tint(bar, TINT[k])}{self.tint(trail, 239)}  {score[k]:5.1%}"
+            )
+
+    def result(self, r):
+        v = r["lattice"]
+        weather = r["weather"]
+        k = r["label"]
+        self.line()
+        print(self.tint("  " + k.upper() + "  ", TINT[k]) + " / SIMULATED")
+        self.note(r["destination"]["match"] + "  ·  " + v["local_time"])
+        self.bars(v["nonlocal"]["scores"])
+        self.note(
+            f"Votes {v['member_bands'].count(k)}/5  ·  Entropy {v['risk_entropy_bits']:.2f} bits  ·  Local only {v['local']['label']}"
+        )
+        self.note(
+            f"28 scenarios  ·  Weather {weather['status']}  ·  {r['elapsed_ms'] / 1000:.2f} s"
+        )
+        if weather["stations"]:
+            wx = weather["stations"][0]
+            self.note(
+                f"Airport {wx['station']}  {wx['km']:.1f} km away  {wx['age_min']:.0f} min old"
+            )
+        self.note("Human review required. Never use for vehicle control.")
+        self.line()
+        self.history.appendleft(r)
+
+    def grid(self):
+        if not self.history:
+            self.note("Simulate a destination first.")
+            return
+        view = self.history[0]["lattice"]
+        mass = view["mass"]
+        levels = ".:-=+*#%@"
+        self.note("Simulated occupancy  ·  X marks destination")
+        for row in range(9):
+            marks = []
+            for i in range(9 * row, 9 * row + 9):
+                symbol = "X" if i == 40 else levels[round(8 * mass[i] / max(mass))]
+                marks.append(self.tint(symbol, ACCENT if i != 40 else 221))
+            print("  " + " ".join(marks))
+        self.note(f"Local vs long-range occupancy shift {view['occupancy_shift']:.1%}.")
+
+    def scene(self):
+        self.note("Five fields, separated by |. Example")
+        self.note("urban | rain | moderate | none | wet road")
+        raw = input("Scene > ").strip()
+        if not raw:
+            return
+        if raw.count("|") != 4:
+            raise ValueError("Expected road | weather | traffic | obstacles | pavement")
+        s = dict(zip(FIELDS, (v.strip() for v in raw.split("|")), strict=True))
+        output = self.client.predict(s, self.source)
+        if output["label"] is None:
+            self.note("Manual review  ·  " + ", ".join(output["flags"]))
+        else:
+            self.note(
+                "Scene band  ·  " + output["label"] + "  ·  human review required"
+            )
+            self.bars(output["answers"]["risk"]["scores"])
+
+    def command(self, s):
+        if s in ("/quit", "/q", "/exit"):
+            return False
+        if s in ("/help", "/?"):
+            for title, desc in [
+                ("Place", "city, region or lat, lon"),
+                ("/scanner", "switch between NAZA and Roadscanner"),
+                ("/scene", "review five observed fields"),
+                ("/grid", "show the last 9 by 9 simulation"),
+                ("/weather", "cycle off, cached and NOAA download"),
+                ("/history", "last eight results in this session"),
+                ("/clear", "forget local session history"),
+                ("/quit", "leave the terminal"),
+            ]:
+                self.note(f"{title:10} {desc}")
+        elif s == "/scanner":
+            self.source = SOURCES[1 - SOURCES.index(self.source)]
+            print(self.source)
+        elif s == "/scene":
+            self.scene()
+        elif s == "/grid":
+            self.grid()
+        elif s == "/weather":
+            self.weather = {
+                "simulation": "cached",
+                "cached": "refresh",
+                "refresh": "simulation",
+            }[self.weather]
+            self.note(
+                "Weather  ·  "
+                + self.weather
+                + (
+                    "  ·  Queries NOAA's global feed on the next simulation."
+                    if self.weather == "refresh"
+                    else ""
+                )
+            )
+        elif s == "/clear":
+            self.history.clear()
+            if not self.plain:
+                print("\033[2J\033[H", end="")
+            self.header()
+        elif s == "/history":
+            if not self.history:
+                print("No saved results.")
+            for r in self.history:
+                self.note(
+                    f"{r['label']:7} {r['destination']['match']}  ·  {r['lattice']['local_time']}"
+                )
+        elif s.startswith("/"):
+            self.note("Unknown command. Use /help.")
+        elif s:
+            self.result(via_client(self.client, s, self.source, weather=self.weather))
+        return True
+
+    def run(self):
+        self.header()
+        while True:
+            try:
+                query = input(self.tint(f"{self.source} > ")).strip()
+                if not self.command(query):
+                    break
+            except (KeyboardInterrupt, EOFError):
+                print()
+                break
+            except (OSError, ValueError, RuntimeError) as e:
+                self.note("No decision. " + str(e)[:160])
