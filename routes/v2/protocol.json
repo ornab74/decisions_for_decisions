@@ -1,0 +1,11 @@
+{
+ "version": 2,
+ "target": "Unchanged route_world.burden >= 0.75 under original route_quantum.evolve, conditional on each generated path",
+ "test": ["Seattle, WA","Tokyo, Japan","Paris, France","Berlin, Germany","Rome, Italy","Madrid, Spain","Lisbon, Portugal","Dublin, Ireland","Oslo, Norway","Helsinki, Finland","Stockholm, Sweden","Vienna, Austria","Prague, Czechia","Warsaw, Poland","Athens, Greece","Istanbul, Turkey","Cairo, Egypt","Lagos, Nigeria","Nairobi, Kenya","Cape Town, South Africa","Accra, Ghana","Casablanca, Morocco","Dubai, AE","Doha, Qatar","Mumbai, India","Delhi, India","Dhaka, Bangladesh","Bangkok, Thailand","Jakarta, Indonesia","Singapore, SG","Manila, Philippines","Seoul, South Korea","Beijing, China","Taipei, Taiwan","Auckland, New Zealand","Melbourne, Australia","Vancouver, BC","Toronto, Canada","Montreal, Canada","New York, NY","Chicago, IL","Los Angeles, CA","Mexico City, Mexico","Lima, Peru","Bogota, Colombia","Santiago, Chile","Buenos Aires, Argentina","Sao Paulo, Brazil"],
+ "previous_examples": ["London UK","Sydney Australia"],
+ "clock":"2027-01-01T06:30:00+00:00","scenario_seed":42,
+ "draws":48,"input_seed_suffix":16,"audit_seed_suffix":999,"audit_draws":8192,
+ "primary":"Mean absolute error (0–100) over all 144 test paths versus raw 48-draw fraction. Paired city bootstrap at 95%.",
+ "controls":["same inputs without Llama","no expanded quantum features","raw Monte Carlo","threshold kernel smoother"],
+ "split":"Choose models using synthetic validation worlds only. Score all 48 cities once after weights are frozen. Previously shown cities excluded from headline."
+}
