@@ -1,4 +1,6 @@
-# Route lab · an A-to-B experiment
+# Route lab v1 · an A-to-B experiment
+
+**Archived model.** See [Route lab v2 and the 48-city test](THRESHOLD.md) for the current source GUI, TUI and CLI. The instructions and screenshots below describe v1. Use the CLI with `--legacy` to reproduce its receipts, including for the physical-link hypothesis procedure.
 
 Enter a destination. Three possible approaches share a simulated landscape, weather, arrival time and random disturbances. A local Llama 2 7B classifier chooses event pairs to investigate. Two small trained networks estimate event intensity and route load. Every live request performs two new passes through the verified 32-layer model, including the H200-trained attention projection.
 
@@ -13,8 +15,8 @@ This feature is on the main branch. The already published 3.0.0 executables pred
 ```sh
 python -m pip install -r requirements.txt
 python app.py setup --device cpu
-python app.py route "London UK"
-python app.py route "Sydney Australia" --at 2027-01-01T06:30Z --seed 42 --audit --json > trip.json
+python app.py route --legacy "London UK"
+python app.py route --legacy "Sydney Australia" --at 2027-01-01T06:30Z --seed 42 --audit --json > trip.json
 python route_review.py trip.json
 python app.py gui
 python app.py tui

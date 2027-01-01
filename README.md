@@ -12,9 +12,9 @@ What can a city name tell you about the next six minutes on the road? Follow Gra
 
 ---
 
-**[Route lab · experimental source build](docs/ROUTE-LAB.md)** — Enter a destination to compare three simulated paths. Explore 42,336 approach cells, a five-qubit walk, two Llama 2 classification passes and separate event and route models. [London](routes/london.json) · [Sydney](routes/sydney.json) · [24 experiments and evaluation](docs/ROUTE-LAB.md#24-design-experiments)
+**[Route lab v2 · 48-city experiment](docs/THRESHOLD.md)** — Enter a destination to compare three simulated paths. Two local Llama 2 passes weight six event experts using a 13-qubit simulated walk. Across 144 held-out paths, mean error fell from 3.54 points for raw sampling to 1.79 for the full pipeline. The plain trained model scored 1.74. The test could not establish a separate benefit from Llama weighting or the larger walk. [All paths](routes/v2/comparison.csv) · [Controls and uncertainty](docs/THRESHOLD.md#results-across-48-new-cities) · [Original London and Sydney experiment](docs/ROUTE-LAB.md)
 
-The physical road-link hypothesis is untested. The default starting point and all roads are simulated. Run `python app.py route "London UK"` after [source setup](docs/ROUTE-LAB.md#run-the-source-build). The v3.0.0 downloads below predate Route lab.
+The comparison measures agreement with a longer simulation. The physical road-link hypothesis remains untested. The default starting point and all roads are simulated. Run `python app.py route "London UK"` after [source setup](docs/THRESHOLD.md#run-a-fresh-scan). The v3.0.0 downloads below predate Route lab.
 
 **3.0 · Windows and Linux · Local Llama 2 7B · GUI and terminal**
 
