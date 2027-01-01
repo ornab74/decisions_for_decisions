@@ -164,6 +164,12 @@ class Models:
         client = self.app.client
         folder = Path(self.path.get().strip()).expanduser().absolute()
         device = CHOICES[self.device.get()]
+        if folder != client.models or device != client.device:
+            self.app.clear()
+            self.app.trip.clear()
+            self.receipt.configure(
+                text="Run a destination or scene to see execution details."
+            )
         self.app.link.configure(text="Preparing Llama 2…", text_color=MUTED)
         self.current.configure(text="Checking installation…", text_color=MUTED)
         self.bar.set(0)

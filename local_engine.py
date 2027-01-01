@@ -24,8 +24,19 @@ class LocalClient:
         self.models, self.device = runtime.settings(models, device)
         self.progress = progress
         self.gate = threading.RLock()
+        self.stopped = threading.Event()
         self.proc = self.info = self.identity = None
-        atexit.register(self.close)
+        atexit.register(self.shutdown)
+
+    def shutdown(self):
+        """Stop an active scan and prevent another load after the window closes."""
+        self.stopped.set()
+        self.close()
+
+    def emit(self, stage, done, total):
+        if self.stopped.is_set():
+            raise RuntimeError("Local session closed")
+        self.progress(stage, done, total)
 
     def describe(self):
         return f"Llama 2 7B  /  {self.device.upper()}  /  {self.models}"
@@ -62,19 +73,17 @@ class LocalClient:
         with self.gate:
             self.close()
             if not check:
-                runtime.install(self.device, self.progress)
+                runtime.install(self.device, self.emit, self.stopped)
                 for name in BUNDLES["inference"]:
                     path = self.models / name
                     if path.exists():
                         continue  # status() verifies the existing files in the worker.
                     total = FILES[name][0]
-                    self.progress("Downloading " + name, 0, total)
+                    self.emit("Downloading " + name, 0, total)
                     fetch(
                         name,
                         path,
-                        progress=lambda done, n=name, t=total: self.progress(
-                            n, done, t
-                        ),
+                        progress=lambda done, n=name, t=total: self.emit(n, done, t),
                     )
             info = self.status()
             if remember:
@@ -106,7 +115,7 @@ class LocalClient:
                 )
             message = decode(line)
             if "progress" in message:
-                self.progress(*message["progress"])
+                self.emit(*message["progress"])
                 if progress:
                     progress(*message["progress"])
                 continue
@@ -120,6 +129,8 @@ class LocalClient:
 
     def status(self):
         with self.gate:
+            if self.stopped.is_set():
+                raise RuntimeError("Local session closed")
             files = self.check_files()
             if self.info:
                 if self.identity != files or self.proc.poll() is not None:
@@ -132,7 +143,7 @@ class LocalClient:
             script = runtime.ROOT / (
                 "engine/worker.py" if runtime.FROZEN else "worker.py"
             )
-            self.progress("Starting local PyTorch", 0, 32)
+            self.emit("Starting local PyTorch", 0, 32)
             self.proc = subprocess.Popen(
                 [
                     str(exe),

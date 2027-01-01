@@ -1,103 +1,78 @@
-# Road review system requirements
+# Hardware and disk requirements for Road review 2.0
 
-**For the offline Linux desktop, allow 256 MiB of free RAM for the app and 400 MiB of free disk space during installation.** These are planning allowances with headroom. The actual Debian x86-64 desktop process peaked at 78.2 MiB across three launches of the published x64 package. The operating system, display server and other apps need their own resources.
+**Plan for a 64-bit system with 16 GiB of RAM, a local SSD and 12 GB free for CPU setup.** For an NVIDIA installation, allow 26 GB of free disk and check that the GPU and driver support the CUDA 12.8 PyTorch distribution. These are planning allowances. They include room for installation and system use. They are not measured minimum requirements.
 
-The executable includes its Python runtime, desktop, terminal, model files, Seattle reference scores, local city index and time zones. It uses a CPU. No GPU, login, API key, network connection or Llama base download is required for an offline scan. Each destination result is a **simulation**. The program does not sense the road or a driver's live position.
+The earlier 78.2 MiB Linux result applies only to [v1.0.0](https://github.com/ornab74/decisions_for_decisions/blob/v1.0.0/REQUIREMENTS.md). That app integrated stored H200 scores for destinations and used a separate lightweight scene model. **Version 2 runs the original 7B Llama backbone with the learned decision parameters every time.** The interface and the model worker are separate processes. Looking only at the window's process understates total memory.
 
-## What to install
+## Platforms
 
-| Use | Requirements and suggested headroom |
-|---|---|
-| Linux desktop | x86-64 or 64-bit ARM, glibc and a working X11 or XWayland desktop. The build runners use Ubuntu 22.04 x64 and Ubuntu 24.04 ARM64. Aim for 256 MiB free RAM and 400 MiB disk. A 1366 × 900 or larger display is comfortable. |
-| Linux terminal or CLI | Same CPU and glibc targets. No graphical session required for these commands. Allow 128 MiB free RAM. The executable comes in the same archive. |
-| Windows | 64-bit Windows x64. Unpack the entire ZIP or run the per-user setup program. Allow 512 MiB free RAM and 500 MiB disk for planning. Windows memory has not been profiled here. |
-| Local scanner service | Use the same executable with `init` and `serve` on loopback. Reserve additional memory if the service and a separate GUI run together. |
-| Optional full Llama service | A separate Python environment, original model files and an NVIDIA GPU with CUDA and BF16 support. The H200 deployment occupied approximately 15.5 GiB of device memory during the observed run. A 24 GiB GPU is a planning suggestion for inference. Only the H200 deployment was tested. Training needs separate headroom. |
+| Target | Processor and system | Practical notes |
+|---|---|---|
+| Linux x64 | 64-bit x86, modern glibc, built on Ubuntu 22.04 | A CPU with AVX2 or better and at least four cores is preferable. Native BF16 can help. |
+| Linux ARM64 | 64-bit aarch64, built on Ubuntu 24.04 ARM64 | CPU inference uses a streaming path. Small boards may take many minutes per scan. |
+| Windows x64 | 64-bit Windows, per-user installer or portable ZIP | PyTorch may need the Microsoft Visual C++ x64 Redistributable. A short, local model path is helpful. |
+| NVIDIA CUDA | Compatible NVIDIA driver, GPU and PyTorch CUDA 12.8 wheel | Choose NVIDIA GPU or `--device cuda`. Explicit CUDA mode stops if the selected engine cannot use the GPU. |
+| GUI | Desktop session, Tk/X11 or XWayland on Linux | A 1366 × 900 or larger display is comfortable. The desktop scales down on smaller screens. |
+| Terminal, CLI or scanner | No graphical login required | The TUI has the same model memory and disk requirements as the GUI. |
 
-Linux binaries target glibc systems. Systems with older libraries or musl may need a source build. The installer uses Bash, coreutils and a filesystem that supports symlinks. Downloads use hard links for atomic publication. The GUI and normal terminal do not install packages on startup. See the [setup guide](LOCAL_SETUP.md) for commands, exact file names, source builds, notices and optional hardware.
+The GUI and terminal share files. They each start their own worker if run concurrently. Closing an unused interface can free a considerable amount of memory. For scanner integrations, a single signed service can handle sequential requests from both clients.
 
-## Published v1.0.0 packages
+## Measurements of the installed application
 
-The table uses the files people download from [GitHub Releases](https://github.com/ornab74/decisions_for_decisions/releases/tag/v1.0.0). The Debian test used the published archive after downloading and verifying it. The two Ubuntu rows are the native release jobs. Their GUIs ran under Xvfb. Each row covers three fresh launches with six Seattle scans per launch and checks of all five tabs. Memory is the largest process peak. Times are medians. The system libraries bundled with the final packages take more space than the local comparison build below.
+Each Linux test runs two fresh 28-scenario GUI scans, two individual scene scans, the motion tab, another model verification and a separate 28-scenario terminal run. The Linux RAM values below are **combined, simultaneously sampled RSS** for the interface and the actual inference worker. The Windows job times one fresh destination through each interface. The GUI timings for Windows cover the forward pass. Linux measurements cover submission through display.
 
-| Package and test machine | Download | Extracted on disk | GUI peak RAM | Ready | First scan | Repeat scan |
-|---|---:|---:|---:|---:|---:|---:|
-| [Linux x64 on Debian 13](results/linux-release.json) | 53.67 MiB | 131.95 MiB | 78.19 MiB | 1.196 s | 140.25 ms | 37.15 ms |
-| [Linux x64 on Ubuntu 22.04](https://github.com/ornab74/decisions_for_decisions/releases/download/v1.0.0/RoadReview-1.0.0-Linux-x64-benchmark.json) | 53.67 MiB | 131.95 MiB | 78.06 MiB | 0.588 s | 85.38 ms | 34.60 ms |
-| [Linux ARM64 on Ubuntu 24.04](https://github.com/ornab74/decisions_for_decisions/releases/download/v1.0.0/RoadReview-1.0.0-Linux-arm64-benchmark.json) | 50.13 MiB | 128.84 MiB | 76.92 MiB | 0.371 s | 54.39 ms | 32.13 ms |
+| CPU test | Peak GUI + worker | Peak TUI + worker | GUI scan after loading | TUI scan including load |
+|---|---:|---:|---:|---:|
+| [Linux x64, FP32](https://github.com/ornab74/decisions_for_decisions/actions/runs/53092343663/job/164406536847) | 3,149.1 MiB | 3,069.7 MiB | 57.37 s and 57.40 s | 65.38 s |
+| [Linux ARM64, FP32](https://github.com/ornab74/decisions_for_decisions/actions/runs/53092343663/job/164406536519) | 3,395.7 MiB | 3,354.1 MiB | 75.54 s and 74.85 s | 78.96 s |
+| [Windows x64, BF16](https://github.com/ornab74/decisions_for_decisions/actions/runs/53092111489/job/164405778614) | Unmeasured | Unmeasured | 28.25 s | 34.76 s |
+| [Local Debian x64, BF16](results/linux-llama-local.json) | 2,169.5 MiB | 2,125.3 MiB | 237.13 s and 286.41 s | 322.35 s |
 
-For the published x64 build, budget **132 MiB** for one extracted or installed application. Keeping the 53.67 MiB archive plus both copies during installation used about 318 MiB before working space. Allow 400 MiB for a fresh install. A separate installer test on Debian verified the checksum manifest and created the per-user GUI and terminal shortcuts. The installed command reproduced the fixed Seattle result.
+The first three rows are pre-release native checks on different GitHub runners. The GitHub Linux startup times were 8.16 seconds on x64 and 5.80 seconds on ARM64. The Windows TUI reported 28.3 seconds for the model pass itself. Differences include hardware, chosen floating-point path, file cache and host load. These timings cannot isolate an operating-system effect. The final tagged Linux release also provides per-architecture benchmark JSON files with CPU and artifact information.
 
-In the Debian run, median resident memory at startup was 61.35 MiB. Median resident memory after the first city scan was 76.09 MiB. The full six-scan and five-tab test took 2.065 seconds wall time and 1.372 CPU seconds at the median. All GUI samples reported zero swap in use. The terminal peaked at 54.38 MiB. A command-line city query peaked at 54.29 MiB, and a direct coordinate query reached 42.34 MiB. The first GUI query included a median 93.25 ms of internal work. Repeated internal calculations took 5.89 ms at the median. All 18 GUI queries returned simulated Low. User-interface times in the table also include dispatch and rendering.
+The fourth row records a separate pre-release build on a shared Xeon Platinum 8573C with a four-CPU quota and 16 GiB memory limit. Other checks ran concurrently. Startup took 40.79 seconds. The GUI process alone peaked at 74.4 MiB, while its worker peaked at 2,097.9 MiB. Their individual peaks occurred at different times. The full run produced three distinct destination execution IDs. The [measurement log](results/linux-llama-local.json) includes the hashes of that build and timestamps for both GUI scans.
 
-A separate interactive scan of `Seattle, WA` at 20:42 Seattle time displayed **Low** with 61.2% Low, 20.7% Medium and 18.1% High across 28 scenarios. The app displayed 118 ms of internal computation. Airport weather was off. No live travel or road conditions were observed. The [signed service log](results/linux-service.json) records 32 successful request checks including expected abstentions. NAZA and Roadscanner also passed the three labels, manual review and destination-only integration checks.
+## Disk
 
-Windows x64 download sizes are 27.55 MiB for the installer and 36.22 MiB for the portable ZIP. The expanded ZIP has 80,489,231 bytes of file contents before filesystem overhead. The Windows runner tested the actual installation and launched the installed program. Windows resource planning remains an estimate.
-
-The [verification record](results/release-1.0.0.json) lists the size and SHA-256 of each of the 17 downloaded files, the corresponding source commit and the installed package checks. The [release workflow](https://github.com/ornab74/decisions_for_decisions/actions/runs/53089626407) includes the two Linux benchmarking runs and the Windows install test.
-
-## Development comparison on Linux x86-64
-
-Three fresh launches on a Debian GNU/Linux 13 desktop with glibc 2.41, an Intel Xeon Platinum 8573C virtual CPU, five visible logical processors and a 1364 × 1024 display. This table describes a locally packaged build of the Seattle runtime. The release jobs provide separate JSON reports for the Linux archives they create. The machines and included system libraries may differ.
-
-| Resource | Median | Largest observed |
-|---|---:|---:|
-| GUI ready, before scanning | 61.35 MiB RSS | 61.56 MiB |
-| GUI after the first city scan | 76.11 MiB RSS | 76.38 MiB |
-| GUI peak through all five tabs | 77.90 MiB RSS | 78.09 MiB |
-| Terminal, city and lattice display | 57.36 MiB peak RSS | 57.68 MiB |
-| CLI, city | 57.37 MiB peak RSS | 57.70 MiB |
-| CLI, decimal coordinates | 45.98 MiB peak RSS | 46.08 MiB |
-
-| Time | Median | Range |
-|---|---:|---:|
-| Process launch to visible, verified GUI | 1.133 s | 0.840–1.313 s |
-| First Seattle scan through GUI update | 144.12 ms | 130.19–177.43 ms |
-| Next five scans per launch through GUI update | 56.64 ms | 48.33–69.94 ms |
-| First simulation inside that GUI | 88.06 ms | 83.54–115.98 ms |
-| Subsequent simulation inside that GUI | 9.04 ms | 5.02–16.09 ms |
-| Whole GUI workload, six scans and five tabs | 2.111 s wall clock | 1.684–2.353 s |
-| Whole GUI workload, user plus system CPU time | 1.002 CPU seconds | 0.753–1.342 CPU seconds |
-
-The first local scan at 04:31:34 UTC on 1 January 2027 returned simulated Low for Seattle, WA with shares 61.25% Low, 20.65% Medium and 18.10% High. All 18 GUI scans completed, each with the same 28 saved conditional model rows, local traffic and lattice calculations and no weather feed. The GUI also returned Medium for the rain scene, withheld an incomplete scene, loaded motion, checked the bundled files and opened Session. The original fixed-time replay has different shares. Run `./RoadReview replay` for the frozen 03:57 UTC case.
-
-The comparison build loaded all 161,662 city records as Python objects. Its median GUI peak was 167.48 MiB, and the median first scan took 1,055.94 ms. Using sorted name codes and row offsets cut the median peak by **53.5%** and the median first scan by **86.4%** here. Both builds returned the same rows in the same order for all 141,530 normalized names. These are sequential measurements on a shared machine. The timing differences include variation in load and filesystem caches. Startup to a verified window varied independently of the city lookup.
-
-## Disk usage of the comparison build and optional files
-
-| Item | Size |
+| Item | Size or allowance |
 |---|---:|
-| Locally measured x64 tar.gz | 45,254,238 bytes, 43.16 MiB |
-| Extracted, apparent size including directories and links | 114,749,251 bytes, 109.43 MiB |
-| Extracted, allocated on the test filesystem | 117,542,912 bytes, 112.10 MiB |
-| Download, unpacked folder and installed copy together | About 267 MiB before extra working space |
-| Test profile storage after exit | At most 348,160 allocated bytes per clean GUI profile |
-| Portable model and location files, already bundled | 6,642,674 bytes |
-| Optional `weights release` files | 83,976,018 bytes |
-| Optional Llama base alone | 7,160,799,872 bytes |
-| Optional `weights all` files, including base | 7,244,775,890 bytes |
+| Llama 2 7B Q8_0 base | 7,160,799,872 bytes |
+| Trained H200 decision checkpoint | 75,367,623 bytes |
+| Training and calibration report | 29,403 bytes |
+| **Weight directory total** | **7,236,196,898 bytes, about 6.74 GiB** |
+| Linux x64 private CPU Python and libraries in the local test | About 1.01 GiB allocated |
+| Extracted Linux x64 application in the local test | About 147 MiB allocated |
+| CPU setup allowance including transfer and installation space | 12 GB free |
+| NVIDIA setup allowance including CUDA libraries | 26 GB free |
 
-One MiB is 1,048,576 bytes. The optional downloader writes a temporary file and verifies it before linking the final file. Each separate download folder or retained application version uses additional space. A full restore from the eight backup ZIPs can briefly hold three large copies, including the ZIP payloads, the assembled binary and the restored project. Allow at least 23 GB free for that route, plus room for Python, dependencies and any new training outputs. The normal installer needs none of these additional models.
+These figures use GB for decimal bytes and GiB for binary bytes. The weights are identical across devices. Installing both engines adds runtime files but needs only one model directory. On Linux, a per-user installation and a retained extracted archive occupy separate space. The download staging file is on the same filesystem as its final destination. Verify available space on **both drives** when the models and runtime are in different locations. Choose a filesystem that supports files larger than 4 GiB.
 
-## Repeat the measurements
+## What the CPU holds in memory
 
-In the extracted Linux directory, run this command from a graphical terminal. It opens a window, runs the offline scan workload, closes it and prints JSON. No Python installation is needed.
+The worker hashes the complete file when loading it and uses a read-only mapping. It retains embeddings, the final block, the trained projection and task heads. It reconstructs earlier blocks from Q8_0 one at a time. As it advances, the OS can reclaim clean pages. Linux also receives an explicit hint to drop consumed mapping pages. The OS may still cache those bytes, helping later scans. A single snapshot of resident memory cannot tell you the total bytes read or the size of the model.
 
-```bash
-./RoadReview gui-benchmark > gui-measurement.json
-```
+The input grid has 28 hypothetical scenes and 25 distinct field probes. The worker recomputes its 2,178 prompt tokens each scan. A request-local prefix tree avoids duplicate projections for identical histories. It has 1,014 nodes on this suite. The model never needs 28 separate copies of the base. The final attention projection is a learned dense 4,096 by 4,096 FP32 matrix.
 
-For a full comparison use Python 3.11 or later, the included source and an extracted release. Replace the two example paths. The script reads each file in the internal manifest and runs the application only if verification passes. Verify the download against the release checksum first.
+The [fresh CPU comparison](results/llama-local-cpu.json) used PyTorch 2.16.0+cpu, BF16, four CPU threads and the specified base and checkpoint hashes. Two full forward passes took about 173 and 196 seconds on that shared machine. Timing excludes installation, process creation and initial model verification. It varies significantly with memory bandwidth, host load, processor capabilities and OS file cache. A CPU without native BF16 can require more working memory for FP32 matrix operations.
+
+## GPU memory and validation
+
+At initialization, 18 GiB or more of free CUDA memory selects resident weights. Below that threshold the worker attempts to stream the earlier layers while retaining the embedding and final classifier block. **18 GiB is a placement rule.** Neither a minimum VRAM requirement nor a throughput figure has been established for the desktop CUDA build. The original H200 implementation used about 15.5 GiB in the observed deployment. For a new purchase, measure on the intended hardware before relying on that historical figure.
+
+The packaged engine uses native BF16 where supported and FP16 otherwise, with a full-precision final readout. The release checks resolve the pinned GPU dependency set. The development machine has no CUDA device. Verified CPU behavior and successful CUDA dependency resolution do not validate hardware execution. To check a CUDA machine, install with `setup --device cuda`, then run `self-test --device cuda` and a destination scan. Confirm `backend.engine` is `cuda` and `backend.device` contains the expected GPU name. The optional source check `python scripts/check_local.py --device cuda` also compares scores with the original H200 reference after the run.
+
+## Repeat the Linux measurements
+
+Use a complete extracted v2 archive with `MANIFEST.sha256`, the matching source checkout and an installed CPU engine. Run in a desktop session or under `xvfb-run -a -s '-screen 0 1366x900x24'`. The script uses the Python standard library. It does not fetch weights.
 
 ```bash
 python3 scripts/measure_linux.py /path/to/RoadReview/RoadReview \
-  --archive /path/to/RoadReview-1.0.0-Linux-x64.tar.gz \
-  --repeats 3 > measurements.json
+  --archive /path/to/RoadReview-2.0.0-Linux-x64.tar.gz \
+  --models /path/to/models --device cpu --output measurements.json
 ```
 
-The script isolates the home directory for each process and uses Linux `wait4` for peak resident memory and CPU time. It reads `/proc/self/status` at GUI milestones. RSS includes shared pages mapped by that process. It excludes the separate desktop server, the measurement script and unrelated services. Launch timing includes model verification. Submit-to-update timing includes dispatch, Tk polling and pending widget layout. The internal timer includes place resolution and simulation. A fresh process can benefit from the operating system's file cache. The benchmark neither flushes the cache nor represents continuous use over days.
+The [measurement script](scripts/measure_linux.py) verifies the app manifest and samples resident memory for the launcher and its descendants every 100 ms. It records their largest simultaneous sum, separate sampled peaks, CPU time, system metadata, disk allocation and artifact digests. The [GUI exercise](gui_smoke.py) issues two destination scans, a Rain scene and an incomplete scene. It visits the motion, verification and session tabs. A separate terminal process then evaluates the same destination and displays the occupancy grid. The test checks that all three destination receipts carry distinct execution IDs.
 
-- [Local compact build log](results/linux-local.json) and [earlier lookup log](results/linux-before.json)
-- [Measurement script](scripts/measure_linux.py) and [GUI workload](gui_smoke.py)
-- [City record comparison](scripts/index_places.py) and [inference parity](results/parity.json)
-- [Native build workflow](.github/workflows/desktop.yml) and [release assets](https://github.com/ornab74/decisions_for_decisions/releases/tag/v1.0.0)
+Sampling can miss short peaks. Shared pages can count twice in summed RSS. Kernel file cache outside the process mappings, the desktop server, the profiler itself and GPU VRAM are excluded. GUI timing includes widget dispatch and redraw. Warm scans reuse a loaded model. Results remain simulated and must never be treated as evidence of actual road conditions.
+
+[Setup guide](LOCAL_SETUP.md) · [Native build workflow](.github/workflows/desktop.yml) · [Release files](https://github.com/ornab74/decisions_for_decisions/releases/tag/v2.0.0) · [Previous v1 measurement logs](results/linux-release.json)

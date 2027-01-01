@@ -197,7 +197,7 @@ def uv_path():
     return Path(program)
 
 
-def install(device, progress):
+def install(device, progress, stopped=None):
     """The only call that can fetch executable dependencies. Never run from a scan."""
     if source_runtime():
         progress("Using this Python environment", 1, 1)
@@ -218,18 +218,31 @@ def install(device, progress):
     ]
 
     def run(args):
-        proc = subprocess.run(
+        with subprocess.Popen(
             [*command, *map(str, args)],
-            check=False,
-            capture_output=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
             text=True,
             encoding="utf-8",
             errors="replace",
             **process_options(),
-        )
+        ) as proc:
+            try:
+                while True:
+                    if stopped is not None and stopped.is_set():
+                        raise RuntimeError("Runtime installation cancelled")
+                    try:
+                        _, error = proc.communicate(timeout=0.5)
+                        break
+                    except subprocess.TimeoutExpired:
+                        continue
+            except BaseException:
+                proc.terminate()
+                proc.communicate()
+                raise
         if proc.returncode:
             message = next(
-                (v.strip() for v in proc.stderr.splitlines() if "error:" in v.lower()),
+                (v.strip() for v in error.splitlines() if "error:" in v.lower()),
                 "",
             )
             raise RuntimeError(

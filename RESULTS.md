@@ -1,10 +1,16 @@
 # Results and limitations
 
+## Fresh local Llama 2 7B inference
+
+The [CPU report](results/llama-local-cpu.json) compares two fresh passes on the trained model. The risk score matrix had the same SHA-256 across both runs. Against the original H200 reference, the first CPU pass matched all 28 risk bands and all 28 surface and visibility bands. The largest absolute score differences were about 0.00002293 for risk and 0.000000395 for surface and visibility. The archived record contains no corresponding 28-scene conflict score matrix.
+
+At the historical Seattle time the new calculation returned Low, with shares of 60.9% Low, 20.7% Medium and 18.4% High. The three complete examples produced Low, Medium and High. The fourth was withheld. The [comparison script](scripts/check_local.py) finishes inference before it reads the archived scores. These are fidelity measurements on simulated scenes.
+
 ## Destination study with observed pavement
 
 The frozen destination-only model predicted **Low at all 411 eligible Finnish stations** in a single winter check. It matched 12 of 411 derived pavement bands (2.92%) and missed all 162 High bands. Always Medium matched 237 of 411. The local control made the same categorical predictions. Road surface categories are a proxy and cannot measure a person's travel risk. [Protocol](results/FIELD_PROTOCOL.md) · [Scores](results/field-scores.json) · [Input sensitivity after the test](results/sensitivity.json)
 
-For Linux desktop scans, memory measurements, disk use and timing, see [system requirements](REQUIREMENTS.md). [Portable parity](results/parity.json) checks whether the implementation preserved the CPU and motion models. It supplies no evidence of real-world accuracy.
+For Linux desktop scans, memory measurements, disk use and timing, see [system requirements](REQUIREMENTS.md). [Historical v1 parity](results/parity.json) checks whether the implementation preserved the CPU and motion models. It supplies no evidence of real-world accuracy.
 
 ## Simulation results
 

@@ -1,47 +1,50 @@
 # Road review
 
-**Seattle release · Windows and Linux · Desktop and terminal · Local by default**
+**2.0 · Windows and Linux · Local Llama 2 7B · GUI and terminal**
 
-Type a city, region or coordinate pair. The application resolves the destination locally and runs 28 hypothetical road scenes through a learned traffic model and a spatial simulation. It returns a **simulated** Low, Medium or High band. The portable edition works without Python, a GPU, a cloud account or a model download.
+Enter a destination or five observations. Every valid scan runs the original **Llama 2 7B Chat Q8_0** backbone and the **18,837,072 decision parameters trained on the H200** on your own machine. Select CPU or NVIDIA CUDA. There is no stored answer table in the executable. With the model installed, ordinary scans work offline.
 
 > [!WARNING]
-> **Do not rely on this model to decide whether a road is safe.** In a prospective check at 411 Finnish road stations, the frozen destination model predicted Low at every eligible site. It matched 12 pavement bands and missed all 162 High bands. No live position, route or hidden hazard can be established from a destination alone.
+> A destination band describes **simulated scenarios**. It cannot establish current road conditions or a safe route. In a prospective winter test the destination system predicted Low at every eligible site and missed all 162 High pavement bands. Do not use these results for driving decisions or vehicle control.
 
-[Download the release](https://github.com/ornab74/decisions_for_decisions/releases/tag/v1.0.0) · [Setup guide](LOCAL_SETUP.md) · [RAM and disk](REQUIREMENTS.md) · [Model checksums](SHA256SUMS) · [Original H200 backup](backup/README.md) · [Full results](RESULTS.md) · [Research paper](#paper)
+[Download v2.0.0](https://github.com/ornab74/decisions_for_decisions/releases/tag/v2.0.0) · [Setup and troubleshooting](LOCAL_SETUP.md) · [RAM and disk](REQUIREMENTS.md) · [CPU verification](results/llama-local-cpu.json) · [Original H200 backup](backup/README.md) · [Research paper](#paper)
 
-| Platform | Installer or archive | Start |
+| Platform | Download | First launch |
 |---|---|---|
-| Windows x64 | [Setup](https://github.com/ornab74/decisions_for_decisions/releases/download/v1.0.0/RoadReview-1.0.0-Windows-x64-setup.exe) · [Portable ZIP](https://github.com/ornab74/decisions_for_decisions/releases/download/v1.0.0/RoadReview-1.0.0-Windows-x64-portable.zip) | Open Road review from Start or run `RoadReview.exe` |
-| Linux x64 | [Archive with installer](https://github.com/ornab74/decisions_for_decisions/releases/download/v1.0.0/RoadReview-1.0.0-Linux-x64.tar.gz) | Extract and run `./RoadReview` or `./install.sh` |
-| Linux ARM64 | [Archive with installer](https://github.com/ornab74/decisions_for_decisions/releases/download/v1.0.0/RoadReview-1.0.0-Linux-arm64.tar.gz) | Extract on a compatible 64-bit ARM system |
+| Windows x64 | [Installer](https://github.com/ornab74/decisions_for_decisions/releases/download/v2.0.0/RoadReview-2.0.0-Windows-x64-setup.exe) · [Portable ZIP](https://github.com/ornab74/decisions_for_decisions/releases/download/v2.0.0/RoadReview-2.0.0-Windows-x64-portable.zip) | Start menu or `RoadReview.exe` |
+| Linux x64 | [Archive and installer](https://github.com/ornab74/decisions_for_decisions/releases/download/v2.0.0/RoadReview-2.0.0-Linux-x64.tar.gz) | Extract, then `./RoadReview` |
+| Linux ARM64 | [Archive and installer](https://github.com/ornab74/decisions_for_decisions/releases/download/v2.0.0/RoadReview-2.0.0-Linux-arm64.tar.gz) | Extract, then `./RoadReview` |
 
-The published Linux x64 GUI used **78.2 MiB peak RAM** on Debian 13 and **132 MiB** on disk. Across 18 offline Seattle simulations, the first scan took a median 140 ms after startup and repeat scans took 37 ms. Allow 256 MiB available RAM for the app and 400 MiB free disk during Linux installation. [Repeat the test and inspect the logs](REQUIREMENTS.md).
+Check the [package hashes](https://github.com/ornab74/decisions_for_decisions/releases/download/v2.0.0/SHA256SUMS.txt) and keep the extracted folder together. Linux users can run `./install.sh` for a per-user installation. The GUI and terminal share the same model directory.
 
-Verify the [release checksums](https://github.com/ornab74/decisions_for_decisions/releases/download/v1.0.0/SHA256SUMS.txt) before installation. These are community builds. Keep the complete extracted folder together. The desktop includes the terminal, the model library and the signed loopback server.
+### Start in the desktop
 
-![The Seattle reference run on the original H200 showing scenario shares, the destination lattice and an explicit unknown conditions warning](docs/destination.png)
+1. In **Models**, read the [Llama 2 license](h200/LICENSE) and [use policy](h200/USE_POLICY.md). Select **CPU**, **NVIDIA GPU** or **Auto**, choose a weight folder, then **Install and activate**. Allow 12 GB of free disk for CPU setup or 26 GB for CUDA. The application downloads an isolated Python engine, hash-checked PyTorch wheels and 7.24 GB of weights and metadata.
+2. In **Destination**, enter `Seattle, WA` or another place. The app resolves it locally, runs 28 simulated scenes and combines their risk scores using the spatial model. On CPUs this can take several minutes. The interface shows layer progress.
+3. Open **Models** to inspect the processor, scan ID, prompt count, token count and inference time. Repeating the same scan runs all 32 layers again. The model file may stay open across scans.
+4. In **Scene lab**, try **Rain** and **Incomplete**. The first exercises all four decision experts. The second demonstrates abstention. **Surface lattice** is a separate two-frame motion experiment.
 
-*Reference run on the original GPU. The portable app identifies the saved H200 scores as a replay. The time and destination affect the simulation. This image shows one recorded run.*
+### Start in the terminal
 
-### A two-minute tour
-
-1. Open **Destination**. Enter `Seattle, WA` and press Enter. Read the matched city, the local clock and the weather status before interpreting the bars. Compare the ordinary run with the fixed `replay` command.
-2. Open **Scene lab**. Try **Rain** and then **Incomplete**. The first provides all five fields. The second demonstrates why the service can withhold a label. Switch between NAZA and Roadscanner to inspect the two input formats.
-3. Open **Surface lattice**. The hollow mark represents the earlier position and the solid mark represents the current position. Step through held-out simulated trajectories to compare a convolution with a model that can attend across the frame.
-4. Open **Models**. Choose a bundle and a destination folder. Verification reads existing files and reports any mismatch. Downloading the full Llama base is optional and subject to [separate terms](h200/LICENSE).
-
-For the terminal, run the following from the extracted application directory. In Windows PowerShell replace `./RoadReview` with `.\RoadReview.exe`.
+On Windows use `.\RoadReview.exe` in place of `./RoadReview`. Use `--device cuda` instead of `--device cpu` for a compatible NVIDIA GPU.
 
 ```bash
-./RoadReview self-test
-./RoadReview replay
+./RoadReview setup --device cpu
+./RoadReview verify
 ./RoadReview tui
 ./RoadReview destination "Seattle, WA" --json
-./RoadReview weights portable --dest models
-./RoadReview weights portable --dest models --check
+./RoadReview self-test
 ```
 
-The terminal accepts a destination directly. Use `/help` for commands, `/grid` for the occupancy display and `/quit` to leave. For automation, use the one-shot JSON command and check `simulation_only`, `review_required`, the timestamp and the backend. The [full setup guide](LOCAL_SETUP.md) covers source builds, the optional GPU service, scanner integration, individual downloads, verification and troubleshooting.
+The terminal supports `/models`, `/folder`, `/device`, `/download` and `/verify`. Enter a destination directly or use `/scene`. For weight transfers, the [standalone downloader](weights.py) supports `python weights.py inference --dest models` and `--check`. Missing or damaged files stop a scan.
+
+### What the weights do
+
+The original training run updated a dense 4,096 × 4,096 final attention output projection, expert networks and a learned selector. The other Llama weights remain fixed. This is a task-specific classifier. It uses the transformer readout directly instead of sampling a chat answer. The selected city and time determine the distribution over hypothetical scenarios. Llama scores those scenarios. It has no live sensor connection.
+
+The local CPU implementation matched all 28 original H200 risk choices and all 28 surface and visibility choices in a [comparison of fresh forward passes](results/llama-local-cpu.json). The maximum absolute risk score difference was 0.00002294 or less. That comparison checks numerical fidelity. The [field evaluation](RESULTS.md) addresses a different question about observed pavement. Hardware validation for the new CUDA path remains open.
+
+**Upgrading from 1.0.0** · The old 78 MiB figure measured an earlier app with saved destination scores and a separate small scene model. It does not describe the 7B runtime. Install the v2 engine and weights even if you previously used v1. During native CPU tests the combined GUI and worker peaked at 3,149 MiB on Linux x64 and 3,396 MiB on Linux ARM64. See [full measurements and limits](REQUIREMENTS.md).
 
 <a id="paper"></a>
 
@@ -160,7 +163,7 @@ Two broad Gaussian peaks around 08:00 and 17:30 represent commuter demand. A wee
 
 Time in this release is the time of the query. A destination several hours away may have different conditions at arrival. The model does not infer a starting point or estimate travel duration. An important consequence follows for the interpretation of the experiment. The phrase “where I am going” selects a destination to study. It does not turn the application into a navigation service. No route geometry, personal travel time or sequence of intersections is generated. The nine-by-nine grid describes possible approaches to one centre.
 
-The original Seattle replay fixes the UTC clock to 03:57 on 1 January 2027. The local time in the matched zone was 19:57 on 31 December. Both dates appear in the same calculation for a legitimate reason. When the terminal shows a later result, comparing its local hour, date, backend and weather setting is usually more informative than comparing the city string alone. The recorded example includes a full score table to make this distinction testable offline.
+The original Seattle study fixes the UTC clock to 03:57 on 1 January 2027. The local time in the matched zone was 19:57 on 31 December. Both dates appear in the same calculation for a legitimate reason. When the terminal shows a later result, comparing its local hour, date, backend and weather setting is usually more informative than comparing the city string alone. The recorded example includes a full score table to make this distinction testable offline.
 
 ### When an observation is allowed in
 
@@ -266,7 +269,7 @@ A low-rank adapter commonly represents a change in a matrix through a product of
 
 There is an important limitation to the apparently large number of trainable parameters. The trainable projection affects the final semantic readout. It cannot change how the earlier frozen layers encoded an ambiguous observation. It cannot repair every deficiency in a fixed field representation. It cannot supply an unobserved fact. A smaller head that isolates the fields can be more effective on a particular evaluation, as the comparison below illustrates. Counting parameters and describing where they act are complementary parts of the model specification.
 
-The standalone CPU checkpoint has 412,675 trained parameters. It is the independently fitted lexical model. The portable destination path uses the stored conditional outputs of the large model, while the portable scene path uses those CPU weights. The distinction is visible in the model status. A person comparing the scene tab with a full GPU deployment should expect the two engines to differ on some inputs even though the questions and label names coincide.
+The historical standalone CPU checkpoint has 412,675 trained parameters and was fitted independently. Version 1 used it for individual scenes and integrated stored conditional outputs for destinations. Version 2 uses the full Llama model and trained decision parameters for both tasks on either device. The CPU choice now specifies a processor.
 
 ### Caching at an exact dependency boundary
 
@@ -570,7 +573,7 @@ The fixed query is `Seattle, WA` at 03:57 UTC on 1 January 2027. The matched civ
 
 The occupancy distributions differed by 0.12042 in total variation. The Low share increased by about 0.045 percentage points, far smaller than the movement in the spatial distribution. Both calculations remained on the same side of the median threshold. All five ensemble members returned Low. The total entropy was approximately 1.35577 bits and the between-member difference was about 0.0000104 bits. The scenario mixture was considerably less concentrated than a glance at the unanimous vote might suggest.
 
-A useful reproduction compares the complete vectors and the query time. The [saved record](results/seattle.json) includes the template digest, model digests, conditional scores, expected shares and individual bands. The executable's `replay` command recomputes the destination plan using that time and checks the resulting shares. Typing Seattle in the ordinary interface uses the current clock and can give different numbers. There is no location-specific override that assigns Seattle a preferred label. Preserving this particular example fixes the version under discussion. It offers no validation of the surface in Seattle that evening.
+A useful reproduction compares the complete vectors and the query time. The [reference](results/seattle.json) includes the template digest, model digests, conditional scores, expected shares and individual bands. The [local comparison](scripts/check_local.py) runs the transformer before loading that reference for comparison. Typing Seattle in the ordinary interface uses the current clock and can give different numbers. There is no location-specific override. The preserved example offers no validation of the surface in Seattle that evening.
 
 <a id="motion"></a>
 
@@ -752,6 +755,32 @@ One short winter sample cannot settle performance in summer, at night in a tropi
 
 ## 13. Portable inference on Linux and Windows
 
+### Version 2.0 and the distinction between resident weights and fresh predictions
+
+The second desktop release changes the execution contract. For every valid scene it computes the transformer features, the learned projection, all four expert outputs, the selector, temperature calibration and policy checks. A destination request evaluates all 28 generic scenes in a single forward pass. Neither the destination interface nor the five-field interface can use the historical CPU-only classifier or the archived Seattle scores. The app can open without weights so a user can install them. If installation is incomplete, an attempted scan stops before producing a band. Inspection of the [build recipe](scripts/build_desktop.py) reveals which model inputs the executable includes. The reference scores and small decision export are absent. The [worker](worker.py) has a separate, explicit list of source dependencies.
+
+The weights have two distinct origins. The first file is the original 7,160,799,872-byte GGJT v3 Q8_0 model. Each quantized group represents 32 signed values with a half-precision scale. The reader checks the model digest, dimensions, tensor types and alignment. It maps the verified descriptor read-only, loads embeddings and reconstructs tensors from the block scales. The second file, `h200/model.pt`, contains the trained parameters retained by the selected run. Their identities and shapes matter. A dense output projection from the last attention layer accounts for 16,777,216 of the 18,837,072 updated parameters. The remaining 2,059,856 parameters belong to the experts and their selector. The code checks the expected set of trainable names. It then restores those tensors, including the entire learned projection in floating point. The calibration temperatures, lexical vocabulary and output schema come from a separately verified report. Substituting the original Llama base alone would leave out the learned road task.
+
+The word “scan” refers to supervised classification. The model reads a formatted prompt with a fixed action tag and uses activations of the last input token as a readout. It also extracts information over intermediate depths and token positions. A language-generation pipeline could apply a vocabulary projection and sample a next token. Here the training target was a distribution over three ordered labels for each of three questions. The classifier uses the trained attention output projection and feed-forward pathway at the last position, then evaluates its heads and policy. It has no need to generate text. A short answer with no autoregressive decoding still requires all 32 transformer layers.
+
+The destination batch includes 28 full prompts and 25 field prompts. The latter consist of five unknown references and the distinct combinations of field name and observed value needed to reconstruct every field representation. Each is encoded with the base vocabulary and processed again when the user submits the next request. The batch totals 2,178 input tokens. The [prefix implementation](scan_llama.py) builds a tree whose edge key is the parent node and the next token ID. Identical tokens with different histories occupy distinct nodes. This is important for a causal model. Two suffixes that happen to contain the same word need not have the same representation after attention. The complete path from the beginning of the sequence determines whether two positions can share a computation.
+
+For this grid the 2,178 tokens reduce to 1,014 distinct prefix nodes. At a given layer, the worker evaluates the linear projections for those nodes. It rotates the query and key vectors using the depth of each node in its own sequence. It then expands the projections back to ordinary padded sequences for causal attention. The mask prevents attention to later positions, including right padding. Selecting one representative for each prefix after attention recovers a compact tensor for the feed-forward operation. The position pools for the surface expert use each original sequence's length. At the end of a pass the tree and node activations go out of scope. There is no persistent prefix cache across user requests. The [attention regression](test_scan_llama.py) compares branching, repeated and differently sized paths against ordinary independent causal forward passes.
+
+A second design choice concerns storage. A process that dequantizes the entire base in memory can have a much larger footprint than the Q8_0 file. For CPU execution the worker keeps its embeddings and the final classifier block available, then reconstructs and releases each of the first 31 blocks in turn. Linux can also discard the corresponding pages from the process mapping after each step. File pages may remain in the operating system's cache. This explains why resident process memory, system file cache and the physical file size are three different quantities. Nonresident blocks still contribute to the forward pass. The machine pays for reading and reconstructing them on every scan. On hosts with appropriate instructions the first layers use BF16. A CPU lacking this acceleration uses FP32 matrix operations with the base weights rounded through the training representation. The final block and trained projection use FP32.
+
+A CUDA engine with at least 18 GiB free at initialization can hold all the blocks in device memory. On a smaller device it attempts the streaming approach. This switch controls the placement of weights. It is not an experimentally established minimum GPU specification. The model prefers native BF16 and provides an FP16 computation path on other compatible CUDA devices. Memory fragmentation, OS reservations, the selected wheel's architecture coverage and driver compatibility still matter. Explicit CUDA mode stops on device failure. The original H200 training and deployment confirm the original model's accelerator path. They do not constitute a benchmark of this new desktop CUDA worker.
+
+Each worker verifies the weights at load. The app and worker check file metadata before and after scans and stop on a change. The launcher sends the five fields, a batch size implicit in the list of scenes and a fresh request identifier over local pipes. It requires the corresponding response, one completion event for each layer in order, the expected backend and a consistent batch receipt. A second execution receives a different ID even when every probability is identical. IDs help diagnose accidental reuse. They cannot prove correctness independently of the code that emits them. For independent inspection, a reader can build the application without historical assets, monitor the worker, inspect the layer loop and compare two new executions before opening the reference data.
+
+In one [CPU comparison](results/llama-local-cpu.json), the direct forward pass and a second pass through the installed worker produced identical digests for the ordered risk score matrix. The direct CPU pass matched all 28 risk choices and all 28 surface and visibility choices previously recorded on the H200. Across the 84 risk probabilities, the largest absolute difference was approximately 0.00002293. For surface and visibility it was below 0.00000040. The reference contains no conflict matrix, so we do not report an equivalent 28-scene comparison for conflict. At the recorded Seattle clock the fresh aggregate was 0.60877780 Low, 0.20744586 Medium and 0.18377634 High. The median was Low. The example suite separately produced Low, Medium, High and an abstention for an unknown surface. Every comparison here uses simulated scenes. None adds evidence about hidden conditions.
+
+This change costs time and makes the runtime easier to inspect. It also enables an arbitrary admissible scene to use the same supervised model as a destination's component scenarios. The mechanism that connects a destination to the 28 scenarios remains the same. An improved execution contract does not repair the gap in the field experiment. That would require new observations and a new evaluation.
+
+### Historical comparison with version 1.0.0
+
+The remainder of this section documents the archived [version 1 implementation](https://github.com/ornab74/decisions_for_decisions/tree/v1.0.0), its numerical checks and its smaller memory measurements. The executable described below has been superseded. The original study remains reproducible using the historical tag.
+
 ### Separating three kinds of computation
 
 A research application is easier to audit if a reader can run it without obtaining the original accelerator. That goal creates a practical question about what needs to be carried over. The Seattle desktop uses three distinct execution paths. A finite table supplies conditional scores for destination simulation. A NumPy implementation of the CPU scene network handles the supported five-field interface. The motion view runs both learned raster networks on retained test examples. Each path has its own reference and verification method.
@@ -766,7 +795,7 @@ The five-field path has a different contract. Its inputs can vary within the obs
 
 The [exporter](scripts/export_portable.py) loads the CPU and motion checkpoints with tensor-only deserialization after verifying their hashes. It stores all retained tensors in an uncompressed NumPy container, with a prefix distinguishing the two motion readers. The test frames are represented by two occupied-cell indices per example. Because the grid has only 192 cells, an unsigned byte holds each index exactly. The exported targets use the same compact integer representation. Every stored array is reopened with object deserialization disabled and compared element by element with its source.
 
-The [portable implementation](local_engine.py) uses matrix products, stable softmax, layer normalization, the error-function form of GELU and multi-head attention. It takes advantage of the binary hashed lexical vector by summing the selected embedding columns. For motion, it computes the local convolution over padded neighborhoods, then forms the attention output for the current object token. These operations can have different orders of floating point accumulation from a training framework. Identical weight tensors therefore do not imply bit-identical probability vectors across every implementation.
+The [historical portable implementation](historical_v1.py) uses matrix products, stable softmax, layer normalization, the error-function form of GELU and multi-head attention. It takes advantage of the binary hashed lexical vector by summing the selected embedding columns. For motion, it computes the local convolution over padded neighborhoods, then forms the attention output for the current object token. These operations can have different orders of floating point accumulation from a training framework. Identical weight tensors therefore do not imply bit-identical probability vectors across every implementation.
 
 A numerical check should include behavior at policy boundaries. In an early comparison one calibration example with exactly three unknown words out of twenty produced different diagnostic flags. The original PyTorch review check converted a single-precision value to a Python scalar. Its representation of 0.15 is slightly above the Python comparison value. The tensor comparison that selects the temperature uses a threshold at tensor precision. The CPU port now reproduces both decisions separately. The output was withheld in both versions. The missing diagnostic flag was still a discrepancy worth fixing, and the case remains in the regression suite.
 
@@ -800,7 +829,7 @@ The original source applications use different envelopes for a scene. NAZA can s
 
 The [NAZA patch](integrations/naza-live.patch) adds an optional entry point that asks for one destination. An alternative mode collects the five fields. This keeps the ordinary menu available and gives an operator a deliberate choice of task. The Roadscanner service can accept a signed destination-only request when the optional destination mode is enabled and all five observations are absent or unknown. A partially described scene continues through the normal validation and review path. Treating an incomplete observation as an invitation to simulate a replacement would erase an important distinction.
 
-There are two ways a destination can pass through the system. The standalone desktop resolves the place within its process. When a desktop is attached to an external scene classifier, the generic scenarios can be sent individually while the place remains with the desktop. By contrast, a scanner client submitting a destination directly to a service necessarily gives that service the destination. That service then performs the lookup. A private deployment should account for which of these paths it uses before making claims about location privacy.
+The desktop resolves the place locally. Only generic scenario fields reach its own model worker. The patched NAZA client can request the same set as one signed batch by specifying the template digest. It combines the returned scores with its local destination plan. A Roadscanner client submitting a destination directly to a service gives that service the destination. In the packaged configuration that service runs on loopback. A separate private deployment should account for which path it uses before making claims about location privacy.
 
 The integration check uses a pinned NAZA revision with the documented patch and verifies its source digest. For Roadscanner it verifies the matching application and authentication sources, extracts the four client functions for configuration, status, readiness and prediction and runs them in an isolated test harness. This permits an actual signed request through the client logic without starting unrelated database, user-account or billing components. It is a service compatibility check. A deployment of the entire web application would require additional tests of its own user interface and runtime configuration.
 
@@ -818,7 +847,7 @@ Human review remains part of the output regardless of whether the request origin
 
 The [H200 service test](results/live-h200.json) sent four cases in each client format over three sequential rounds. The cases represented ordinary Low, Medium and High examples and an incomplete scene. All 24 checks used the same verified model instance. The median model duration was 40.71 milliseconds, with a 95th percentile of 50.29 milliseconds. Median round-trip duration was 100.78 milliseconds and its 95th percentile was 122.49 milliseconds. The observed maximum round trip was 129.34 milliseconds. Those times include the particular network path used for the experiment.
 
-The [portable service check](results/portable-smoke.json) repeated the eight cases twice on a local CPU. Median model time was 0.46 milliseconds and median round-trip time was 10.16 milliseconds. The complete ranges were 0.41 to 2.18 milliseconds for the model and 6.80 to 12.21 milliseconds end to end. The CPU backend uses the lexical network and the test is over loopback. Comparing these times as an acceleration factor for an identical computation would be misleading. The service, model size and transport all differ. The checks establish that both paths can support a small interactive example under their tested conditions.
+The [v1 portable service check](results/portable-smoke.json) repeated the eight cases twice on a local CPU. Median model time was 0.46 milliseconds and median round-trip time was 10.16 milliseconds. The complete ranges were 0.41 to 2.18 milliseconds for the model and 6.80 to 12.21 milliseconds end to end. The CPU backend uses the lexical network and the test is over loopback. Comparing these times as an acceleration factor for an identical computation would be misleading. The service, model size and transport all differ. The checks establish that both paths can support a small interactive example under their tested conditions.
 
 The tests were sequential and used a small vocabulary. They do not estimate throughput under concurrent use, reliability over a long-running deployment or the tail of a public network latency distribution. The service serializes model work behind a bounded gate. A busy service can return an error. A realistic load study would record how often that happens, identify the number of simultaneous users and keep model initialization separate from steady-state request timing.
 
@@ -842,7 +871,7 @@ The most informative comparison in this project is between two tasks using the s
 
 The field-separated representation is a useful design result. Reusing the pretrained model to encode bounded observation phrases, subtracting field-specific unknown references and then learning interactions retained much of the semantic structure under rewording. The dense projection made a distinct adaptation possible within a short training run. The selector learned a large reduction in reliance on lexical matches as wording changed. Yet the most accurate expert in the two wording comparisons was the separate-fields branch itself. The observed numbers favor running that simpler decision route as a serious comparator in any future study.
 
-The portable table is a second practical result. It exploits an exact boundary between a fixed conditional question and a variable distribution over questions. It reduces the amount of repeated large-model work without changing the conditional outputs that are being integrated. The limitation is equally clear. A finite lookup cannot cover a new road description or a new prototype that was never scored. A user who wants to change the scenario grid should identify the new design, obtain a new table and validate it independently. The version and template checks make that boundary enforceable.
+The earlier portable table exposed a precise boundary between a conditional question and the variable distribution over questions. It reduced repeated large-model work but only covered a finite list of previously scored scenarios. Version 2 evaluates the conditional questions again on every call. This permits direct inspection of the entire decision pipeline and the same classifier for user-entered scenes. A new scenario design would still need validation.
 
 There is also a result about the value of distance. Global attention on a two-frame raster helped when the older location existed elsewhere in the input. It had no such advantage when the older frame was missing. Long edges in the destination graph produced visibly different spatial weights with only small changes to final band shares. In the field sample every categorical comparison with the adjacent graph was tied. The three findings are consistent with a simple principle. An additional computational path is useful when there is relevant information at the other end and the downstream calculation is sensitive to that information.
 
@@ -894,12 +923,12 @@ Begin with the saved outputs if the question is whether a number in the report i
 
 ### Reproduce with the smallest necessary environment
 
-The standalone executable's `self-test` verifies the packaged data, evaluates the fixed Seattle example, checks four observations through both scanner envelopes and runs one motion pair. For a one-step verification without the desktop, use the standard-library downloader in a trusted checkout. Then follow the [installation guide](LOCAL_SETUP.md) for a Python environment if the additional comparisons are needed. The source commands below start in the repository root.
+In v2 the executable’s `self-test` runs all four example scenes through the full Llama model. A separate `package-test` verifies the packaged resources without running Llama. To repeat the CPU comparison, use the [source environment](LOCAL_SETUP.md) with the inference weights installed. The comparison script reads the H200 record only after it has finished three new batches. The field analysis commands below use the retained historical observations and forecasts.
 
 ```bash
 python weights.py release --check
 python app.py self-test
-python app.py replay
+python scripts/check_local.py --device cpu
 python scripts/index_places.py
 python field_test.py score results/field-forecasts.json.gz results/field-observations.json.gz
 python replay_field.py

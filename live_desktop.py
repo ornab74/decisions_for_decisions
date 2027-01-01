@@ -565,7 +565,7 @@ class Console:
 
     def close(self):
         if self.offline:
-            self.client.close()
+            self.client.shutdown()
         self.pool.shutdown(wait=False, cancel_futures=True)
         self.root.destroy()
 

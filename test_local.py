@@ -56,6 +56,13 @@ class Local(unittest.TestCase):
             network.assert_not_called()
             start.assert_not_called()
 
+    def test_close_cancels_download_and_disallows_reload(self):
+        self.client.shutdown()
+        with self.assertRaisesRegex(RuntimeError, "closed"):
+            self.client.emit("llama.bin", 12, 100)
+        with self.assertRaisesRegex(RuntimeError, "closed"):
+            self.client.status()
+
     def test_partial_model_is_not_ready(self):
         dest = self.folder / "models" / "h200"
         dest.mkdir(parents=True)

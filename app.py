@@ -176,7 +176,7 @@ def scene_cli(client, args):
 
 
 def progress(stage, n, total):
-    if n in (0, total) or (total == 32 and n % 4 == 0):
+    if total <= 3 or n in (0, total) or (total == 32 and n % 4 == 0):
         print(f"{stage}  {n}/{total}", file=sys.stderr, flush=True)
     elif total > 1024 and n // (128 * 1024**2) != (n - 1024**2) // (128 * 1024**2):
         print(f"{stage}  {n / total:.0%}", file=sys.stderr, flush=True)

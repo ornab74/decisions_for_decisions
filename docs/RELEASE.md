@@ -1,23 +1,19 @@
-# Road review · Seattle release
+## Local Llama 2 7B for every scan
 
-Run the destination simulator on a Windows or Linux machine with no GPU, Python installation, cloud account or initial download of Llama 2. The release includes the desktop, the terminal interface, a signed loopback server, a weight manager and the trained portable weights.
+Road review 2.0 runs the original 7B Q8_0 backbone and the H200-trained decision checkpoint on your own CPU or compatible NVIDIA GPU. The GUI, terminal, scene CLI and loopback scanner all use the same model. Every valid scan generates new activations. Missing or invalid files stop inference.
 
-**Research use only.** A single winter field check found only 12 matches among 411 pavement bands. The destination-only simulator missed every High band. Use the app to explore model behavior. Never use it for driving decisions.
+| Platform | Download |
+|---|---|
+| Windows x64 | `Windows-x64-setup.exe` or `Windows-x64-portable.zip` |
+| Linux x64 | `Linux-x64.tar.gz` with optional `install.sh` |
+| Linux ARM64 | `Linux-arm64.tar.gz` with optional `install.sh` |
 
-## Choose an archive
+Verify your archive against **SHA256SUMS.txt**. Keep the extracted folder together. Open **Models**, read the Llama license and use policy, select a processor and choose **Install and activate**. Alternatively run `RoadReview.exe setup --device cpu` or `./RoadReview setup --device cpu`. Use `--device cuda` for the NVIDIA engine.
 
-| System | Download | Launch |
-|---|---|---|
-| Windows x64 | `Windows-x64-setup.exe` or `Windows-x64-portable.zip` | Road review in Start, or `RoadReview.exe` |
-| Linux x64 | `Linux-x64.tar.gz` | Extract and use `./RoadReview` or `./install.sh` |
-| Linux ARM64 | `Linux-arm64.tar.gz` | Extract and use `./RoadReview` or `./install.sh` |
+The models occupy **7,236,196,898 bytes** plus the runtime and application. Allow 12 GB free for CPU installation or 26 GB for CUDA. Installation needs internet access. After setup, ordinary scans can run offline. The desktop shows layer progress, processor, token count and an execution ID. The terminal supports `/models`, `/device`, `/download` and `/verify`.
 
-Verify the selected file against `SHA256SUMS.txt` before opening it. The community packages are unsigned. Keep `_internal` beside the portable executable. Try `RoadReview replay` to reproduce the fixed Seattle case, `RoadReview tui` for the terminal or `RoadReview self-test` to check bundled weights.
+The checkpoint updates a full final attention projection, four experts and their selector. It retains the remaining Llama base weights. The original weights are unchanged. A CPU can take several minutes per destination. CPU runs are tested on the release platforms. This release does not include an on-device CUDA benchmark.
 
-The published Linux x64 build peaked at 78.2 MiB RAM on Debian in 18 Seattle simulations. Allow 132 MiB on disk after extraction and 400 MiB of available space during installation. First scans took a median 140 ms and repeat scans took 37 ms. See [system requirements](https://github.com/ornab74/decisions_for_decisions/blob/main/REQUIREMENTS.md) for memory, CPU and storage. Each Linux archive has a separate JSON benchmark from its build runner. Run `./RoadReview gui-benchmark` in a graphical Linux terminal to repeat the offline workload.
+**Research only.** Destination bands summarize hypothetical scenes. The prior field evaluation missed every High pavement band at 162 eligible sites. Do not make road safety, routing or vehicle-control decisions from these scores.
 
-The desktop uses the H200's exact 28 saved conditional scores for destination mode. It computes the traffic ensemble and lattice locally. The five-field and vision paths run trained CPU networks. The full Llama GPU pipeline remains available from source and uses a separate 7.16 GB base.
-
-[Setup and downloads](https://github.com/ornab74/decisions_for_decisions/blob/v1.0.0/LOCAL_SETUP.md) · [Research report](https://github.com/ornab74/decisions_for_decisions/blob/v1.0.0/README.md#paper) · [H200 project and base archive](https://github.com/ornab74/decisions_for_decisions/releases/tag/h200-backup-v1)
-
-`RoadReview-source.zip` includes the project weights, training scripts, reports, evaluation and deployment code. `weights.py` verifies or downloads individual bundles. `SHA256SUMS` covers those bundles. `SHA256SUMS.base` covers the original Llama binary. The Llama 2 license, use policy and notice apply to the Llama materials. GeoNames attribution is included with the city index.
+[Installation and scanner guide](https://github.com/ornab74/decisions_for_decisions/blob/v2.0.0/LOCAL_SETUP.md) · [Memory and disk](https://github.com/ornab74/decisions_for_decisions/blob/v2.0.0/REQUIREMENTS.md) · [Model license](https://github.com/ornab74/decisions_for_decisions/blob/v2.0.0/h200/LICENSE) · [H200 archive](https://github.com/ornab74/decisions_for_decisions/releases/tag/h200-backup-v1)

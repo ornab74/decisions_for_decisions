@@ -216,7 +216,12 @@ def fetch(name, path, *, check=False, progress=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("bundles", choices=BUNDLES, nargs="+")
+    parser.add_argument(
+        "bundles",
+        choices=BUNDLES,
+        nargs="+",
+        help="Choose inference for both CPU and CUDA. The cpu and portable bundles are historical v1 research assets.",
+    )
     parser.add_argument("--dest", default=Path("."), type=Path)
     parser.add_argument(
         "--check", action="store_true", help="Verify locally without a network request"

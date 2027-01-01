@@ -1,0 +1,220 @@
+{
+  "task": "Two fresh GUI Seattle simulations, Rain and Incomplete scene scans, motion, model verification and one TUI Seattle simulation.",
+  "measurement": "Summed live RSS of parent and all children sampled every 100 ms. Includes mapped pages and may count shared pages twice. Excludes kernel file cache outside the processes and GPU VRAM.",
+  "environment": {
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "architecture": "x86_64",
+    "libc": [
+      "glibc",
+      "2.41"
+    ],
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logical_cpus_visible": 5,
+    "cgroup_v2": {
+      "cpu.max": "400000 100000",
+      "memory.max": "17179869184"
+    },
+    "requested_device": "cpu"
+  },
+  "disk": {
+    "package": {
+      "apparent_bytes": 151663601,
+      "allocated_bytes": 154484736
+    },
+    "engines": {
+      "apparent_bytes": 929108933,
+      "allocated_bytes": 970817536
+    },
+    "python": {
+      "apparent_bytes": 103805664,
+      "allocated_bytes": 113311744
+    },
+    "model_bytes": 7236196898,
+    "archive_bytes": 60671309
+  },
+  "exe_sha256": "a2371fc70018fcae3fbcee6887d419e76b058ed7342702f9af53e1dce8a61d35",
+  "manifest_sha256": "d12e684ea5b9150c558cef35b7bba474f6b3085cd61425a034e61d2418bf5d2a",
+  "worker_sha256": "5e25159988995053c53a0e21204233a1072fdfbe1de4036494c92e385fb5cb98",
+  "archive_sha256": "ebc90a98971156bea60201b74f3f7cb2c69e1c12ccdfa1646c970593ebb03012",
+  "summary": {
+    "gui_peak_mib": 2169.5,
+    "tui_peak_mib": 2125.3,
+    "gui_load_ms": 40794.89,
+    "gui_scan_ms": [
+      237125.84,
+      286413.7
+    ],
+    "tui_with_load_ms": 322353.88
+  },
+  "desktop": {
+    "wall_ms": 778661.46,
+    "user_cpu_ms": 1374533.19,
+    "system_cpu_ms": 280953.65,
+    "peak_combined_rss_kib": 2221564,
+    "peak_interface_rss_kib": 76220,
+    "peak_worker_rss_kib": 2148268,
+    "samples": 4868,
+    "major_faults": 818,
+    "gui": {
+      "ready": {
+        "rss_kib": 1353804,
+        "gui_rss_kib": 47540,
+        "worker": {
+          "VmHWM": 1749280,
+          "VmRSS": 1306264,
+          "VmSwap": 0,
+          "Threads": 7
+        },
+        "peak_rss_kib": 47540,
+        "swap_kib": 0,
+        "threads": 2,
+        "cpu_ms": 1673.04
+      },
+      "ready_ms": 40794.89,
+      "display": [
+        1366,
+        900
+      ],
+      "window": [
+        1074,
+        815
+      ],
+      "scans": [
+        {
+          "inference": {
+            "prompts": 53,
+            "input_tokens": 2178,
+            "prefix_nodes": 1014,
+            "dtype": "bfloat16",
+            "storage": "streamed",
+            "scan_id": "5877f900c9473571b89c7bbe",
+            "layers": 32,
+            "scenes": 28,
+            "device": "cpu",
+            "elapsed_ms": 236386.25
+          },
+          "wall_ms": 237125.84,
+          "simulation_ms": 236703.38,
+          "at_utc": "2027-01-01T04:57:50+00:00",
+          "label": "Low",
+          "shares": {
+            "Low": 0.6121146009934153,
+            "Medium": 0.2066915807582666,
+            "High": 0.18119381824831818
+          },
+          "scenarios": 28,
+          "rss_kib": 1525508,
+          "gui_rss_kib": 74676,
+          "worker": {
+            "VmHWM": 2125512,
+            "VmRSS": 1450832,
+            "VmSwap": 0,
+            "Threads": 7
+          },
+          "peak_rss_kib": 76160,
+          "swap_kib": 0,
+          "threads": 2,
+          "cpu_ms": 7713.57
+        },
+        {
+          "inference": {
+            "prompts": 53,
+            "input_tokens": 2178,
+            "prefix_nodes": 1014,
+            "dtype": "bfloat16",
+            "storage": "streamed",
+            "scan_id": "e894cc5990229d61f9a5f178",
+            "layers": 32,
+            "scenes": 28,
+            "device": "cpu",
+            "elapsed_ms": 286277.42
+          },
+          "wall_ms": 286413.7,
+          "simulation_ms": 286344.7,
+          "at_utc": "2027-01-01T05:01:46+00:00",
+          "label": "Low",
+          "shares": {
+            "Low": 0.6119864934784124,
+            "Medium": 0.20672748160409976,
+            "High": 0.18128602491748788
+          },
+          "scenarios": 28,
+          "rss_kib": 1490256,
+          "gui_rss_kib": 68540,
+          "worker": {
+            "VmHWM": 2169808,
+            "VmRSS": 1421716,
+            "VmSwap": 0,
+            "Threads": 7
+          },
+          "peak_rss_kib": 76160,
+          "swap_kib": 0,
+          "threads": 2,
+          "cpu_ms": 15961.16
+        }
+      ],
+      "scenes": {
+        "rss_kib": 1490596,
+        "gui_rss_kib": 68764,
+        "worker": {
+          "VmHWM": 2169808,
+          "VmRSS": 1421832,
+          "VmSwap": 0,
+          "Threads": 7
+        },
+        "peak_rss_kib": 76160,
+        "swap_kib": 0,
+        "threads": 2,
+        "cpu_ms": 20415.39
+      },
+      "motion": {
+        "rss_kib": 1492292,
+        "gui_rss_kib": 70460,
+        "worker": {
+          "VmHWM": 2169808,
+          "VmRSS": 1421832,
+          "VmSwap": 0,
+          "Threads": 7
+        },
+        "peak_rss_kib": 76160,
+        "swap_kib": 0,
+        "threads": 2,
+        "cpu_ms": 20639.57
+      },
+      "all_tabs": {
+        "rss_kib": 1376432,
+        "gui_rss_kib": 70160,
+        "worker": {
+          "VmHWM": 1744024,
+          "VmRSS": 1306272,
+          "VmSwap": 0,
+          "Threads": 7
+        },
+        "peak_rss_kib": 76160,
+        "swap_kib": 0,
+        "threads": 2,
+        "cpu_ms": 21909.91
+      },
+      "close": {
+        "rss_kib": 70124,
+        "gui_rss_kib": 70124,
+        "worker": {},
+        "peak_rss_kib": 76160,
+        "swap_kib": 0,
+        "threads": 1,
+        "cpu_ms": 21997.86
+      }
+    }
+  },
+  "tui": {
+    "wall_ms": 322353.88,
+    "user_cpu_ms": 485188.17,
+    "system_cpu_ms": 86539.69,
+    "peak_combined_rss_kib": 2176348,
+    "peak_interface_rss_kib": 54984,
+    "peak_worker_rss_kib": 2124184,
+    "samples": 1764,
+    "major_faults": 490,
+    "scan_id": "593bba31358f71ee31cb6c00"
+  }
+}
