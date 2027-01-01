@@ -65,7 +65,7 @@ def vision_tab(tab, folder, *, portable=False):
         fill="x", padx=20, pady=(17, 3)
     )
     if portable:
-        import local_engine as vision
+        import motion as vision
 
         estimate = vision.raster
         pixels, targets = vision.trajectories()

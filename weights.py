@@ -2,9 +2,11 @@
 
 import argparse
 import hashlib
+import http.client
 import os
+import shutil
 import sys
-import tempfile
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -13,6 +15,10 @@ REVISION = "8cde207e556dcfb29b62884a8e8f6c6f4d544f5a851e5b619206f1f172ff616b"
 RAW = f"https://raw.githubusercontent.com/ornab74/decisions_for_decisions/{REVISION}/"
 BASE_URL = "https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGML/resolve/main/llama-2-7b-chat.ggmlv3.q8_0.bin"
 FILES = {
+    "portable/vision.npz": (
+        116344,
+        "1fa913673268347d9794dff9f6bd2a1951381f0f3ec8f3264f4747c2150c72ab",
+    ),
     "portable/weights.npz": (
         1770960,
         "f4ed0f9b67851d2e74403512bc38c81c67efe0eb397b54638d13ad37aecd8b98",
@@ -75,6 +81,7 @@ FILES = {
     ),
 }
 BUNDLES = {
+    "inference": ("h200/report.json", "h200/model.pt", "llama.bin"),
     "portable": (
         "portable/weights.npz",
         "results/seattle.json",
@@ -112,6 +119,58 @@ def verify_file(name, path):
         raise ValueError(f"SHA-256 mismatch for {path}")
 
 
+def _lock(out):
+    """Release on close, including an interrupted download."""
+    if os.name == "nt":
+        import msvcrt
+
+        out.seek(0)
+        msvcrt.locking(out.fileno(), msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl
+
+        fcntl.flock(out, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def _transfer(url, name, out, size, progress):
+    offset = out.seek(0, os.SEEK_END)
+    if offset == size:
+        return
+    if not 0 <= offset < size:
+        raise ValueError(f"Unexpected partial file length for {name}")
+    if shutil.disk_usage(Path(out.name).parent).free < size - offset:
+        raise ValueError(f"Need {(size - offset) / 1e9:.2f} GB free space for {name}")
+    headers = {"Accept-Encoding": "identity"}
+    if offset:
+        headers["Range"] = f"bytes={offset}-"
+    with urllib.request.urlopen(
+        urllib.request.Request(url, headers=headers), timeout=180
+    ) as response:
+        if not response.geturl().startswith("https://"):
+            raise ValueError("HTTPS is required for downloads")
+        if response.status == 206:
+            if (
+                response.headers.get("Content-Range")
+                != f"bytes {offset}-{size - 1}/{size}"
+            ):
+                raise ValueError("Invalid download range")
+        elif response.status == 200:
+            out.truncate(0)
+            out.seek(0)
+        else:
+            raise OSError(f"Unexpected response {response.status}")
+        while chunk := response.read(1024 * 1024):
+            if out.tell() + len(chunk) > size:
+                raise ValueError(f"Download for {name} exceeds its expected length")
+            out.write(chunk)
+            if progress:
+                progress(out.tell())
+    out.flush()
+    os.fsync(out.fileno())
+    if out.tell() != size:
+        raise OSError(f"Incomplete transfer for {name}")
+
+
 def fetch(name, path, *, check=False, progress=None):
     if path.is_symlink():
         raise ValueError(f"Refusing a symlink at {path}")
@@ -121,34 +180,38 @@ def fetch(name, path, *, check=False, progress=None):
     path.parent.mkdir(exist_ok=True, parents=True)
     url = BASE_URL if name == "llama.bin" else RAW + name
     size = FILES[name][0]
-    print(f"Downloading {name} ({size:,} bytes)", flush=True)
-    with tempfile.NamedTemporaryFile(
-        dir=path.parent, suffix=".part", delete=False
-    ) as out:
-        temp = Path(out.name)
+    temp = path.with_name(path.name + ".part")
+    if temp.is_symlink():
+        raise ValueError(f"Refusing a symlink at {temp}")
+    if progress is None:
+        print(f"Downloading {name} ({size:,} bytes)", flush=True)
+    with temp.open("a+b") as out:
+        _lock(out)
+        if os.fstat(out.fileno()).st_nlink != 1:
+            raise ValueError("Refusing a shared partial file")
+        for attempt in range(4):
+            try:
+                _transfer(url, name, out, size, progress)
+                break
+            except (OSError, http.client.HTTPException) as error:
+                if attempt == 3:
+                    raise OSError(
+                        f"Could not finish {name}. Rerun to resume."
+                    ) from error
+                time.sleep(2**attempt)
+        # Hash on the same descriptor that holds the Windows byte-range lock.
+        out.seek(0)
+        if hashlib.file_digest(out, "sha256").hexdigest() != FILES[name][1]:
+            out.truncate(0)
+            raise ValueError(f"SHA-256 mismatch for {name}")
     try:
-        with (
-            urllib.request.urlopen(url, timeout=120) as response,
-            temp.open("wb") as dest,
-        ):
-            if not response.geturl().startswith("https://"):
-                raise ValueError("HTTPS is required for downloads")
-            while chunk := response.read(1024 * 1024):
-                if dest.tell() + len(chunk) > size:
-                    raise ValueError(f"Download for {name} exceeds its expected length")
-                dest.write(chunk)
-                if progress:
-                    progress(dest.tell())
-            dest.flush()
-            os.fsync(dest.fileno())
-        verify_file(name, temp)
-        # Publish atomically. Another download may have won the race.
-        try:
+        if os.name == "nt":
+            temp.rename(path)
+        else:
             os.link(temp, path)
-        except FileExistsError:
-            verify_file(name, path)
-    finally:
-        temp.unlink(missing_ok=True)
+            temp.unlink()
+    except FileExistsError:
+        verify_file(name, path)
 
 
 def main():

@@ -1,4 +1,4 @@
-"""Road review desktop and terminal for the Seattle model release."""
+"""Road review. Local Llama 2 7B scans on Windows and Linux."""
 
 from __future__ import annotations
 
@@ -6,41 +6,45 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime
 from pathlib import Path
 
-# The models use short matrix operations. Avoid starting dozens of BLAS
-# workers for each simulated lattice, especially on a small laptop.
-for setting in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
-    os.environ[setting] = "1"
+# Keep NumPy in the UI lightweight. The separate Llama worker tunes its own threads.
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
 
-from live_client import DEFAULT_KEY, SOURCES, Client, decode, local_token, new_key
+from live_client import DEFAULT_KEY, SOURCES, decode, local_token, new_key
+from local_engine import LocalClient
+from local_runtime import DEVICES, ROOT
 
-ROOT = Path(__file__).resolve().parent
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 
 
 def command_line(argv):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--version", action="version", version=f"Road review {VERSION} / seattle-low-v1"
+        "--version",
+        action="version",
+        version=f"Road review {VERSION} / local Llama 2 7B",
     )
     sub = parser.add_subparsers(dest="command", required=True)
     for choice, desc in (
         ("gui", "open the desktop (default)"),
         ("tui", "start the keyboard interface"),
-        ("destination", "simulate one destination"),
+        ("setup", "install the engine and the verified Llama plus decision weights"),
+        ("verify", "load and verify the selected local model without downloading"),
+        ("self-test", "run all four example scenes through Llama"),
+        ("destination", "simulate a destination with 28 freshly evaluated scenarios"),
         ("scene", "review a scene file or JSON lines from stdin"),
+        ("serve", "start a signed local Llama scanner on loopback"),
+        ("gui-test", "test the desktop with the real model"),
+        ("gui-benchmark", "measure a real Linux GUI run"),
     ):
         p = sub.add_parser(choice, help=desc)
+        p.add_argument("--models", type=Path, help="directory with llama.bin and h200/")
         p.add_argument(
-            "--service",
-            action="store_true",
-            help="Use a separately configured signed service",
+            "--device",
+            choices=DEVICES,
+            help="inference processor (default auto or saved choice)",
         )
-        p.add_argument("--url")
-        p.add_argument("--key-file", type=Path)
-        p.add_argument("--expect", choices=("h200", "llama", "cpu"), default="h200")
         if choice == "tui":
             p.add_argument("--plain", action="store_true")
         if choice == "destination":
@@ -55,92 +59,76 @@ def command_line(argv):
             p.add_argument("--snapshot", type=Path)
         if choice == "scene":
             p.add_argument("file", type=Path, nargs="?")
+        if choice == "serve":
+            p.add_argument("--port", type=int, default=8765)
+            p.add_argument("--key-file", type=Path)
+            p.add_argument("--destination-mode", choices=("simulation", "cached"))
     init = sub.add_parser(
         "init", help="create a private scanner key outside the program"
     )
     init.add_argument("--key-file", type=Path, default=DEFAULT_KEY)
-    service = sub.add_parser(
-        "serve", help="start the signed offline scanner on loopback"
-    )
-    service.add_argument("--port", type=int, default=8765)
-    service.add_argument("--key-file", type=Path)
-    service.add_argument("--destination-mode", choices=("simulation", "cached"))
-    sub.add_parser("weights", help="download or verify weights, see weights --help")
-    sub.add_parser("self-test", help="verify and run all bundled models offline")
+    sub.add_parser("weights", help="standalone weight downloader, see weights --help")
     sub.add_parser(
-        "replay", help="repeat the frozen Seattle check, including the original clock"
+        "package-test", help="verify packaged assets before installing Llama"
     )
-    sub.add_parser("gui-test", help="test all packaged tabs in a desktop session")
-    if sys.platform == "linux":
-        sub.add_parser(
-            "gui-benchmark", help="measure RAM and scan time in the Linux GUI"
-        )
-    args = parser.parse_args(argv or ["gui"])
-    if (
-        args.command in ("gui", "tui", "destination", "scene")
-        and not args.service
-        and (args.url or args.key_file)
-    ):
-        parser.error("Add --service for network settings. Offline is the default.")
-    return args
+    return parser.parse_args(argv or ["gui"])
 
 
-def replay(client):
-    import destination
-    import local_engine
+def package_test():
+    import motion
+    from local_runtime import FROZEN, WORKER_FILES, lockfile, uv_path
+    from weights import BUNDLES, verify_file
 
-    record = local_engine.data()[2]
-    result = destination.via_client(
-        client, record["place"], now=datetime.fromisoformat(record["utc"])
-    )
-    score = result["lattice"]["nonlocal"]
-    if score["label"] != record["expected"]["label"] or any(
-        abs(value - record["expected"]["scores"][name]) > 2e-6
-        for name, value in score["scores"].items()
-    ):
-        raise RuntimeError("Seattle replay diverged from the released score table.")
-    return result
+    for name in BUNDLES["destination"]:
+        verify_file(name, ROOT / name)
+    if FROZEN:
+        for name in WORKER_FILES:
+            if not (ROOT / "engine" / name).is_file():
+                raise ValueError(f"Missing {name}")
+        if not all(p.is_file() for p in (uv_path(), lockfile("cpu"), lockfile("cuda"))):
+            raise ValueError("Missing installer dependency")
+        for excluded in (
+            "results/seattle.json",
+            "portable/weights.npz",
+            "cpu/model.pt",
+        ):
+            if (ROOT / excluded).exists():
+                raise ValueError(f"Unexpected historical file in runtime: {excluded}")
+    values = motion.raster(motion.trajectories()[0][0])
+    if len(values) != 2 or not all(0 <= p <= 1 for p in values.values()):
+        raise RuntimeError("Vision check failed")
+    print("Package verified. Install or load the Llama model separately.")
 
 
 def self_test(client):
-    import local_engine
     from smoke_live import cases
 
-    result = replay(client)
-    for scene, label in cases():
-        for source in SOURCES:
-            output = client.predict(scene, source)
-            if output["label"] != label or output["review_required"] is not True:
-                raise RuntimeError("Scene check failed")
-    frame = local_engine.trajectories()[0][0]
-    values = local_engine.raster(frame)
-    if len(values) != 2 or not all(0 <= p <= 1 for p in values.values()):
-        raise RuntimeError("Vision check failed")
+    scenes, expected = zip(*cases(), strict=True)
+    outputs = client.predict_many(scenes)
+    labels = [r["label"] for r in outputs]
+    if tuple(labels) != expected or not all(r["review_required"] for r in outputs):
+        raise RuntimeError(f"Unexpected scene choices {labels}")
     print(
         json.dumps(
             {
                 "release": VERSION,
-                "verified": True,
-                "offline": True,
-                "seattle": result["lattice"]["nonlocal"],
-                "scenario_count": result["scenario_count"],
-                "scanner_checks": 8,
-                "raster": values,
-                "sha256": client.status()["portable_sha256"],
+                "backend": client.status(),
+                "inference": outputs[0]["inference"],
+                "labels": labels,
             }
         )
     )
 
 
-def serve(args):
+def serve(args, client):
     from waitress import serve as listen
 
     from inference_service import PrivateAPI
-    from local_engine import PortableModel
 
     if not 1 <= args.port <= 65535:
         raise ValueError("Invalid port")
-    api = PrivateAPI(PortableModel(), local_token(args.key_file), args.destination_mode)
+    api = PrivateAPI(client, local_token(args.key_file), args.destination_mode)
+    print("Verified local Llama 2 on", client.status()["device"], flush=True)
     print("Private scanner on 127.0.0.1 port", args.port, flush=True)
     listen(
         api,
@@ -151,6 +139,7 @@ def serve(args):
         max_request_body_size=24576,
         max_request_header_size=8192,
         connection_limit=32,
+        channel_timeout=1800,
     )
 
 
@@ -186,7 +175,18 @@ def scene_cli(client, args):
         evaluate(sys.stdin.buffer)
 
 
+def progress(stage, n, total):
+    if n in (0, total) or (total == 32 and n % 4 == 0):
+        print(f"{stage}  {n}/{total}", file=sys.stderr, flush=True)
+    elif total > 1024 and n // (128 * 1024**2) != (n - 1024**2) // (128 * 1024**2):
+        print(f"{stage}  {n / total:.0%}", file=sys.stderr, flush=True)
+
+
 def main():
+    if os.name == "nt":
+        for stream in (sys.stdout, sys.stderr):
+            if stream is not None and not stream.isatty():
+                stream.reconfigure(encoding="utf-8")
     if sys.argv[1:2] == ["weights"]:
         import weights
 
@@ -199,52 +199,51 @@ def main():
         new_key(args.key_file)
         print("Created private key file", args.key_file)
         return
-    if cmd == "serve":
-        return serve(args)
-    if getattr(args, "service", False):
-        client = Client(args.url, local_token(args.key_file), args.expect)
-        client.spatial_engine = True
-    else:
-        from local_engine import OfflineClient
+    if cmd == "package-test":
+        return package_test()
+    client = LocalClient(args.models, args.device, progress)
+    try:
+        if cmd in ("verify", "setup"):
+            print(client.describe(), file=sys.stderr)
+            print(
+                json.dumps(client.setup(check=cmd == "verify", remember=cmd == "setup"))
+            )
+        elif cmd == "serve":
+            serve(args, client)
+        elif cmd == "self-test":
+            self_test(client)
+        elif cmd in ("gui", "gui-test", "gui-benchmark"):
+            from live_desktop import open_live
 
-        client = OfflineClient()
-    if cmd == "self-test":
-        self_test(client)
-    elif cmd == "replay":
-        import destination
+            open_live(
+                client,
+                ROOT / "h200",
+                smoke=cmd == "gui-test",
+                benchmark=cmd == "gui-benchmark",
+            )
+        elif cmd == "tui":
+            from terminal_ui import Terminal
 
-        print("Seattle reference replay / fixed query time")
-        print(destination.summary(replay(client)))
-    elif cmd in ("gui", "gui-test", "gui-benchmark"):
-        from live_desktop import open_live
+            Terminal(client, args.plain).run()
+        elif cmd == "destination":
+            import destination
 
-        open_live(
-            client,
-            ROOT / "h200",
-            smoke=cmd == "gui-test",
-            benchmark=cmd == "gui-benchmark",
-        )
-    elif cmd == "tui":
-        from terminal_ui import Terminal
-
-        Terminal(client, args.plain).run()
-    elif cmd == "destination":
-        import destination
-
-        r = destination.via_client(
-            client,
-            args.place,
-            args.source,
-            weather=args.weather,
-            cache_path=args.snapshot,
-        )
-        print(
-            json.dumps(r, indent=2, allow_nan=False)
-            if args.json
-            else destination.summary(r)
-        )
-    elif cmd == "scene":
-        scene_cli(client, args)
+            r = destination.via_client(
+                client,
+                args.place,
+                args.source,
+                weather=args.weather,
+                cache_path=args.snapshot,
+            )
+            print(
+                json.dumps(r, indent=2, allow_nan=False)
+                if args.json
+                else destination.summary(r)
+            )
+        elif cmd == "scene":
+            scene_cli(client, args)
+    finally:
+        client.close()
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import itertools
 import json
+import secrets
 import sys
 import time
 import zlib
@@ -56,11 +57,17 @@ def lexical(texts, vocab, device):
 
 
 class Review(nn.Module):
-    def __init__(self, base=None):
+    def __init__(self, base=None, *, device=None, progress=None):
         super().__init__()
-        self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.heads = nn.ModuleList([JointHead(WIDTH)])
-        self.base = llama.Backbone(base, self.device) if base else None
+        if base and device is not None:
+            from scan_llama import ScanBackbone, select_device
+
+            self.device = select_device(device)
+            self.base = ScanBackbone(base, self.device, progress)
+        else:
+            self.device = "cuda" if torch.cuda.is_available() else "cpu"
+            self.base = llama.Backbone(base, self.device) if base else None
         if self.base is not None:
             self.heads.extend(
                 [
@@ -73,7 +80,7 @@ class Review(nn.Module):
         self.to(self.device)
 
     @torch.no_grad()
-    def field_features(self, texts, batch):
+    def field_inputs(self, texts):
         # Pool each distinct observation independently. No class labels are supplied.
         fields = ("road type", "weather", "traffic flow", "obstacle", "surface")
         parts = [t.split(". ", 4) for t in texts]
@@ -95,6 +102,11 @@ class Review(nn.Module):
             )
             for name, value in keys
         ]
+        return inputs, torch.tensor(rows, device=self.device)
+
+    @torch.no_grad()
+    def field_features(self, texts, batch):
+        inputs, ids = self.field_inputs(texts)
         outputs = []
         for i in range(0, len(inputs), batch):
             residual, _, tiles = self.base.features(inputs[i : i + batch])
@@ -104,8 +116,26 @@ class Review(nn.Module):
                 sum(F.normalize(t, dim=-1) for t in (middle, deeper, residual))
             )
         features = torch.cat(outputs)
-        ids = torch.tensor(rows, device=self.device)
         return (features[ids] - features[:5]).bfloat16()
+
+    @torch.no_grad()
+    def scan(self, texts, vocab, progress=None):
+        """Pack the complete scenes and their unique field probes into one scan."""
+        x, n = lexical(texts, vocab, self.device)
+        tokens = [llama.encode(prompt(t), self.base.vocab) for t in texts]
+        probes, ids = self.field_inputs(texts)
+        res, att, tiles, stats = self.base.scan(tokens + probes, progress)
+        k = len(texts)
+        features = sum(
+            F.normalize(t, dim=-1)
+            for t in (
+                tiles[k:, 12:16].float().mean(1),
+                tiles[k:, 20:24].float().mean(1),
+                res[k:],
+            )
+        )
+        field = (features[ids] - features[:5]).bfloat16()
+        return (x, n, res[:k], att[:k], tiles[:k], field), stats
 
     @torch.no_grad()
     def features(self, texts, vocab, batch):
@@ -365,7 +395,7 @@ def train(out, base=None, epochs=10, batch=64):
     return run
 
 
-def load(folder, base=None):
+def load(folder, base=None, *, device="auto", progress=None):
     folder = Path(folder)
     run = json.loads((folder / "report.json").read_text())
     if (
@@ -383,37 +413,25 @@ def load(folder, base=None):
     path = folder / "model.pt"
     if file_hash(path) != run["sha256"]:
         raise ValueError("Checkpoint SHA256 mismatch")
-    model = Review(base)
+    model = Review(base, device=device, progress=progress)
     model.restore(torch.load(path, map_location="cpu", weights_only=True))
     model.eval()
     temp = torch.tensor(run["temperature"], device=model.device)
     vocab = set(run["vocabulary"])
 
-    @torch.no_grad()
-    def predict(payload):
-        text = normalize(payload)
-        if len(text.split(". ")) != 5:
-            raise ValueError(
-                "Expected five distinct fields without embedded sentence separators"
-            )
-        f = model.features([text], vocab, 32)
-        z = model(f)
-        raw, w = model.combine(z, f[1])
-        scores = calibrated(raw, temp[(f[1] > 0.15).long()])[0]
-        if not torch.isfinite(scores).all():
-            raise ValueError("Invalid scores")
+    def describe(payload, scores, novelty, w, z):
         levels = scores.argmax(-1).tolist()
         reasons = unsupported(payload)
-        if f[1].item() > 0.15:
+        if novelty.item() > 0.15:
             reasons.append("unfamiliar wording")
         if scores.max(-1).values.min() < 0.70:
             reasons.append("uncertain choice")
         if levels[0] < max(levels[1:]):
             reasons.append("inconsistent factors")
-        if w[0, 0][z[0, 0].argmax(-1) != levels[0]].sum().item() > 0.2:
+        if w[0][z[0].argmax(-1) != levels[0]].sum().item() > 0.2:
             reasons.append("experts disagree")
         answers = {}
-        for k, i, p, weights in zip(QUESTIONS, levels, scores, w[0]):
+        for k, i, p, weights in zip(QUESTIONS, levels, scores, w):
             answers[k] = {
                 "choice": LABELS[i],
                 "scores": dict(zip(LABELS, p.tolist())),
@@ -430,6 +448,50 @@ def load(folder, base=None):
             "output": "DERIVED",
         }
 
+    @torch.no_grad()
+    def many(payloads, progress=None):
+        if not 1 <= len(payloads) <= 28:
+            raise ValueError("Expected 1 to 28 scenarios")
+        started = time.perf_counter()
+        texts = [normalize(payload) for payload in payloads]
+        if any(len(text.split(". ")) != 5 for text in texts):
+            raise ValueError(
+                "Expected five distinct fields without embedded sentence separators"
+            )
+        if base:
+            f, stats = model.scan(texts, vocab, progress)
+        else:
+            f = model.features(texts, vocab, 32)
+        z = model(f)
+        raw, w = model.combine(z, f[1])
+        scores = calibrated(raw, temp[(f[1] > 0.15).long()])
+        if not torch.isfinite(scores).all():
+            raise ValueError("Invalid scores")
+        results = [
+            describe(*row)
+            for row in zip(
+                payloads, scores.cpu(), f[1].cpu(), w.cpu(), z.cpu(), strict=True
+            )
+        ]
+        if base:
+            if progress:
+                progress("Trained projection and four experts", 32, 32)
+            stats.update(
+                scan_id=secrets.token_hex(12),
+                layers=32,
+                scenes=len(texts),
+                device=model.device,
+                elapsed_ms=round(1000 * (time.perf_counter() - started), 2),
+            )
+            for result in results:
+                result["inference"] = stats
+        return results
+
+    def predict(payload):
+        return many([payload])[0]
+
+    predict.many = many
+    predict.device = model.device
     return predict
 
 

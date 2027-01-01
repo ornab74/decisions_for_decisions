@@ -1,108 +1,216 @@
-"""Verified weight downloads and model provenance in the desktop app."""
+"""Manage the active local Llama model and display per-scan evidence."""
 
-import queue
 from pathlib import Path
 from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 
 from desktop import BG, COLORS, FONT, MINT, MUTED, button, label, panel
-from weights import BUNDLES, FILES, fetch
+from weights import FILES
 
-PICKS = {
-    "Portable desktop": "portable",
-    "CPU checkpoint": "cpu",
-    "Vision checkpoint": "vision",
-    "Llama decision checkpoint": "decision",
-    "All project weights and data": "release",
-    "Llama 2 base only": "base",
-    "Complete set including base": "all",
-}
 ROOT = Path(__file__).resolve().parent
+SLATE = "#284154"
+CHOICES = {"Auto": "auto", "CPU": "cpu", "NVIDIA GPU": "cuda"}
 
 
-def note(parent, text, color=MUTED, size=13):
-    entry = label(parent, text, size, color, wraplength=380, justify="left")
-    entry.pack(fill="x", padx=22, pady=(2, 6))
+def note(parent, text, color=MUTED, size=13, *, gap=(3, 5)):
+    entry = label(parent, text, size, color, wraplength=402, justify="left")
+    entry.pack(fill="x", padx=24, pady=gap)
     return entry
+
+
+def secondary(parent, text, fn):
+    return ctk.CTkButton(
+        parent,
+        text=text,
+        command=fn,
+        height=34,
+        fg_color=SLATE,
+        hover_color="#355269",
+        font=(FONT, 13, "bold"),
+    )
 
 
 class Models:
     def __init__(self, owner, tab):
         self.app = owner
-        self.events = queue.SimpleQueue()
-        self.future = None
+        self.controls = []
+        self.local = getattr(owner.client, "local", False)
         left, right = panel(tab, 0), panel(tab, 1)
-        label(left, "Model library", 21, bold=True).pack(
-            fill="x", padx=22, pady=(22, 8)
+        label(left, "Local inference", 21, bold=True).pack(
+            fill="x", padx=24, pady=(20, 4)
+        )
+        note(left, "Llama 2 7B Chat    /    Q8_0    /    32 layers", MINT, 15)
+        if self.local:
+            self.local_panel(left)
+        else:
+            note(
+                left,
+                "This session uses the separately configured scanner service. Open the local app to manage a model on this computer.",
+            )
+        label(right, "Model details", 21, bold=True).pack(
+            fill="x", padx=24, pady=(20, 2)
         )
         note(
-            left,
-            "The portable app includes everything for offline use. Choose a folder to export verified files or prepare a separate server.",
+            right,
+            "Each accepted scan runs the transformer, trained output projection and four experts. A destination combines 28 simulated road scenes.",
         )
-        self.selection = ctk.StringVar(value="Portable desktop")
-        self.menu = ctk.CTkOptionMenu(
+        for title, key in [
+            ("Llama 2 base  /  7.16 GB", "llama.bin"),
+            ("Trained checkpoint  /  75.37 MB", "h200/model.pt"),
+            ("Spatial ensemble  /  bundled", "flow/weights.npz"),
+        ]:
+            label(right, title, 14, bold=True).pack(fill="x", padx=24, pady=(5, 0))
+            note(right, "SHA-256    " + FILES[key][1][:24] + "…", gap=(0, 1))
+        label(right, "Latest scan", 16, bold=True).pack(fill="x", padx=24, pady=(12, 2))
+        self.receipt = note(
+            right, "Run a destination or scene to see execution details.", MINT
+        )
+        note(
+            right,
+            "Research only. The destination experiment missed every High band in a winter pavement test. Do not use it for driving guidance.",
+            COLORS["Medium"],
+            gap=(12, 9),
+        )
+        secondary(right, "Llama 2 license and acceptable use", self.terms).pack(
+            fill="x", padx=24, pady=(5, 14)
+        )
+
+    def local_panel(self, left):
+        client = self.app.client
+        note(
             left,
-            values=list(PICKS),
-            variable=self.selection,
-            command=self.describe,
-            height=42,
+            "Use the same weights on either device. CPU streams one layer at a time. GPU requires a compatible NVIDIA driver.",
+            gap=(0, 9),
+        )
+        self.device = ctk.StringVar(
+            value=next(k for k, v in CHOICES.items() if v == client.device)
+        )
+        devices = ctk.CTkSegmentedButton(
+            left,
+            values=list(CHOICES),
+            variable=self.device,
+            height=38,
             font=(FONT, 14, "bold"),
-            fg_color="#284154",
-            button_color="#305269",
-            button_hover_color="#3b677e",
-            dropdown_fg_color="#1c2e40",
+            fg_color=BG,
+            selected_color="#176456",
+            selected_hover_color="#207b6b",
+            unselected_color=SLATE,
+            unselected_hover_color="#355269",
+            command=self.changed,
         )
-        self.menu.pack(fill="x", padx=22, pady=(10, 8))
-        self.size = note(left, "", MINT, 14)
-        self.description = note(left, "")
-        self.get = button(left, "Choose folder and download", self.choose)
-        self.get.pack(fill="x", padx=22, pady=(15, 10))
-        self.verify = ctk.CTkButton(
+        devices.pack(fill="x", padx=24, pady=(4, 12))
+        label(left, "Weight folder", 14, bold=True).pack(fill="x", padx=24)
+        self.path = ctk.StringVar(value=str(client.models))
+        box = ctk.CTkEntry(
             left,
-            text="Verify a folder",
-            command=lambda: self.choose(True),
-            height=37,
-            fg_color="#284154",
-            hover_color="#355269",
-            font=(FONT, 14, "bold"),
+            textvariable=self.path,
+            height=38,
+            fg_color=BG,
+            border_width=1,
+            border_color=SLATE,
         )
-        self.verify.pack(fill="x", padx=22)
+        box.pack(fill="x", padx=24, pady=(4, 6))
+        self.path.trace_add("write", self.changed)
+        pick = secondary(left, "Choose another folder", self.choose)
+        pick.pack(fill="x", padx=24)
+        note(
+            left,
+            "Install downloads the local engine and 7.24 GB of model files. Existing weights are verified by SHA-256. Allow extra space for CUDA.",
+            gap=(14, 8),
+        )
+        get = button(left, "Install and activate", self.download)
+        get.pack(fill="x", padx=24, pady=(3, 7))
+        verify = secondary(
+            left, "Verify and use existing installation", lambda: self.start(check=True)
+        )
+        verify.pack(fill="x", padx=24)
         self.bar = ctk.CTkProgressBar(left, height=6, fg_color=BG, progress_color=MINT)
-        self.bar.pack(fill="x", padx=22, pady=(20, 4))
+        self.bar.pack(fill="x", padx=24, pady=(16, 5))
         self.bar.set(0)
         self.current = note(
-            left, "Ready. Existing files are checked and never overwritten."
+            left, "Choose a device and install, or verify an existing installation."
         )
-        self.describe(self.selection.get())
-        label(right, "Seattle release", 21, bold=True).pack(
-            fill="x", padx=22, pady=(22, 5)
+        self.controls = [devices, box, pick, get, verify]
+
+    def changed(self, *_):
+        if self.local:
+            self.bar.set(0)
+            self.current.configure(
+                text="Install or verify to activate this selection.", text_color=MUTED
+            )
+
+    def choose(self):
+        folder = filedialog.askdirectory(
+            title="Choose the folder for llama.bin and h200", parent=self.app.root
         )
-        note(right, "seattle-low-v1    /    Simulated training", MINT, 14)
-        for title, key in [
-            ("Destination ensemble", "flow/weights.npz"),
-            ("H200 decision head", "h200/model.pt"),
-            ("CPU and vision export", "portable/weights.npz"),
-            ("H200 score table", "results/seattle.json"),
-        ]:
-            label(right, title, 14, bold=True).pack(fill="x", padx=22, pady=(8, 0))
-            note(right, "SHA-256    " + FILES[key][1][:22] + "…")
-        note(
-            right,
-            "The offline destination tab uses 28 saved H200 score rows. The scene and vision tabs run the trained CPU and raster weights. A signed service can evaluate new inputs remotely.",
+        if folder:
+            self.path.set(folder)
+
+    def download(self):
+        if messagebox.askokcancel(
+            "Install Llama 2 7B",
+            "Review the Llama 2 license and acceptable use policy before continuing. This downloads Python, PyTorch and missing model files. Allow 12 GB for CPU or 26 GB for NVIDIA GPU setup.",
+            parent=self.app.root,
+        ):
+            self.start(check=False)
+
+    def start(self, *, check):
+        if self.app.busy or not self.local:
+            return
+        if not self.path.get().strip():
+            self.failed(ValueError("Choose a model folder first."))
+            return
+        client = self.app.client
+        folder = Path(self.path.get().strip()).expanduser().absolute()
+        device = CHOICES[self.device.get()]
+        self.app.link.configure(text="Preparing Llama 2…", text_color=MUTED)
+        self.current.configure(text="Checking installation…", text_color=MUTED)
+        self.bar.set(0)
+
+        def load():
+            client.configure(folder, device, remember=False)
+            return client.setup(check=check)
+
+        self.app.dispatch(load, self.app.ready, self.failed)
+
+    def failed(self, error):
+        self.app.link.configure(
+            text="Setup required    /    Models", text_color=COLORS["Medium"]
         )
-        note(
-            right,
-            "The destination model missed every High band in a winter pavement test. Do not use these simulations as driving guidance.",
-            COLORS["Medium"],
-        )
-        ctk.CTkButton(
-            right,
-            text="Llama 2 terms and notice",
-            height=32,
-            fg_color="#284154",
-            command=self.terms,
-        ).pack(fill="x", padx=22, pady=(8, 10))
+        self.app.digest.configure(text="No verified local model")
+        if self.local:
+            self.current.configure(text=str(error)[:172], text_color=COLORS["Medium"])
+            self.bar.set(0)
+
+    def update(self, stage, done, total):
+        if self.local:
+            self.bar.set(done / total)
+            extra = (
+                f"{done / total:.0%}"
+                if total > 1024
+                else (f"{done}/{total}" if done else "")
+            )
+            self.current.configure(text=f"{stage}    {extra}", text_color=MUTED)
+
+    def ready(self, info):
+        if self.local:
+            self.bar.set(1)
+            self.current.configure(
+                text=f"Verified   ·   {info['device']}   ·   PyTorch {info['torch']}",
+                text_color=MINT,
+            )
+
+    def record(self, result):
+        run = result.get("inference")
+        if run:
+            self.receipt.configure(
+                text=(
+                    f"{run['device'].upper()}   /   {run['layers']} layers   /   {run['elapsed_ms'] / 1000:.1f} s\n"
+                    f"{run['prompts']} prompts   /   {run['input_tokens']:,} tokens   /   {run['dtype']}\n"
+                    f"ID   {run['scan_id']}"
+                )
+            )
 
     def terms(self):
         w = ctk.CTkToplevel(self.app.root)
@@ -116,85 +224,3 @@ class Models:
             )
         area.configure(state="disabled")
         w.after(120, w.focus_force)
-
-    def describe(self, value):
-        names = BUNDLES[PICKS[value]]
-        size = sum(FILES[name][0] for name in names)
-        self.size.configure(
-            text=f"{len(names)} file{'s' if len(names) != 1 else ''}    /    {size / 1e6:,.2f} MB"
-        )
-        self.description.configure(
-            text=(
-                "Includes a separately licensed 7.16 GB Llama 2 base from Hugging Face. Read the terms first. The full model requires a compatible GPU."
-                if "llama.bin" in names
-                else "The trained projection and selector require the exact Llama 2 base on a BF16 CUDA node."
-                if PICKS[value] == "decision"
-                else "Files are fetched from a pinned GitHub commit and verified by length and SHA-256 before installation."
-            )
-        )
-
-    def choose(self, check=False):
-        if self.future is not None:
-            return
-        names = BUNDLES[PICKS[self.selection.get()]]
-        if (
-            not check
-            and "llama.bin" in names
-            and not messagebox.askokcancel(
-                "Llama 2 download",
-                "Review the Llama 2 license, notice and acceptable use policy before downloading. This requires at least 7.3 GB free. Continue?",
-            )
-        ):
-            return
-        dest = filedialog.askdirectory(title="Choose a model folder", mustexist=True)
-        if not dest:
-            return
-        self.start(Path(dest), names, check)
-
-    def start(self, dest, names, check):
-        for control in (self.menu, self.get, self.verify):
-            control.configure(state="disabled")
-        self.bar.set(0)
-        self.current.configure(text="Checking files…", text_color=MUTED)
-        total = sum(FILES[name][0] for name in names)
-
-        def work():
-            done = 0
-            for name in names:
-                self.events.put((done / total, name))
-
-                def progress(written, at=done, item=name):
-                    self.events.put(((at + written) / total, item))
-
-                fetch(name, dest / name, check=check, progress=progress)
-                done += FILES[name][0]
-            return len(names)
-
-        self.future = self.app.pool.submit(work)
-        self.tick()
-
-    def tick(self):
-        event = None
-        while not self.events.empty():
-            event = self.events.get_nowait()
-        if event:
-            frac, name = event
-            self.bar.set(frac)
-            self.current.configure(text=f"{frac:.1%}    /    {name}")
-        if not self.future.done():
-            self.app.root.after(130, self.tick)
-            return
-        try:
-            count = self.future.result()
-            self.bar.set(1)
-            self.current.configure(
-                text=f"Verified {count} of {count} files. All checksums match.",
-                text_color=MINT,
-            )
-        except (OSError, ValueError, RuntimeError) as exc:
-            self.current.configure(
-                text="Stopped. " + str(exc)[:165], text_color=COLORS["High"]
-            )
-        self.future = None
-        for control in (self.menu, self.get, self.verify):
-            control.configure(state="normal")

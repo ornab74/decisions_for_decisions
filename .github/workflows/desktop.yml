@@ -10,7 +10,7 @@ jobs:
   build:
     name: ${{ matrix.label }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
@@ -39,10 +39,20 @@ jobs:
           set -euo pipefail
           python weights.py release --check
           python scripts/index_places.py
-          python -m unittest -v test_portable test_destination
-      - name: Freeze the desktop and run embedded model checks
+          python -m unittest -v test_local test_portable test_destination
+      - name: Freeze both interfaces and exclude historical scores
         run: python scripts/build_desktop.py
-      - name: Test Linux window, TUI and a fresh installation
+      - name: Install the verified local runtime and full decision model
+        shell: bash
+        run: |
+          set -euo pipefail
+          exe=./dist/RoadReview/RoadReview
+          cuda=runtime/linux-cu128.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then exe="$exe.exe"; cuda=runtime/windows-cu128.txt; fi
+          "$exe" setup --device cpu
+          # Check GPU wheel availability for this OS without allocating a GPU.
+          uv --no-config pip install --dry-run --only-binary :all: --require-hashes --torch-backend cu128 --python "$(python -c 'import sys; print(sys.executable)')" -r "$cuda"
+      - name: Test the installed Linux GUI and TUI with new local forward passes
         if: runner.os == 'Linux'
         shell: bash
         run: |
@@ -51,27 +61,19 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y xvfb xauth
           fi
-          xvfb-run -a -s '-screen 0 1366x900x24' ./dist/RoadReview/RoadReview gui-test
-          printf 'Seattle, WA\n/grid\n/quit\n' | ./dist/RoadReview/RoadReview tui --plain > session.txt
-          grep '28 scenarios' session.txt
           python scripts/package_release.py
-          package=RoadReview-1.0.0-${{ matrix.label }}
+          package=RoadReview-2.0.0-${{ matrix.label }}
+          bash dist/RoadReview/install.sh
+          "$HOME/.local/bin/road-review" --version
           xvfb-run -a -s '-screen 0 1366x900x24' python scripts/measure_linux.py \
-            dist/RoadReview/RoadReview --archive "release/$package.tar.gz" \
+            "$HOME/.local/bin/road-review" --archive "release/$package.tar.gz" \
             > "release/$package-benchmark.json"
           python -c 'import json,sys; print(json.load(open(sys.argv[1]))["summary"])' "release/$package-benchmark.json"
-          mkdir -p "$RUNNER_TEMP/test home"
-          HOME="$RUNNER_TEMP/test home" XDG_DATA_HOME="$RUNNER_TEMP/test home/share" bash dist/RoadReview/install.sh
-          "$RUNNER_TEMP/test home/.local/bin/road-review" replay
       - name: Test Windows window, TUI and per-user installer
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          & .\dist\RoadReview\RoadReview.exe gui-test
-          if ($LASTEXITCODE -ne 0) { throw "GUI verification failed" }
-          "Seattle, WA`n/grid`n/quit" | & .\dist\RoadReview\RoadReview.exe tui --plain
-          if ($LASTEXITCODE -ne 0) { throw "TUI verification failed" }
           python scripts/package_release.py
           if ($LASTEXITCODE -ne 0) { throw "Archive creation failed" }
           $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
@@ -85,16 +87,16 @@ jobs:
           $place = Join-Path $env:RUNNER_TEMP "Test Road Review"
           $install = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR="' + $place + '"')) -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "Fresh install failed" }
-          & (Join-Path $place 'RoadReview.exe') self-test
-          if ($LASTEXITCODE -ne 0) { throw "Installed program failed" }
-      - name: Check packaged download and verification
+          $installed = Join-Path $place 'RoadReview.exe'
+          & $installed gui-test --device cpu
+          if ($LASTEXITCODE -ne 0) { throw "Installed GUI test failed" }
+          $lines = "Seattle, WA`n/grid`n/quit" | & $installed tui --plain --device cpu
+          $lines | Write-Host
+          if ($LASTEXITCODE -ne 0 -or !($lines -match "32 layers") -or !($lines -match "28 scenarios") -or !($lines -match "Scan [0-9a-f]{24}")) { throw "Installed TUI test failed" }
+      - name: Check native package digests
         shell: bash
         run: |
           set -euo pipefail
-          exe=./dist/RoadReview/RoadReview
-          if [[ "$RUNNER_OS" == "Windows" ]]; then exe="$exe.exe"; fi
-          "$exe" weights portable --dest fresh
-          "$exe" weights portable --dest fresh --check
           python scripts/package_release.py --checksums
           mv release/SHA256SUMS.txt "release/${{ matrix.label }}.sha256"
       - uses: actions/upload-artifact@v4

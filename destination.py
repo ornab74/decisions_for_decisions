@@ -57,6 +57,7 @@ def review(
     now=None,
     coupling=0.85,
     progress=None,
+    predict_many=None,
 ):
     """Marginalize over every template on one verified model instance."""
     if source not in SOURCES:
@@ -73,8 +74,22 @@ def review(
     backend = status()
     all_scores = []
     scenes = lattice.scenarios()
-    for n, scene in enumerate(scenes, 1):
-        result = predict(scene)
+    inference = None
+    if predict_many is not None:
+        results = predict_many(scenes, source=source, progress=progress)
+        if len(results) != len(scenes):
+            raise RuntimeError("Incomplete scenario batch")
+        inference = results[0].get("inference")
+        if (
+            not inference
+            or inference["layers"] != 32
+            or inference["scenes"] != len(scenes)
+            or any(row.get("inference") != inference for row in results)
+        ):
+            raise RuntimeError("Incomplete Llama inference receipt")
+    else:
+        results = (predict(scene) for scene in scenes)
+    for n, result in enumerate(results, 1):
         if result["backend"] != backend:
             raise RuntimeError("Model changed. Run the destination again.")
         if result["label"] not in LABELS or result["flags"]:
@@ -84,7 +99,7 @@ def review(
         all_scores.append(
             [result["answers"]["risk"]["scores"][label] for label in LABELS]
         )
-        if progress:
+        if progress and predict_many is None:
             progress(n, len(scenes))
     if status() != backend:
         raise RuntimeError("Model changed. Run the destination again.")
@@ -121,17 +136,19 @@ def review(
         "control": three_worlds(choice),
         "backend": backend,
     }
+    if inference:
+        out["inference"] = inference
     out["receipt_sha256"] = hashlib.sha256(encode(out)).hexdigest()
     out["elapsed_ms"] = round((time.perf_counter() - start) * 1000, 2)
     return out
 
 
 def via_client(client, destination, source="NAZA", **options):
-    client = getattr(client, "scenario_client", client)
     return review(
         destination,
         lambda scene: client.predict(scene, source),
         client.status,
+        predict_many=getattr(client, "predict_many", None),
         source=source,
         **options,
     )
@@ -147,6 +164,14 @@ def summary(result):
         if closest
         else f"Airport data {wx['status']}. Using synthetic priors."
     )
+    execution = result.get("inference")
+    detail = (
+        [
+            f"Llama 2 7B   /   {execution['layers']} layers   /   {execution['input_tokens']:,} tokens   /   scan {execution['scan_id']}"
+        ]
+        if execution
+        else []
+    )
     return "\n".join(
         (
             f"{result['destination']['match']}   /   {view['local_time']}",
@@ -154,6 +179,7 @@ def summary(result):
             f"Scenario mix   {bands}",
             f"Risk entropy   {view['risk_entropy_bits']:.3f} bits   /   {view['member_bands'].count(result['label'])} of 5 members match",
             f"{result['scenario_count']} scenarios on {result['backend']['device']}   /   {result['elapsed_ms'] / 1000:.2f} s",
+            *detail,
             evidence,
             "Actual location, route and road risk UNKNOWN. Research only.",
         )
@@ -166,8 +192,8 @@ def main():
     p.add_argument("--source", choices=SOURCES, default="NAZA")
     p.add_argument("--key-file", type=Path)
     p.add_argument("--url")
-    p.add_argument("--expect", choices=("h200", "llama", "cpu"), default="h200")
-    p.add_argument("--offline-model", choices=("cpu", "h200"))
+    p.add_argument("--expect", choices=("h200", "llama"), default="llama")
+    p.add_argument("--offline-model", choices=("h200",))
     p.add_argument("--base", type=Path)
     p.add_argument(
         "--weather", choices=("simulation", "cached", "refresh"), default="simulation"
@@ -192,7 +218,13 @@ def main():
 
         with redirect_stdout(sys.stderr):
             model = Model(args.offline_model, args.base)
-        result = review(place, model.classify, model.status, **options)
+        result = review(
+            place,
+            model.classify,
+            model.status,
+            predict_many=model.predict_many,
+            **options,
+        )
     else:
         if args.base:
             p.error("--base needs --offline-model h200")

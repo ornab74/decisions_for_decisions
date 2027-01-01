@@ -24,13 +24,18 @@ from smoke_live import cases
 
 HOME = Path(__file__).resolve().parent
 NAZA_PATCHED = "e7e106500f9f6b4eb7127f8a42e6c0014f00c63c55f993cd6df5d2ef5fddc3d6"
+NAZA_LOCAL = "6d8b22d93787a2d10d86f2da4db1842362517de3997924a7edbb58f224314780"
+SCANNER_LOCAL = "d7bd0b57feaab37801b48699cf69ca0873f8653ba45e2fa85aa556af3be5d307"
 SCANNER = "415a797a446f6ebf627d9c44f9ec3f90c5cc65b7d910767fcda96206169c28ec"
 AUTH = "f405f6e0b1e6bee1f4093bda1a317f920c44bfa1830f09072cee7fc6f48d4ef0"
 
 
 def checked(path, digest):
     data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != digest:
+    if hashlib.sha256(data).hexdigest() not in {
+        SCANNER: (SCANNER, SCANNER_LOCAL),
+        NAZA_PATCHED: (NAZA_PATCHED, NAZA_LOCAL),
+    }.get(digest, (digest,)):
         raise ValueError(
             f"Unsupported file {path}. Use the documented revisions and NAZA patch."
         )
@@ -79,7 +84,7 @@ def naza_scan(path, scene, env):
             capture_output=True,
             text=True,
             input="".join(scene[k] + "\n" for k in FIELDS),
-            timeout=60,
+            timeout=1800,
             check=True,
         )
     if "Manual review required." in proc.stdout:
@@ -94,7 +99,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--naza", type=Path, default=HOME.parent / "NAZA")
     parser.add_argument("--roadscanner", type=Path, default=HOME.parent / "roadscanner")
-    parser.add_argument("--expect", default="h200", choices=["h200", "cpu", "llama"])
+    parser.add_argument("--expect", default="llama", choices=["h200", "llama"])
     parser.add_argument(
         "--destination",
         action="store_true",
@@ -149,7 +154,7 @@ def main():
                     capture_output=True,
                     text=True,
                     input=place + "\n",
-                    timeout=120,
+                    timeout=1800,
                     check=True,
                 )
             band = next(

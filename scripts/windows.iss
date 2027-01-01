@@ -1,4 +1,4 @@
-#define AppVersion "1.0.0"
+#define AppVersion "2.0.0"
 [Setup]
 AppId={{B6B1EA55-A80E-4728-A3C0-C923C169F668}
 AppName=Road review

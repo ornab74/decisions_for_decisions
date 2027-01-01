@@ -23,8 +23,8 @@ def arguments(argv=None):
         p.add_argument("--key-file", type=Path)
         p.add_argument(
             "--expect",
-            choices=["cpu", "h200", "llama", "any"],
-            default="any" if name == "serve" else "h200",
+            choices=["h200", "llama"],
+            default="llama",
         )
         if name in ("serve", "bridge"):
             p.add_argument("--port", type=int, default=8765)
@@ -38,7 +38,7 @@ def arguments(argv=None):
             p.add_argument("--url")
         if name == "serve":
             p.add_argument("folder", type=Path)
-            p.add_argument("--base", type=Path)
+            p.add_argument("--base", type=Path, required=True)
             p.add_argument(
                 "--external", action="store_true", help="Only valid with --sealed-key"
             )
@@ -79,7 +79,7 @@ def start(args):
         threads=4,
         max_request_body_size=24576,
         max_request_header_size=8192,
-        channel_timeout=15,
+        channel_timeout=1800,
         connection_limit=64,
         cleanup_interval=5,
         expose_tracebacks=False,

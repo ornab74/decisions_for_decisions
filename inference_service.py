@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import secrets
@@ -57,6 +58,8 @@ class Model:
             verify_file(name, folder / Path(name).name)
         self.predict = road.load(folder, base)
         self.gate = threading.BoundedSemaphore(1)
+        if base:
+            self.predict_many = self._classify_many
         info = {
             "ready": True,
             "kind": "llama" if base else "cpu",
@@ -82,6 +85,20 @@ class Model:
 
     def status(self):
         return self.info
+
+    def _classify_many(self, scenes, source, progress=None):
+        if not self.gate.acquire(timeout=2):
+            raise RuntimeError("Busy")
+        try:
+
+            def update(_, done, total):
+                if progress:
+                    progress(done, total)
+
+            out = self.predict.many([fields(scene) for scene in scenes], update)
+            return [dict(row, backend=self.info, source=source) for row in out]
+        finally:
+            self.gate.release()
 
     def classify(self, scene):
         if not self.gate.acquire(timeout=2):
@@ -156,7 +173,11 @@ class PrivateAPI:
                 200 if ready else 503,
                 {"ready": ready, "reason": "verified" if ready else "offline"},
             )
-        if method != "POST" or path not in (*ROUTES.values(), "/v1/status"):
+        if method != "POST" or path not in (
+            *ROUTES.values(),
+            "/v1/status",
+            "/v1/scenarios",
+        ):
             return reply(start, 404, {"error": "not_found"})
         try:
             body = read_body(env, 16384)
@@ -183,6 +204,55 @@ class PrivateAPI:
                 if payload != {"check": "status"}:
                     raise ValueError()
                 return signed(200, {"backend": self.backend.status()})
+            if path == "/v1/scenarios":
+                from lattice import scenarios
+
+                source = payload.get("source")
+                scenes = scenarios()
+                digest = hashlib.sha256(encode(scenes)).hexdigest()
+                if source not in ROUTES or payload != {
+                    "source": source,
+                    "scenes_sha256": digest,
+                }:
+                    raise ValueError()
+                if not hasattr(self.backend, "predict_many"):
+                    return signed(
+                        503, {"error": "Requires the local Llama batch engine"}
+                    )
+                if not self.destination_slot.acquire(blocking=False):
+                    return signed(503, {"error": "Destination simulator busy"})
+                try:
+                    info = require_backend(self.backend.status(), "llama")
+                    rows = self.backend.predict_many(scenes, source=source)
+                    if (
+                        len(rows) != len(scenes)
+                        or self.backend.status() != info
+                        or any(
+                            row["backend"] != info
+                            or row["inference"] != rows[0]["inference"]
+                            for row in rows
+                        )
+                    ):
+                        raise RuntimeError("Model changed")
+                    return signed(
+                        200,
+                        {
+                            "source": source,
+                            "scenes_sha256": digest,
+                            "backend": info,
+                            "inference": rows[0]["inference"],
+                            "results": [
+                                {
+                                    "label": r["label"],
+                                    "flags": r["flags"],
+                                    "answers": {"risk": r["answers"]["risk"]},
+                                }
+                                for r in rows
+                            ],
+                        },
+                    )
+                finally:
+                    self.destination_slot.release()
             source, scene = unpack(payload)
             if ROUTES[source] != path:
                 raise ValueError()
@@ -207,11 +277,11 @@ class PrivateAPI:
                 if not self.destination_slot.acquire(blocking=False):
                     return signed(503, {"error": "Destination simulator busy"})
                 try:
-                    scenarios = getattr(self.backend, "scenario_model", self.backend)
                     trip = review(
                         query,
-                        scenarios.classify,
-                        scenarios.status,
+                        self.backend.classify,
+                        self.backend.status,
+                        predict_many=getattr(self.backend, "predict_many", None),
                         source=source,
                         weather=self.destination_mode,
                     )

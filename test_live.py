@@ -261,6 +261,8 @@ class ArtifactTests(unittest.TestCase):
 
     def test_atomic_download(self):
         class Response(io.BytesIO):
+            status = 200
+
             def geturl(self):
                 return "https://example.org/checkpoint"
 
@@ -268,16 +270,43 @@ class ArtifactTests(unittest.TestCase):
         source = Path(item).read_bytes()
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / item
-            for bad in (source[:-1], source + b"x", b"x" * len(source)):
+            part = target.with_name(target.name + ".part")
+            for bad in (source + b"x", b"x" * len(source)):
                 with (
                     patch("urllib.request.urlopen", return_value=Response(bad)),
                     self.assertRaises(ValueError),
                 ):
                     weights.fetch(item, target)
                 self.assertFalse(target.exists())
-                self.assertEqual(list(target.parent.glob("*.part")), [])
-            with patch("urllib.request.urlopen", return_value=Response(source)):
+                self.assertEqual(part.stat().st_size, 0)
+            with (
+                patch(
+                    "urllib.request.urlopen",
+                    side_effect=[
+                        Response(source[:-1]),
+                        OSError(),
+                        OSError(),
+                        OSError(),
+                    ],
+                ),
+                patch("weights.time.sleep"),
+                self.assertRaises(OSError),
+            ):
                 weights.fetch(item, target)
+            self.assertFalse(target.exists())
+            self.assertEqual(part.read_bytes(), source[:-1])
+            partial = Response(source[-1:])
+            partial.status = 206
+            partial.headers = {
+                "Content-Range": f"bytes {len(source) - 1}-{len(source) - 1}/{len(source)}"
+            }
+            with patch("urllib.request.urlopen", return_value=partial) as download:
+                weights.fetch(item, target)
+                self.assertEqual(
+                    download.call_args.args[0].headers["Range"],
+                    f"bytes={len(source) - 1}-",
+                )
+            self.assertFalse(part.exists())
             self.assertEqual(
                 hashlib.sha256(target.read_bytes()).hexdigest(), weights.FILES[item][1]
             )

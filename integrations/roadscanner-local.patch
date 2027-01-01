@@ -1,0 +1,11 @@
+--- a/main.py
++++ b/main.py
+@@ -7611,7 +7611,7 @@
+         auth_headers = sign_request(token, body)
+         nonce = auth_headers["X-QRS-Nonce"]
+         headers = {"Content-Type": "application/json", **auth_headers}
+-        timeout = httpx.Timeout(connect=3.0, read=135.0, write=5.0, pool=3.0)
++        timeout = httpx.Timeout(connect=3.0, read=1800.0, write=5.0, pool=3.0)
+         async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
+             response = await client.post(
+                 f"{base_url}/v1/classify", content=body, headers=headers

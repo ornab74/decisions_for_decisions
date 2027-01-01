@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import secrets
@@ -170,13 +171,39 @@ class Client:
         self.url = origin(url or os.getenv("QRS_LLAMA_API_URL", DEFAULT_ORIGIN))
         self.token = local_token() if token is None else require_shared_secret(token)
         self.expected = expected
+        if expected in ("llama", "h200"):
+            self.predict_many = self._scenarios
+
+    def _scenarios(self, scenes, source="NAZA", progress=None):
+        """Request one verified execution. The destination stays on this client."""
+        from lattice import scenarios
+
+        if scenes != scenarios() or source not in SOURCES:
+            raise ValueError("Expected the 28 destination scenarios")
+        request = {
+            "source": source,
+            "scenes_sha256": hashlib.sha256(encode(scenes)).hexdigest(),
+        }
+        _, message = self._call("/v1/scenarios", request)
+        if (
+            message.get("scenes_sha256") != request["scenes_sha256"]
+            or len(message.get("results", ())) != len(scenes)
+            or message.get("source") != source
+        ):
+            raise RuntimeError("Incomplete scenario response")
+        if progress:
+            progress(32, 32)
+        return [
+            dict(row, backend=message["backend"], inference=message["inference"])
+            for row in message["results"]
+        ]
 
     def _call(self, route, payload):
         body = encode(payload)
         headers = sign_request(self.token, body)
         headers["Content-Type"] = "application/json"
         status, meta, data = post(
-            self.url + route, body, headers, 5 if route == "/v1/status" else 35
+            self.url + route, body, headers, 30 if route == "/v1/status" else 1800
         )
         if not verify_response(
             self.token,

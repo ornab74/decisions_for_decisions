@@ -29,6 +29,7 @@ def export(folder):
     path = folder / "weights.npz"
     # Deterministic, uncompressed. NumPy can open it without pickle.
     np.savez(path, **values)
+    np.savez(folder / "vision.npz", **{k: v for k,v in values.items() if "/" in k or k in ("frames", "labels")})
     with np.load(path, allow_pickle=False) as check:
         for key, t in values.items():
             np.testing.assert_array_equal(check[key], t)

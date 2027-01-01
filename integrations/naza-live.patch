@@ -38,7 +38,7 @@ index 7f906ac..7f2c472 100644
 +
 +    destination = input("Destination (city, region or coordinates): ").strip()
 +    try:
-+        client = Client(expected=os.getenv("ROAD_EXPECT", "h200"))
++        client = Client(expected=os.getenv("ROAD_EXPECT", "llama"))
 +        result = await asyncio.to_thread(
 +            via_client, client, destination, "NAZA",
 +            weather=os.getenv("ROAD_WEATHER_MODE", "simulation")
@@ -64,7 +64,7 @@ index 7f906ac..7f2c472 100644
 +        "sensor_notes": input("Pavement (dry road, wet road, ice on pavement): ").strip(),
 +    }
 +    try:
-+        client = Client(expected=os.getenv("ROAD_EXPECT", "h200"))
++        client = Client(expected=os.getenv("ROAD_EXPECT", "llama"))
 +        result = await asyncio.to_thread(client.predict, data, "NAZA")
 +    except (ValueError, RuntimeError, OSError, TypeError) as exc:
 +        print("No decision. Check the review service.", str(exc)[:140])

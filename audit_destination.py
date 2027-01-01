@@ -14,8 +14,8 @@ from datetime import UTC, datetime
 import numpy as np
 
 import lattice
+from historical_v1 import data
 from live_client import LABELS
-from local_engine import data
 from places import Place
 
 LATITUDES = (-65, -50, -30, 0, 30, 50, 65)

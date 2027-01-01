@@ -1,0 +1,59 @@
+"""Fast checks for attention equivalence, precision selection and model boundaries."""
+
+import unittest
+from unittest.mock import patch
+
+import torch
+
+import llama
+import scan_llama
+
+
+class PrefixAttention(unittest.TestCase):
+    def test_every_prefix_matches_independent_causal_attention(self):
+        sequences = [[1, 2, 3, 8], [1, 2, 4], [1], [1, 2, 4, 7], [1, 2, 4], [9, 2, 4]]
+        b = scan_llama.PrefixBatch(sequences, "cpu")
+        generator = torch.Generator().manual_seed(2027)
+        table = torch.randn(12, 16, generator=generator)
+        names = ["attention_" + k for k in ("wq", "wk", "wv", "wo")] + [
+            f"feed_forward_w{i}" for i in (1, 2, 3)
+        ]
+        weights = {k: torch.randn(16, 16, generator=generator) * 0.09 for k in names}
+        weights.update(attention_norm=torch.ones(16), ffn_norm=torch.ones(16))
+        block = llama.Block(weights, heads=4).requires_grad_(False)
+        self.assertLess(len(b.ids), sum(map(len, sequences)))
+        x = table[b.ids]
+        reference = [table[sequence][None] for sequence in sequences]
+        for _ in range(3):
+            x = block.finish(x, b.attend(block, x))
+            reference = [block(t) for t in reference]
+            for i, seq in enumerate(sequences):
+                torch.testing.assert_close(x[b.paths[i, : len(seq)]], reference[i][0])
+                torch.testing.assert_close(x[b.last[i]], reference[i][0, -1])
+                self.assertEqual(b.pool[i, :, len(seq) :].sum().item(), 0)
+
+    def test_scan_does_not_retain_a_prefix_tree(self):
+        a = scan_llama.PrefixBatch([[1, 2], [1, 3]], "cpu")
+        b = scan_llama.PrefixBatch([[1, 3], [1, 2]], "cpu")
+        self.assertEqual(a.ids.tolist(), [1, 2, 3])
+        self.assertEqual(b.ids.tolist(), [1, 3, 2])
+
+    def test_device_choices(self):
+        with patch("torch.cuda.is_available", return_value=False):
+            self.assertEqual(scan_llama.select_device("auto"), "cpu")
+            with self.assertRaisesRegex(RuntimeError, "CUDA requested"):
+                scan_llama.select_device("cuda")
+        with patch("torch.cuda.is_available", return_value=True):
+            self.assertEqual(scan_llama.select_device("cpu"), "cpu")
+            self.assertEqual(scan_llama.select_device("auto"), "cuda")
+        with self.assertRaises(ValueError):
+            scan_llama.select_device("h200-replay")
+
+    def test_dense_trained_projection_is_present(self):
+        weights = torch.load("h200/model.pt", map_location="cpu", weights_only=True)
+        self.assertEqual(sum(p.numel() for p in weights.values()), 18837072)
+        projection = weights["base.blocks.31.w.attention_wo"]
+        self.assertEqual(tuple(projection.shape), (4096, 4096))
+        self.assertEqual(projection.dtype, torch.float32)
+        for prefix in ("heads.0.", "heads.1.", "heads.2.", "heads.3.", "selector."):
+            self.assertTrue(any(key.startswith(prefix) for key in weights))

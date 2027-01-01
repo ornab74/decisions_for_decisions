@@ -1,25 +1,28 @@
 """The fast test suite also runs in PyInstaller's build environment without Torch."""
 
-import io
 import unittest
-from contextlib import redirect_stdout
-from unittest.mock import patch
+from datetime import datetime
 
 import numpy as np
 
-from app import replay
-from local_engine import OfflineClient, raster, trajectories
+import destination
+from historical_v1 import OfflineClient, data
+from motion import raster, trajectories
 from smoke_live import cases
-from terminal_ui import Terminal
 
 
-class Portable(unittest.TestCase):
+class HistoricalV1(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.client = OfflineClient()
 
     def test_frozen_seattle(self):
-        result = replay(self.client)
+        record = data()[2]
+        result = destination.via_client(
+            self.client.scenario_client,
+            record["place"],
+            now=datetime.fromisoformat(record["utc"]),
+        )
         self.assertEqual(result["label"], "Low")
         self.assertEqual(result["backend"]["kind"], "replay")
         self.assertEqual(result["lattice"]["member_bands"], ["Low"] * 5)
@@ -57,27 +60,3 @@ class Portable(unittest.TestCase):
         for ix in (0, 11, 26, 157):
             for value in raster(x[ix]).values():
                 self.assertTrue(0 <= value <= 1)
-
-    def test_keyboard(self):
-        ui = Terminal(self.client, plain=True)
-        with (
-            redirect_stdout(io.StringIO()) as buf,
-            patch(
-                "builtins.input",
-                side_effect=[
-                    "Seattle, WA",
-                    "/grid",
-                    "/scanner",
-                    "/scene",
-                    "urban | rain | moderate | none | wet road",
-                    "/history",
-                    "/clear",
-                    "/q",
-                ],
-            ),
-        ):
-            ui.run()
-        self.assertIn("28 scenarios", buf.getvalue())
-        self.assertIn("Medium", buf.getvalue())
-        self.assertIn("Roadscanner", buf.getvalue())
-        self.assertFalse(ui.history)

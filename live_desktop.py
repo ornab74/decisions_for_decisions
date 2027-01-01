@@ -1,6 +1,7 @@
 """Live CustomTkinter road-scene workbench. All network I/O runs off the Tk thread."""
 
 import json
+import queue
 import time
 import tkinter as tk
 from concurrent.futures import ThreadPoolExecutor
@@ -95,9 +96,12 @@ class Console:
         self.inputs = {}
         self.bars = {}
         self.records = []
-        self.offline = hasattr(self.client, "scenario_client")
+        self.offline = getattr(self.client, "local", False)
+        self.events = queue.SimpleQueue()
+        if self.offline:
+            self.client.progress = lambda *event: self.events.put(event)
         root.title(
-            "Road review   /   Seattle release"
+            "Road review   /   Local Llama 2 7B"
             if self.offline
             else "Road review   /   Live inference"
         )
@@ -117,7 +121,7 @@ class Console:
         label(head, "Road review", 26, bold=True).pack(side="left")
         self.check = subtle(
             head,
-            "Check models" if hasattr(self.client, "scenario_client") else "Check link",
+            "Check models" if self.offline else "Check link",
             self.ping,
             112,
         )
@@ -389,16 +393,18 @@ class Console:
             x = end
 
     def ready(self, info):
-        if hasattr(self.client, "scenario_client"):
+        if self.offline:
             self.link.configure(
-                text="Offline    ·    H200 replay   /   CPU scenes", text_color=MINT
+                text=f"Local    ·    Llama 2 7B    /    {info['device']}",
+                text_color=MINT,
             )
             self.digest.configure(
-                text="Verified    "
-                + self.client.scenario_client.status()["sha256"][:12]
+                text="SHA-256    "
+                + info["base_sha256"][:12]
                 + "   /   "
-                + self.client.status()["sha256"][:12]
+                + info["sha256"][:12]
             )
+            self.models.ready(info)
             return
         mode = "Llama 2" if info["kind"] == "llama" else "Lexical"
         self.link.configure(
@@ -411,13 +417,28 @@ class Console:
         self.check.configure(state="disabled")
         self.go.configure(state="disabled")
         self.trip.go.configure(state="disabled")
+        for control in self.models.controls:
+            control.configure(state="disabled")
         future = self.pool.submit(task)
 
         def finish():
+            last = None
+            while not self.events.empty():
+                last = self.events.get_nowait()
+            if last:
+                self.models.update(*last)
+                _stage, step, total = last
+                if total == 32 and step:
+                    self.link.configure(
+                        text=f"Local    ·    Llama 2 7B    /    Layer {step} of 32",
+                        text_color=MINT,
+                    )
             if not future.done():
                 self.root.after(25, finish)
                 return
             self.busy = False
+            for control in self.models.controls:
+                control.configure(state="normal")
             self.go.configure(state="normal")
             self.trip.go.configure(state="normal")
             self.check.configure(state="normal")
@@ -433,13 +454,19 @@ class Console:
             ) as err:
                 if on_error:
                     if isinstance(err, (OSError, RuntimeError)):
-                        self.link.configure(text="Check connection", text_color=GOLD)
+                        self.link.configure(
+                            text="Check Models" if self.offline else "Check connection",
+                            text_color=GOLD,
+                        )
                         self.digest.configure(text="Verification needed")
                     on_error(err)
                     return
                 self.clear()
-                self.link.configure(text="Link unavailable", text_color=COLORS["High"])
-                self.digest.configure(text="No verified connection")
+                self.link.configure(
+                    text="Check Models" if self.offline else "Link unavailable",
+                    text_color=COLORS["High"],
+                )
+                self.digest.configure(text="Verification needed")
                 self.title.configure(text="No decision", text_color=GOLD)
                 self.note.configure(text=str(err)[:140])
                 return
@@ -454,15 +481,13 @@ class Console:
                 text_color=MUTED,
             )
 
-            def check():
-                if self.offline:
-                    from weights import BUNDLES, verify_file
+            def failed(error):
+                self.models.failed(error)
+                self.tabs.set("Models")
 
-                    for name in BUNDLES["portable"]:
-                        verify_file(name, Path(__file__).resolve().parent / name)
-                return self.client.status()
-
-            self.dispatch(check, self.ready)
+            self.dispatch(
+                self.client.status, self.ready, failed if self.offline else None
+            )
 
     def submit(self):
         if self.busy:
@@ -474,7 +499,7 @@ class Console:
         self.title.configure(text="Assessing…", text_color=SOFT)
         self.note.configure(
             text="Evaluating locally…"
-            if hasattr(self.client, "scenario_client")
+            if self.offline
             else f"Waiting for the signed {source} response."
         )
 
@@ -486,6 +511,7 @@ class Console:
         def display(pair):
             result, elapsed = pair
             self.ready(result["backend"])
+            self.models.record(result)
             self.records.insert(
                 0, (datetime.now().strftime("%H:%M:%S"), source, scene, result, elapsed)
             )
@@ -538,6 +564,8 @@ class Console:
         self.dispatch(call, display)
 
     def close(self):
+        if self.offline:
+            self.client.close()
         self.pool.shutdown(wait=False, cancel_futures=True)
         self.root.destroy()
 

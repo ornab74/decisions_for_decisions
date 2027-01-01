@@ -15,8 +15,9 @@ os.environ["OPENBLAS_NUM_THREADS"] = "1"
 import numpy as np
 import torch
 
+import historical_v1 as local_engine
 import lattice
-import local_engine
+import motion
 import road
 import vision
 from live_client import LABELS
@@ -81,14 +82,14 @@ def compare():
                     )
                 error = max(error, d)
     predict = vision.load(ROOT / "h200")
-    frames, targets = local_engine.trajectories()
+    frames, targets = motion.trajectories()
     original_frames, original_labels = vision.split_frames()[1]
     np.testing.assert_array_equal(frames, original_frames.numpy())
     np.testing.assert_array_equal(targets, original_labels.numpy())
     raster_error = 0.0
     for i, frame in enumerate(frames):
         scores = predict(torch.tensor(frame))
-        alt = local_engine.raster(frame)
+        alt = motion.raster(frame)
         for name in ("local", "nonlocal"):
             diff = abs(scores[name] - alt[name])
             if not diff <= TOLERANCE or (scores[name] > 0.5) != (alt[name] > 0.5):

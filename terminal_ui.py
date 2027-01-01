@@ -5,6 +5,7 @@ import shutil
 import sys
 import textwrap
 from collections import deque
+from pathlib import Path
 
 from destination import via_client
 from live_client import FIELDS, LABELS, SOURCES
@@ -41,6 +42,27 @@ class Terminal:
         self.source = SOURCES[0]
         self.weather = "simulation"
         self.history = deque(maxlen=8)
+        if getattr(self.client, "local", False):
+            self.client.progress = self.progress
+
+    def progress(self, stage, n, total):
+        if total > 1024:
+            if n not in (0, total) and n % (128 * 1024**2):
+                return
+            status = f"{n / total:.0%}"
+        else:
+            if n not in (0, total) and total == 32 and n % 4:
+                return
+            status = f"{n}/{total}" if n else ""
+        print(self.tint(f"  {stage}  {status}", MUTED), flush=True)
+
+    def receipt(self, result):
+        if "inference" in result:
+            run = result["inference"]
+            self.note(
+                f"Llama 2 7B  ·  {result['backend']['device']}  ·  {run['layers']} layers  ·  {run['input_tokens']:,} tokens"
+            )
+            self.note(f"Scan {run['scan_id']}  ·  {run['elapsed_ms'] / 1000:.1f} s")
 
     @property
     def width(self):
@@ -58,11 +80,13 @@ class Terminal:
     def header(self):
         self.line()
         print(self.tint("  ROAD REVIEW") + "   /   " + self.source)
-        self.note(
-            "CPU  ·  frozen H200 scores"
-            if hasattr(self.client, "scenario_client")
-            else "Signed service  ·  " + self.client.status()["device"]
-        )
+        if getattr(self.client, "local", False):
+            self.note(self.client.describe())
+            self.note(
+                "First run  ·  /download installs Llama 2 and PyTorch. Use /models for details."
+            )
+        else:
+            self.note("Signed service  ·  " + self.client.status()["device"])
         self.note(
             "Simulation only. Road conditions and your starting point are unknown."
         )
@@ -87,6 +111,7 @@ class Terminal:
         print(self.tint("  " + k.upper() + "  ", TINT[k]) + " / SIMULATED")
         self.note(r["destination"]["match"] + "  ·  " + v["local_time"])
         self.bars(v["nonlocal"]["scores"])
+        self.receipt(r)
         self.note(
             f"Votes {v['member_bands'].count(k)}/5  ·  Entropy {v['risk_entropy_bits']:.2f} bits  ·  Local only {v['local']['label']}"
         )
@@ -128,6 +153,7 @@ class Terminal:
             raise ValueError("Expected road | weather | traffic | obstacles | pavement")
         s = dict(zip(FIELDS, (v.strip() for v in raw.split("|")), strict=True))
         output = self.client.predict(s, self.source)
+        self.receipt(output)
         if output["label"] is None:
             self.note("Manual review  ·  " + ", ".join(output["flags"]))
         else:
@@ -142,6 +168,11 @@ class Terminal:
         if s in ("/help", "/?"):
             for title, desc in [
                 ("Place", "city, region or lat, lon"),
+                ("/models", "show folder, device and license location"),
+                ("/download", "install verified weights and runtime"),
+                ("/verify", "verify and load from disk"),
+                ("/device", "choose auto, cpu or cuda"),
+                ("/folder", "set local weights folder"),
                 ("/scanner", "switch between NAZA and Roadscanner"),
                 ("/scene", "review five observed fields"),
                 ("/grid", "show the last 9 by 9 simulation"),
@@ -151,6 +182,31 @@ class Terminal:
                 ("/quit", "leave the terminal"),
             ]:
                 self.note(f"{title:10} {desc}")
+        elif getattr(self.client, "local", False) and s == "/models":
+            self.note(self.client.describe())
+            self.note(
+                "Needs 7.24 GB of weights plus the CPU or CUDA runtime. Review the Llama 2 license and use policy before /download."
+            )
+            self.note(str(Path(__file__).resolve().parent / "h200"))
+            if self.client.info:
+                self.note("Verified  ·  " + self.client.info["device"])
+                self.note("Checkpoint  " + self.client.info["sha256"])
+                self.note("Base  " + self.client.info["base_sha256"])
+        elif getattr(self.client, "local", False) and s in ("/download", "/verify"):
+            info = self.client.setup(check=s == "/verify")
+            self.note("Verified local Llama 2 7B  ·  " + info["device"])
+        elif getattr(self.client, "local", False) and s.partition(" ")[0] == "/device":
+            mode = s.partition(" ")[2].strip().lower()
+            if mode not in ("auto", "cpu", "cuda"):
+                raise ValueError("Choose /device auto, /device cpu or /device cuda")
+            self.client.configure(self.client.models, mode)
+            self.note(self.client.describe())
+        elif getattr(self.client, "local", False) and s.partition(" ")[0] == "/folder":
+            folder = s.partition(" ")[2].strip().strip('"')
+            if not folder:
+                raise ValueError("Use /folder followed by a path")
+            self.client.configure(Path(folder), self.client.device)
+            self.note(self.client.describe())
         elif s == "/scanner":
             self.source = SOURCES[1 - SOURCES.index(self.source)]
             print(self.source)

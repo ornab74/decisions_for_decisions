@@ -17,7 +17,7 @@ if [[ ! -x "$here/RoadReview" || ! -r "$here/MANIFEST.sha256" ]]; then
     exit 1
 fi
 (cd "$here" && sha256sum --quiet --check MANIFEST.sha256)
-"$here/RoadReview" self-test
+"$here/RoadReview" package-test
 id="$(sha256sum "$here/MANIFEST.sha256" | cut -c1-14)"
 path="$app/$id"
 mkdir -p -- "$app" "$menu" "$bin"
@@ -35,7 +35,7 @@ if [[ ! -d "$path" ]]; then
     mv -T -- "$work" "$path"
 fi
 (cd "$path" && sha256sum --quiet --check MANIFEST.sha256)
-"$path/RoadReview" self-test >/dev/null
+"$path/RoadReview" package-test >/dev/null
 ln -sfnT -- "$path/RoadReview" "$link"
 for mode in gui tui; do
     title='Road review'

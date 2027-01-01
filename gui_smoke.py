@@ -6,11 +6,9 @@ import sys
 import time
 from pathlib import Path
 
-from weights import BUNDLES
 
-
-def snapshot():
-    """Linux reports KiB for the Vm* fields. Record this application's PID only."""
+def snapshot(client=None):
+    """Linux reports KiB for the Vm* fields. Snapshot both local processes."""
     if sys.platform != "linux":
         raise ValueError("The resource benchmark needs Linux /proc.")
     import resource
@@ -22,8 +20,17 @@ def snapshot():
             if key in ("VmRSS", "VmHWM", "VmSwap", "Threads"):
                 status[key] = int(value.split()[0])
     use = resource.getrusage(resource.RUSAGE_SELF)
+    engine = {}
+    if client and client.proc:
+        with Path(f"/proc/{client.proc.pid}/status").open() as f:
+            for row in f:
+                k, _, v = row.partition(":")
+                if k in ("VmRSS", "VmHWM", "VmSwap", "Threads"):
+                    engine[k] = int(v.split()[0])
     return {
-        "rss_kib": status["VmRSS"],
+        "rss_kib": status["VmRSS"] + engine.get("VmRSS", 0),
+        "gui_rss_kib": status["VmRSS"],
+        "worker": engine,
         "peak_rss_kib": max(use.ru_maxrss, status["VmHWM"]),
         "swap_kib": status["VmSwap"],
         "threads": status["Threads"],
@@ -33,7 +40,7 @@ def snapshot():
 
 def check_window(ui, folder, *, benchmark=False):
     status = []
-    deadline = time.monotonic() + 90
+    deadline = time.monotonic() + 3600
     records = {}
     if benchmark and sys.platform != "linux":
         raise ValueError("The resource benchmark needs Linux /proc.")
@@ -41,15 +48,14 @@ def check_window(ui, folder, *, benchmark=False):
     def mark(name):
         if benchmark:
             ui.root.update_idletasks()
-            records[name] = snapshot()
+            records[name] = snapshot(ui.client)
 
     def verify():
+        while not ui.client.info or not ui.trip.entry.winfo_ismapped():
+            if ui.tabs.get() == "Models" and not ui.busy:
+                raise RuntimeError(ui.models.current.cget("text"))
+            yield
         if benchmark:
-            while (
-                not ui.link.cget("text").startswith("Offline")
-                or not ui.trip.entry.winfo_ismapped()
-            ):
-                yield
             mark("ready")
             if "ROAD_REVIEW_LAUNCH_NS" in os.environ:
                 elapsed = time.monotonic_ns() - int(os.environ["ROAD_REVIEW_LAUNCH_NS"])
@@ -60,7 +66,8 @@ def check_window(ui, folder, *, benchmark=False):
             ]
             records["window"] = [ui.root.winfo_width(), ui.root.winfo_height()]
             records["scans"] = []
-        for _ in range(6 if benchmark else 1):
+        ids = set()
+        for _ in range(2 if benchmark else 1):
             ui.trip.place.set("Seattle, WA")
             started = time.perf_counter()
             ui.trip.submit()
@@ -70,23 +77,34 @@ def check_window(ui, folder, *, benchmark=False):
                 not result
                 or result["scenario_count"] != 28
                 or result["weather"]["mode"] != "simulation"
-                or result["backend"]["kind"] != "replay"
+                or result["backend"]["kind"] != "llama"
+                or result["inference"]["layers"] != 32
+                or result["inference"]["scenes"] != 28
+                or result["inference"]["prompts"] != 53
+                or result["inference"]["scan_id"] in ids
                 or not ui.trip.entry.winfo_ismapped()
                 or ui.trip.band.cget("text") != result["label"]
                 or not result["simulation_only"]
             ):
-                raise RuntimeError("Offline destination simulation did not complete")
+                raise RuntimeError(
+                    "Local destination failed. " + ui.trip.status.cget("text")
+                )
+            ids.add(result["inference"]["scan_id"])
+            print(
+                "GUI local Llama scan", result["inference"], file=sys.stderr, flush=True
+            )
             if benchmark:
                 ui.root.update_idletasks()
                 records["scans"].append(
                     {
+                        "inference": result["inference"],
                         "wall_ms": round(1000 * (time.perf_counter() - started), 2),
                         "simulation_ms": result["elapsed_ms"],
                         "at_utc": result["query_time_utc"],
                         "label": result["label"],
                         "shares": result["lattice"]["nonlocal"]["scores"],
                         "scenarios": result["scenario_count"],
-                        **snapshot(),
+                        **snapshot(ui.client),
                     }
                 )
         ui.tabs.set("Scene lab")
@@ -94,7 +112,9 @@ def check_window(ui, folder, *, benchmark=False):
         ui.submit()
         yield
         if not ui.records or ui.records[0][3]["label"] != "Medium":
-            raise RuntimeError("The CPU scene check failed")
+            raise RuntimeError("The Llama scene check failed. " + ui.note.cget("text"))
+        if ui.records[0][3]["inference"]["scan_id"] in ids:
+            raise RuntimeError("Scene reused a destination execution")
         ui.set_example("Incomplete")
         ui.submit()
         yield
@@ -111,7 +131,7 @@ def check_window(ui, folder, *, benchmark=False):
             raise RuntimeError("Vision tab did not load")
         mark("motion")
         ui.tabs.set("Models")
-        ui.models.start(Path(__file__).resolve().parent, BUNDLES["portable"], True)
+        ui.models.start(check=True)
         yield
         if not ui.models.current.cget("text").startswith("Verified"):
             raise RuntimeError("Verification panel failed")
@@ -127,7 +147,7 @@ def check_window(ui, folder, *, benchmark=False):
         try:
             if time.monotonic() > deadline:
                 raise RuntimeError("Desktop smoke test timed out")
-            if not ui.busy and ui.models.future is None:
+            if not ui.busy:
                 next(steps)
             ui.root.after(10 if benchmark else 240, tick)
         except StopIteration:

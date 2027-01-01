@@ -261,7 +261,9 @@ class Trip:
                 n, total = events.get_nowait()
                 self.progress.set(n / total)
                 self.status.configure(
-                    text=f"{source}   ·   Evaluated {n} of {total} scenarios"
+                    text=f"{source}   ·   Llama 2 7B   ·   Layer {n} of {total}"
+                    if total == 32
+                    else f"{source}   ·   Evaluated {n} of {total} scenarios"
                 )
             self.root.after(60, tick)
 
@@ -274,6 +276,7 @@ class Trip:
 
         def complete(report):
             self.app.ready(report["backend"])
+            self.app.models.record(report)
             if version == self.rev:
                 self.display(report)
 
@@ -292,7 +295,12 @@ class Trip:
         )
         ms = report["elapsed_ms"]
         duration = f"{ms:.0f} ms" if ms < 1000 else f"{ms / 1000:.1f} s"
-        self.elapsed.configure(text=f"{report['source']}    /    {duration}")
+        suffix = (
+            f"    /    Scan {report['inference']['scan_id'][:8]}"
+            if report.get("inference")
+            else ""
+        )
+        self.elapsed.configure(text=f"{report['source']}    /    {duration}{suffix}")
         self.progress.set(1)
         if wx["stations"]:
             st = wx["stations"][0]

@@ -18,7 +18,7 @@ WINDOWS = os.name == "nt"
 ARCH = {"x86_64": "x64", "amd64": "x64", "arm64": "arm64", "aarch64": "arm64"}[
     platform.machine().lower()
 ]
-NAME = f"RoadReview-1.0.0-{'Windows' if WINDOWS else 'Linux'}-{ARCH}"
+NAME = f"RoadReview-2.0.0-{'Windows' if WINDOWS else 'Linux'}-{ARCH}"
 
 
 def digest(f):
@@ -46,6 +46,7 @@ def licenses():
         "tzdata",
         "waitress",
         "pillow",
+        "uv",
         "packaging",
     ]
     for name in names:
