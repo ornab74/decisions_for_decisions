@@ -490,6 +490,14 @@ def load(folder, base=None, *, device="auto", progress=None):
     def predict(payload):
         return many([payload])[0]
 
+    if base:
+
+        def grid(data, progress=None):
+            from grid_model import scan
+
+            return scan(model.base, data, progress)
+
+        predict.grid = grid
     predict.many = many
     predict.device = model.device
     return predict

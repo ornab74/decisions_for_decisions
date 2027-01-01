@@ -62,6 +62,19 @@ class GridBatch:
         self.mask = self.mask.to(self.device)
         self.positions = self.positions.to(self.device)
         self.far = []
+        self.centre_attention = []
+        # In paired inference, SDPA must reduce over exactly the same column
+        # positions in both arms. Even masked gaps can change reduction order.
+        # Share the prefix projections, then batch equal-length key sequences.
+        if paired:
+            ids = torch.arange(n, device=self.device)
+            self.indices = [
+                torch.cat((ids[: self.offset], arm))
+                for arm in ids[self.offset :].chunk(2)
+            ]
+            self.packed_mask = torch.cat(
+                [self.mask.index_select(2, i).index_select(3, i) for i in self.indices]
+            )
 
     def geometry(self, grids, n):
         # Heads 0..15 see the city prefix and their own site. Heads 16..31
@@ -110,7 +123,14 @@ class GridBatch:
             return torch.stack([a * co - b * si, b * co + a * si], dim=-1).flatten(-2)
 
         q, k, v = [project(key) for key in ("wq", "wk", "wv")]
-        mask = self.mask.to(x.dtype)
+        if self.branches == 2:
+            q, k, v = [
+                torch.cat([t.index_select(2, i) for i in self.indices])
+                for t in (q, k, v)
+            ]
+            mask = self.packed_mask.to(x.dtype)
+        else:
+            mask = self.mask.to(x.dtype)
         groups = []
         for group in range(2):
             sl = slice(group * half, (group + 1) * half)
@@ -121,19 +141,21 @@ class GridBatch:
             )
         if trace:
             far = torch.tensor(spec.DIST[spec.CENTER] >= 3, device=x.device)
-            for branch in range(self.branches):
-                start = self.offset + branch * spec.SITES
-                center = start + spec.CENTER
-                region = slice(start, start + spec.SITES)
-                z = (
-                    q[:, half:, center : center + 1].float()
-                    @ k[:, half:, region].float().transpose(-2, -1)
-                ) / math.sqrt(size)
-                z = z.squeeze(-2) + self.mask[:, 1, center, region][:, None, :]
-                self.far.append(
-                    z.softmax(-1)[:, :, far].sum(-1).mean(-1).cpu().tolist()
-                )
-        return torch.cat(groups, dim=1).transpose(1, 2).reshape(batch, length, width)
+            center = self.offset + spec.CENTER
+            region = slice(self.offset, self.offset + spec.SITES)
+            z = (
+                q[:, half:, center : center + 1].float()
+                @ k[:, half:, region].float().transpose(-2, -1)
+            ) / math.sqrt(size)
+            z = z.squeeze(-2) + mask[:, 1, center, region][:, None, :].float()
+            for mean in z.softmax(-1).mean(1).chunk(self.branches):
+                self.far.append(mean[:, far].sum(-1).cpu().tolist())
+                self.centre_attention.append(mean.cpu().tolist())
+        out = torch.cat(groups, dim=1).transpose(1, 2)
+        if self.branches == 2:
+            first, second = out.chunk(2)
+            out = torch.cat((first, second[:, self.offset :]), dim=1)
+        return out.reshape(batch, length, width)
 
 
 @torch.inference_mode()

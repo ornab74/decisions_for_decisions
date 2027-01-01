@@ -44,7 +44,7 @@ jobs:
           set -euo pipefail
           python weights.py release --check
           python scripts/index_places.py
-          python -m unittest -v test_local test_portable test_destination
+          python -m unittest -v test_local test_portable test_destination test_grid
       - name: Freeze both interfaces and exclude historical scores
         run: python scripts/build_desktop.py
       - name: Install the verified local runtime and full decision model
@@ -55,6 +55,7 @@ jobs:
           cuda=runtime/linux-cu128.txt
           if [[ "$RUNNER_OS" == Windows ]]; then exe="$exe.exe"; cuda=runtime/windows-cu128.txt; fi
           "$exe" setup --device cpu
+          python -c 'import local_runtime, subprocess; subprocess.run([str(local_runtime.interpreter("cpu")), "-m", "unittest", "-v", "test_grid_llama"], check=True)'
           # Check GPU wheel availability for this OS without allocating a GPU.
           uv --no-config pip install --dry-run --only-binary :all: --require-hashes --torch-backend cu128 --python "$(python -c 'import sys; print(sys.executable)')" -r "$cuda"
       - name: Test the installed Linux GUI and TUI with new local forward passes
@@ -67,7 +68,7 @@ jobs:
             sudo apt-get install -y xvfb xauth
           fi
           python scripts/package_release.py
-          package=RoadReview-2.0.0-${{ env.PACKAGE_PLATFORM }}
+          package=RoadReview-3.0.0-${{ env.PACKAGE_PLATFORM }}
           bash dist/RoadReview/install.sh
           "$HOME/.local/bin/road-review" --version
           xvfb-run -a -s '-screen 0 1366x900x24' python scripts/measure_linux.py \
@@ -97,7 +98,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Installed GUI test failed" }
           $lines = "Seattle, WA`n/grid`n/quit" | & $installed tui --plain --device cpu
           $lines | Write-Host
-          if ($LASTEXITCODE -ne 0 -or !($lines -match "32 layers") -or !($lines -match "28 scenarios") -or !($lines -match "Scan [0-9a-f]{24}")) { throw "Installed TUI test failed" }
+          if ($LASTEXITCODE -ne 0 -or !($lines -match "32 layers") -or !($lines -match "81 cells") -or !($lines -match "Scan [0-9a-f]{24}")) { throw "Installed TUI test failed" }
       - name: Check native package digests
         shell: bash
         run: |
@@ -136,6 +137,8 @@ jobs:
           set -euo pipefail
           (cd release && sha256sum -c ./*.sha256)
           git archive --format=zip --prefix=RoadReview-source/ -o release/RoadReview-source.zip HEAD
+          git archive --format=zip --prefix=RoadReview-spatial/ -o release/RoadReview-spatial.zip HEAD \
+            spatial/ docs/SPATIAL.md weights.py SHA256SUMS SHA256SUMS.base h200/LICENSE h200/USE_POLICY.md h200/Notice
           cp weights.py SHA256SUMS SHA256SUMS.base LOCAL_SETUP.md REQUIREMENTS.md release/
           cp README.md release/Research-paper.md
           cp h200/{LICENSE,USE_POLICY.md,Notice} release/

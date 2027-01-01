@@ -113,7 +113,7 @@ def measure(binary, command, options):
                 raise ValueError("Incomplete GUI check")
         else:
             receipt = re.search(r"Scan ([0-9a-f]{24})", body)
-            if not receipt or "28 scenarios" not in body or "32 layers" not in body:
+            if not receipt or "81 cells" not in body or "32 layers" not in body:
                 raise ValueError("TUI did not complete a local Llama pass")
             result["scan_id"] = receipt.group(1)
         return result
@@ -157,7 +157,7 @@ def main():
         if limit.is_file():
             limits[name] = limit.read_text().strip()
     report = {
-        "task": "Two fresh GUI Seattle simulations, Rain and Incomplete scene scans, motion, model verification and one TUI Seattle simulation.",
+        "task": "Seattle and London GUI grid simulations, Rain and Incomplete scene scans, motion, model verification and one TUI Seattle simulation.",
         "measurement": "Summed live RSS of parent and all children sampled every 100 ms. Includes mapped pages and may count shared pages twice. Excludes kernel file cache outside the processes and GPU VRAM.",
         "environment": {
             "os": platform.freedesktop_os_release()["PRETTY_NAME"],
@@ -179,6 +179,7 @@ def main():
         "exe_sha256": digest(binary),
         "manifest_sha256": digest(root / "MANIFEST.sha256"),
         "worker_sha256": digest(resources / "engine" / "worker.py"),
+        "spatial_head_sha256": digest(resources / "engine" / "spatial" / "head.npz"),
     }
     if args.archive:
         report["disk"]["archive_bytes"] = args.archive.stat().st_size

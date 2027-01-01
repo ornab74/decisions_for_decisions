@@ -7,7 +7,7 @@ import textwrap
 from collections import deque
 from pathlib import Path
 
-from destination import via_client
+from destination import save_receipt, via_client
 from live_client import FIELDS, LABELS, SOURCES
 
 TINT = {"Low": 42, "Medium": 221, "High": 210}
@@ -36,7 +36,10 @@ def terminal_color():
 
 
 class Terminal:
-    def __init__(self, client, plain=False):
+    def __init__(self, client, plain=False, *, at=None, coupling=0.85, receipts=None):
+        self.at = at
+        self.receipts = receipts
+        self.coupling = coupling
         self.client = client
         self.plain = plain or not terminal_color()
         self.source = SOURCES[0]
@@ -91,6 +94,10 @@ class Terminal:
             "Simulation only. Road conditions and your starting point are unknown."
         )
         self.line()
+        if self.at:
+            self.note(
+                "Fixed simulation clock  ·  " + self.at.isoformat(timespec="minutes")
+            )
         self.note("Enter a destination or /help. Try Seattle, WA or London, UK.")
 
     def bars(self, score):
@@ -110,14 +117,25 @@ class Terminal:
         self.line()
         print(self.tint("  " + k.upper() + "  ", TINT[k]) + " / SIMULATED")
         self.note(r["destination"]["match"] + "  ·  " + v["local_time"])
+        self.note("Simulated queue pressure in six minutes")
         self.bars(v["nonlocal"]["scores"])
         self.receipt(r)
+        z = r["model_logits"]["nonlocal"][r["center_index"]]
+        self.note("Centre logits  ·  " + "  /  ".join(f"{x:+.4f}" for x in z))
         self.note(
-            f"Votes {v['member_bands'].count(k)}/5  ·  Entropy {v['risk_entropy_bits']:.2f} bits  ·  Local only {v['local']['label']}"
+            f"Nearby only {v['local']['label']}  ·  Long links {k}  ·  Max shift {100 * v['center_delta']:.2f} points"
         )
         self.note(
-            f"28 scenarios  ·  Weather {weather['status']}  ·  {r['elapsed_ms'] / 1000:.2f} s"
+            f"81 cells  ·  Far attention {r['inference']['last_layer_far_attention']:.1%}  ·  Weather {weather['status']}  ·  {r['elapsed_ms'] / 1000:.2f} s"
         )
+        self.note("Raw logits SHA-256  " + r["model_scores_sha256"])
+        if self.receipts:
+            try:
+                path = save_receipt(r, self.receipts)
+            except OSError:
+                self.note("Scan complete. Could not save the receipt.")
+            else:
+                self.note(f"Saved local receipt  {path}")
         if weather["stations"]:
             wx = weather["stations"][0]
             self.note(
@@ -132,16 +150,17 @@ class Terminal:
             self.note("Simulate a destination first.")
             return
         view = self.history[0]["lattice"]
-        mass = view["mass"]
-        levels = ".:-=+*#%@"
-        self.note("Simulated occupancy  ·  X marks destination")
+        self.note("Simulated bands   L low   M medium   H high   X destination")
         for row in range(9):
             marks = []
             for i in range(9 * row, 9 * row + 9):
-                symbol = "X" if i == 40 else levels[round(8 * mass[i] / max(mass))]
-                marks.append(self.tint(symbol, ACCENT if i != 40 else 221))
+                label = view["cell_bands"][i]
+                symbol = "X" if i == 40 else label[0]
+                marks.append(self.tint(symbol, TINT[label]))
             print("  " + " ".join(marks))
-        self.note(f"Local vs long-range occupancy shift {view['occupancy_shift']:.1%}.")
+        self.note(
+            f"Nearby only {view['local']['label']}   /   All links {view['nonlocal']['label']}"
+        )
 
     def scene(self):
         self.note("Five fields, separated by |. Example")
@@ -244,7 +263,16 @@ class Terminal:
         elif s.startswith("/"):
             self.note("Unknown command. Use /help.")
         elif s:
-            self.result(via_client(self.client, s, self.source, weather=self.weather))
+            self.result(
+                via_client(
+                    self.client,
+                    s,
+                    self.source,
+                    weather=self.weather,
+                    now=self.at,
+                    coupling=self.coupling,
+                )
+            )
         return True
 
     def run(self):

@@ -11,10 +11,22 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-REVISION = "98f088b44d41444bf128df8dff5fa1c60110f044f0979c4ecf3f15a1cc91024e"
+REVISION = "5e5aa30871f43d203f2b1adbd544c7b80f565a3d853ef6126f06a1262527dfe1"
 RAW = f"https://raw.githubusercontent.com/ornab74/decisions_for_decisions/{REVISION}/"
 BASE_URL = "https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGML/resolve/main/llama-2-7b-chat.ggmlv3.q8_0.bin"
 FILES = {
+    "spatial/head.npz": (
+        49670,
+        "e26d83988c803bbd6ca4f3ae255471693e54b33e8000d786a903d04f6c338038",
+    ),
+    "spatial/report.json": (
+        7528,
+        "7325be3a4a89bda9f3385cb365a42e7bc1ee244348b95cb1db59879314802680",
+    ),
+    "spatial/training.json.gz": (
+        152026,
+        "7722de8354f3dec686a10b6205f48feee6228b047563ed57cea48c921c5ada2b",
+    ),
     "portable/vision.npz": (
         116344,
         "1fa913673268347d9794dff9f6bd2a1951381f0f3ec8f3264f4747c2150c72ab",
@@ -92,9 +104,11 @@ BUNDLES = {
         "assets/places.idx",
         "assets/regions.json",
     ),
+    "spatial": ("spatial/head.npz", "spatial/report.json"),
+    "training": ("spatial/training.json.gz",),
     "destination": (
-        "flow/weights.npz",
-        "flow/report.json",
+        "spatial/head.npz",
+        "spatial/report.json",
         "assets/places.csv.gz",
         "assets/places.idx",
         "assets/regions.json",
@@ -220,7 +234,7 @@ def main():
         "bundles",
         choices=BUNDLES,
         nargs="+",
-        help="Choose inference for both CPU and CUDA. The cpu and portable bundles are historical v1 research assets.",
+        help="Choose inference for the external CPU or CUDA files. The app bundles the spatial head. Use spatial and training for the research files.",
     )
     parser.add_argument("--dest", default=Path("."), type=Path)
     parser.add_argument(

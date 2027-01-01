@@ -88,7 +88,10 @@ def scene_file(path):
 
 
 class Console:
-    def __init__(self, root, client, folder):
+    def __init__(self, root, client, folder, *, at=None, coupling=0.85, receipts=None):
+        self.simulation_time = at
+        self.coupling = coupling
+        self.receipts = receipts
         self.root, self.client = root, client
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.busy = False
@@ -118,7 +121,7 @@ class Console:
         for dx in (-1, 1):
             logo.create_line(22 + dx * 5, 10, 22 + dx * 12, 34, fill=MINT, width=2)
         logo.create_line(22, 10, 22, 36, fill="#effffb", width=2, dash=(4, 4))
-        label(head, "Road review", 26, bold=True).pack(side="left")
+        label(head, "Road review   /   3.0", 24, bold=True).pack(side="left")
         self.check = subtle(
             head,
             "Check models" if self.offline else "Check link",
@@ -570,7 +573,16 @@ class Console:
         self.root.destroy()
 
 
-def open_live(client, folder, *, smoke=False, benchmark=False):
+def open_live(
+    client,
+    folder,
+    *,
+    smoke=False,
+    benchmark=False,
+    at=None,
+    coupling=0.85,
+    receipts=None,
+):
     ctk.set_appearance_mode("dark")
     ctk.DrawEngine.preferred_drawing_method = "polygon_shapes"
     root = ctk.CTk(fg_color=BG)
@@ -579,7 +591,7 @@ def open_live(client, folder, *, smoke=False, benchmark=False):
     if scale < 1:
         ctk.set_window_scaling(max(0.58, scale))
         ctk.set_widget_scaling(max(0.58, scale))
-    ui = Console(root, client, folder)
+    ui = Console(root, client, folder, at=at, coupling=coupling, receipts=receipts)
     if smoke or benchmark:
         from gui_smoke import check_window
 

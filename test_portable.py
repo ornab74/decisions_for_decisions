@@ -5,7 +5,7 @@ from datetime import datetime
 
 import numpy as np
 
-import destination
+import historical_v1
 from historical_v1 import OfflineClient, data
 from motion import raster, trajectories
 from smoke_live import cases
@@ -18,7 +18,7 @@ class HistoricalV1(unittest.TestCase):
 
     def test_frozen_seattle(self):
         record = data()[2]
-        result = destination.via_client(
+        result = historical_v1.via_client(
             self.client.scenario_client,
             record["place"],
             now=datetime.fromisoformat(record["utc"]),

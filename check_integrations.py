@@ -9,22 +9,25 @@ import hashlib
 import json
 import logging
 import os
+import re
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
 import httpx
 
-from live_client import FIELDS, Client
+from live_client import FIELDS, LABELS, Client
 from qrs_internal_auth import sign_request, verify_response
 from smoke_live import cases
 
 HOME = Path(__file__).resolve().parent
 NAZA_PATCHED = "e7e106500f9f6b4eb7127f8a42e6c0014f00c63c55f993cd6df5d2ef5fddc3d6"
 NAZA_LOCAL = "6d8b22d93787a2d10d86f2da4db1842362517de3997924a7edbb58f224314780"
+NAZA_GRID = "50948078e82bbcb2a4e2c0f1b6d1e6c642e549a595b009a5b69c34156f6f8882"
 SCANNER_LOCAL = "d7bd0b57feaab37801b48699cf69ca0873f8653ba45e2fa85aa556af3be5d307"
 SCANNER = "415a797a446f6ebf627d9c44f9ec3f90c5cc65b7d910767fcda96206169c28ec"
 AUTH = "f405f6e0b1e6bee1f4093bda1a317f920c44bfa1830f09072cee7fc6f48d4ef0"
@@ -34,7 +37,7 @@ def checked(path, digest):
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() not in {
         SCANNER: (SCANNER, SCANNER_LOCAL),
-        NAZA_PATCHED: (NAZA_PATCHED, NAZA_LOCAL),
+        NAZA_PATCHED: (NAZA_PATCHED, NAZA_LOCAL, NAZA_GRID),
     }.get(digest, (digest,)):
         raise ValueError(
             f"Unsupported file {path}. Use the documented revisions and NAZA patch."
@@ -142,6 +145,7 @@ def main():
             print("PASS", target or "review", "through both upstream clients")
         if args.destination:
             place = "Seattle, WA"
+            start_minute = int(time.time()) // 60
             with tempfile.TemporaryDirectory() as tmp:
                 cli = subprocess.run(
                     [
@@ -169,17 +173,23 @@ def main():
             blank.update(destination=place, location="unused", vehicle_type="car")
             qrs = asyncio.run(scanner["llama_local_predict_risk"](blank))
             if (
-                not band
-                or band != qrs
+                band not in LABELS
+                or qrs not in LABELS
+                or "81 cells" not in cli.stdout
+                or "32 layers" not in cli.stdout
+                or not re.search(r"Raw logits SHA-256\s+[a-f0-9]{64}", cli.stdout)
+                or (start_minute == int(time.time()) // 60 and band != qrs)
                 or client.status()["instance"] != backend["instance"]
             ):
                 sys.exit(
                     "Destination-only check failed. Start with --destination-mode simulation"
                 )
             print(
-                "PASS one destination only, simulated band",
+                "PASS fresh destination grids, NAZA",
                 band,
-                "through NAZA and Roadscanner",
+                "Roadscanner",
+                qrs,
+                "(separate simulation clocks)",
             )
 
 

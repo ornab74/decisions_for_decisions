@@ -53,12 +53,12 @@ class Models:
         )
         note(
             right,
-            "Each accepted scan runs the transformer, trained output projection and four experts. A destination combines 28 simulated road scenes.",
+            "Destinations use 81 cell states inside Llama and a trained queue classifier. Scene lab uses the original four experts.",
         )
         for title, key in [
             ("Llama 2 base  /  7.16 GB", "llama.bin"),
             ("Trained checkpoint  /  75.37 MB", "h200/model.pt"),
-            ("Spatial ensemble  /  bundled", "flow/weights.npz"),
+            ("Queue classifier  /  bundled", "spatial/head.npz"),
         ]:
             label(right, title, 14, bold=True).pack(fill="x", padx=24, pady=(5, 0))
             note(right, "SHA-256    " + FILES[key][1][:24] + "…", gap=(0, 1))
@@ -68,7 +68,7 @@ class Models:
         )
         note(
             right,
-            "Research only. The destination experiment missed every High band in a winter pavement test. Do not use it for driving guidance.",
+            "Research only. The grid predicts simulated queue pressure. Real road safety is unvalidated. Do not use for driving guidance.",
             COLORS["Medium"],
             gap=(12, 9),
         )
@@ -216,10 +216,13 @@ class Models:
     def record(self, result):
         run = result.get("inference")
         if run:
+            kind = (
+                "81 cells × 2 grids" if "sites" in run else f"{run['prompts']} prompts"
+            )
             self.receipt.configure(
                 text=(
                     f"{run['device'].upper()}   /   {run['layers']} layers   /   {run['elapsed_ms'] / 1000:.1f} s\n"
-                    f"{run['prompts']} prompts   /   {run['input_tokens']:,} tokens   /   {run['dtype']}\n"
+                    f"{kind}   /   {run['input_tokens']:,} tokens   /   {run['dtype']}\n"
                     f"ID   {run['scan_id']}"
                 )
             )

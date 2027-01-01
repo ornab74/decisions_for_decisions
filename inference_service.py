@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import secrets
@@ -59,7 +58,11 @@ class Model:
         self.predict = road.load(folder, base)
         self.gate = threading.BoundedSemaphore(1)
         if base:
-            self.predict_many = self._classify_many
+            import grid_model
+            import grid_spec
+
+            grid_model.parameters(self.predict.device)
+            self.predict_grid = self._classify_grid
         info = {
             "ready": True,
             "kind": "llama" if base else "cpu",
@@ -71,6 +74,12 @@ class Model:
             "training": "SIMULATED",
             "instance": secrets.token_hex(6),
         }
+        if base:
+            info.update(
+                engine=self.predict.device,
+                grid_protocol=grid_spec.OUTPUT,
+                spatial_head_sha256=FILES["spatial/head.npz"][1],
+            )
         self.info = require_backend(info, expected)
         example = {
             "road_type": "urban",
@@ -86,7 +95,7 @@ class Model:
     def status(self):
         return self.info
 
-    def _classify_many(self, scenes, source, progress=None):
+    def _classify_grid(self, grid, source, progress=None):
         if not self.gate.acquire(timeout=2):
             raise RuntimeError("Busy")
         try:
@@ -95,8 +104,8 @@ class Model:
                 if progress:
                     progress(done, total)
 
-            out = self.predict.many([fields(scene) for scene in scenes], update)
-            return [dict(row, backend=self.info, source=source) for row in out]
+            out = self.predict.grid(grid, update)
+            return dict(out, backend=self.info, source=source)
         finally:
             self.gate.release()
 
@@ -176,7 +185,7 @@ class PrivateAPI:
         if method != "POST" or path not in (
             *ROUTES.values(),
             "/v1/status",
-            "/v1/scenarios",
+            "/v2/grid",
         ):
             return reply(start, 404, {"error": "not_found"})
         try:
@@ -204,53 +213,32 @@ class PrivateAPI:
                 if payload != {"check": "status"}:
                     raise ValueError()
                 return signed(200, {"backend": self.backend.status()})
-            if path == "/v1/scenarios":
-                from lattice import scenarios
+            if path == "/v2/grid":
+                import grid_spec
 
-                source = payload.get("source")
-                scenes = scenarios()
-                digest = hashlib.sha256(encode(scenes)).hexdigest()
-                if source not in ROUTES or payload != {
-                    "source": source,
-                    "scenes_sha256": digest,
-                }:
+                if (
+                    set(payload) != {"source", "grid"}
+                    or payload["source"] not in ROUTES
+                ):
                     raise ValueError()
-                if not hasattr(self.backend, "predict_many"):
+                grid = grid_spec.validate(payload["grid"])
+                if not hasattr(self.backend, "predict_grid"):
                     return signed(
-                        503, {"error": "Requires the local Llama batch engine"}
+                        503, {"error": "Requires local destination grid support"}
                     )
                 if not self.destination_slot.acquire(blocking=False):
                     return signed(503, {"error": "Destination simulator busy"})
                 try:
                     info = require_backend(self.backend.status(), "llama")
-                    rows = self.backend.predict_many(scenes, source=source)
+                    result = self.backend.predict_grid(grid, source=payload["source"])
+                    grid_spec.require_result(result, grid)
                     if (
-                        len(rows) != len(scenes)
-                        or self.backend.status() != info
-                        or any(
-                            row["backend"] != info
-                            or row["inference"] != rows[0]["inference"]
-                            for row in rows
-                        )
+                        self.backend.status() != info
+                        or result.get("backend") != info
+                        or result.get("source") != payload["source"]
                     ):
-                        raise RuntimeError("Model changed")
-                    return signed(
-                        200,
-                        {
-                            "source": source,
-                            "scenes_sha256": digest,
-                            "backend": info,
-                            "inference": rows[0]["inference"],
-                            "results": [
-                                {
-                                    "label": r["label"],
-                                    "flags": r["flags"],
-                                    "answers": {"risk": r["answers"]["risk"]},
-                                }
-                                for r in rows
-                            ],
-                        },
-                    )
+                        raise RuntimeError("Model or scanner changed")
+                    return signed(200, result)
                 finally:
                     self.destination_slot.release()
             source, scene = unpack(payload)
@@ -272,16 +260,14 @@ class PrivateAPI:
                 "unknown",
                 "n/a",
             ):
-                from destination import review
+                from destination import via_client
 
                 if not self.destination_slot.acquire(blocking=False):
                     return signed(503, {"error": "Destination simulator busy"})
                 try:
-                    trip = review(
+                    trip = via_client(
+                        self.backend,
                         query,
-                        self.backend.classify,
-                        self.backend.status,
-                        predict_many=getattr(self.backend, "predict_many", None),
                         source=source,
                         weather=self.destination_mode,
                     )

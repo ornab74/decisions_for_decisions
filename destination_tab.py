@@ -1,11 +1,11 @@
-"""One-field, destination-only interface to the simulated road ensemble."""
+"""One-field interface to the spatial Llama simulation."""
 
 from __future__ import annotations
 
 import math
 import queue
 import tkinter as tk
-from datetime import datetime
+from datetime import UTC, datetime
 
 import customtkinter as ctk
 
@@ -44,7 +44,9 @@ class Trip:
         self.entry.bind("<Return>", lambda _e: self.submit())
         hints = ctk.CTkFrame(left, fg_color="transparent")
         hints.pack(fill="x", padx=24, pady=(8, 13))
-        for i, name in enumerate(("Seattle, WA", "London, UK", "Sydney, AU")):
+        for i, name in enumerate(
+            ("Seattle, WA", "London, UK", "Sydney, AU", "Tokyo, JP")
+        ):
             hints.grid_columnconfigure(i, weight=1)
             ctk.CTkButton(
                 hints,
@@ -56,7 +58,7 @@ class Trip:
                 text_color="#dfedf8",
                 font=(FONT, 12),
                 command=lambda s=name: self.place.set(s),
-            ).grid(row=0, column=i, sticky="ew", padx=(0, 6 if i != 2 else 0))
+            ).grid(row=0, column=i, sticky="ew", padx=(0, 6 if i != 3 else 0))
         label(left, "Scanner", 14, MUTED).pack(fill="x", padx=24, pady=(5, 4))
         ctk.CTkSegmentedButton(
             left,
@@ -111,7 +113,7 @@ class Trip:
         ).pack(fill="x", padx=16, pady=(1, 13))
         top = ctk.CTkFrame(right, fg_color="transparent")
         top.pack(fill="x", padx=24, pady=(20, 0))
-        label(top, "Simulated band", 18, bold=True).pack(side="left")
+        label(top, "Simulated queue", 17, bold=True).pack(side="left")
         self.elapsed = label(top, "", 12, MUTED)
         self.elapsed.pack(side="right")
         self.band = label(right, "", 34, MINT, True, height=46)
@@ -133,9 +135,12 @@ class Trip:
             bar.pack(fill="x", expand=True, side="left")
             self.bars[name] = (bar, amount)
         label(
-            right, "Scenario shares   ·   The band is the weighted median.", 12, MUTED
+            right,
+            "Model scores   ·   Highest score sets the six-minute band.",
+            12,
+            MUTED,
         ).pack(fill="x", padx=24, pady=(1, 9))
-        label(right, "Nonlocal approach lattice", 16, bold=True).pack(
+        label(right, "Llama spatial attention", 16, bold=True).pack(
             fill="x", padx=24, pady=(4, 2)
         )
         view = ctk.CTkFrame(right, fg_color="transparent")
@@ -165,9 +170,8 @@ class Trip:
                 if j < 81 and not (i % 9 == 8 and j == i + 1):
                     grid.create_line(x, y, *coords[j], fill="#1e3c4b")
         if view:
-            ranks = sorted(range(81), key=lambda j: -view["mass"][j])
-            for a in ranks[:6]:
-                b = next(j for j in ranks if math.dist(coords[a], coords[j]) >= 3 * 23)
+            a = 40
+            for b in view["strongest_far"]:
                 x, y = coords[a]
                 u, v = coords[b]
                 grid.create_line(
@@ -178,22 +182,14 @@ class Trip:
                     u,
                     v,
                     smooth=True,
-                    fill="#4c8293",
-                    width=1,
+                    fill="#8fc8dd",
+                    width=2,
                     dash=(3, 3),
                 )
         peak = max(view["mass"]) if view else 1
         for i, (x, y) in enumerate(coords):
             radius = 2 if not view else 1.5 + 6.7 * math.sqrt(view["mass"][i] / peak)
-            color = (
-                "#325262"
-                if not view
-                else MINT
-                if view["cell_score"][i] < 0.34
-                else GOLD
-                if view["cell_score"][i] < 0.67
-                else COLORS["High"]
-            )
+            color = COLORS[view["cell_bands"][i]] if view else "#325262"
             grid.create_oval(
                 x - radius, y - radius, x + radius, y + radius, fill=color, outline=""
             )
@@ -203,27 +199,39 @@ class Trip:
         self.rev += 1
         self.report = None
         self.weather_note.configure(
-            text="Downloads a global NOAA snapshot. The place name stays on this computer."
+            text="Downloads a global NOAA snapshot. The destination stays local."
             if self.weather.get()
-            else "Simulation only. Uses the offline city index and local time. No location lookup is sent online."
+            else "The local model uses the city, time and nearby settlements. No live traffic or road measurements."
         )
         self.band.configure(text="Awaiting destination", text_color="white")
         self.match.configure(text="Enter a city or decimal latitude, longitude.")
         self.elapsed.configure(text="")
         self.details.configure(
-            text="9 × 9 cells\n1 km spacing\n\n16 simulated approaches\n\nWhite square\nDestination"
+            text="9 × 9 cells\n1 km spacing\n\nTwo attention graphs\n\nWhite square\nDestination"
         )
         self.caption.configure(
             text="This grid represents hypothetical approaches. It is not a road map or a live location trace."
         )
         self.progress.set(0)
-        self.status.configure(
-            text="Only generic, simulated scenes go to the model.", text_color=MUTED
-        )
+        self.status.configure(text=self.clock_note(), text_color=MUTED)
         for bar, value in self.bars.values():
             bar.set(0)
             value.configure(text="—")
         self.draw()
+
+    def clock_note(self):
+        stamp = self.app.simulation_time
+        note = (
+            (
+                "Fixed time   ·   "
+                + stamp.astimezone(UTC).strftime("%d %b %Y   %H:%M UTC")
+            )
+            if stamp
+            else "Uses the current time at the destination."
+        )
+        if self.app.receipts:
+            note += "   ·   Saving local JSON"
+        return note
 
     def submit(self):
         if self.app.busy:
@@ -251,6 +259,8 @@ class Trip:
                 place,
                 source,
                 weather=mode,
+                now=self.app.simulation_time,
+                coupling=self.app.coupling,
                 progress=lambda n, total: events.put((n, total)),
             )
 
@@ -279,6 +289,16 @@ class Trip:
             self.app.models.record(report)
             if version == self.rev:
                 self.display(report)
+                if self.app.receipts:
+                    from destination import save_receipt
+
+                    try:
+                        save_receipt(report, self.app.receipts)
+                    except OSError:
+                        self.status.configure(
+                            text="Scan complete. Could not save the receipt.",
+                            text_color=GOLD,
+                        )
 
         self.app.dispatch(run, complete, on_error=fail)
         tick()
@@ -306,20 +326,22 @@ class Trip:
             st = wx["stations"][0]
             message = f"{len(wx['stations'])} airport report(s). Nearest {st['station']} at {st['km']:.1f} km, {st['age_min']:.0f} min old."
         elif wx["mode"] == "simulation":
-            message = "Simulation only. No live observations used."
+            message = "81 simulated cells   ·   Weather off"
         else:
             message = f"{wx['status'].capitalize()}. Using synthetic priors."
-        self.status.configure(
-            text=f"{report['scenario_count']} scenarios   ·   {message}"
-        )
+        self.status.configure(text=f"{self.clock_note()}\n{message}")
         for name, (bar, val) in self.bars.items():
             p = view["nonlocal"]["scores"][name]
             bar.set(p)
             val.configure(text=f"{p:.1%}")
+        run = report["inference"]
         self.details.configure(
-            text=f"9 × 9 cells   /   1 km\n\nLocal only    {view['local']['label']}\nNonlocal    {view['nonlocal']['label']}\n\nOccupancy shift    {view['occupancy_shift']:.1%}\nRisk entropy    {view['risk_entropy_bits']:.2f} bits\nVotes    {view['member_bands'].count(label_name)} of 5"
+            text=f"Nearby only   {view['local']['label']}\nAll links   {view['nonlocal']['label']}\n\nFar attention   {run['last_layer_far_attention']:.1%}\nMax shift   {100 * view['center_delta']:.2f} pts\n\nRaw scores SHA-256\n{report['model_scores_sha256'][:15]}…"
         )
+        logits = report["model_logits"]["nonlocal"][report["center_index"]]
         self.caption.configure(
-            text="Size shows simulated occupancy. Dashed links span distant cells. The white square marks the destination."
+            text="Centre logits   "
+            + "   /   ".join(f"{x:+.3f}" for x in logits)
+            + "\nColour shows the band. Dashes show the strongest distant links."
         )
         self.draw(view)

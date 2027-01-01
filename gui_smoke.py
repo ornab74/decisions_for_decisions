@@ -66,22 +66,32 @@ def check_window(ui, folder, *, benchmark=False):
             ]
             records["window"] = [ui.root.winfo_width(), ui.root.winfo_height()]
             records["scans"] = []
-        ids = set()
-        for _ in range(2 if benchmark else 1):
-            ui.trip.place.set("Seattle, WA")
+        ids, hidden, logits = set(), set(), set()
+        for query, resolved in (
+            ("Seattle, WA", "Seattle, WA, US"),
+            ("London, UK", "London, GB"),
+        ):
+            ui.trip.place.set(query)
             started = time.perf_counter()
             ui.trip.submit()
             yield
             result = ui.trip.report
             if (
                 not result
-                or result["scenario_count"] != 28
+                or result["site_count"] != 81
                 or result["weather"]["mode"] != "simulation"
                 or result["backend"]["kind"] != "llama"
                 or result["inference"]["layers"] != 32
-                or result["inference"]["scenes"] != 28
-                or result["inference"]["prompts"] != 53
+                or result["inference"]["sites"] != 81
+                or result["inference"]["prompts"] != 1
+                or result["inference"]["branches"] != 2
+                or result["inference"]["control_far_attention"] != 0
+                or not result["inference"]["last_layer_far_attention"] > 0
+                or not result["inference"]["center_hidden_l2_delta"] > 0
+                or result["model_input"]["name"] != resolved
                 or result["inference"]["scan_id"] in ids
+                or result["inference"]["center_hidden_sha256"] in hidden
+                or result["model_scores_sha256"] in logits
                 or not ui.trip.entry.winfo_ismapped()
                 or ui.trip.band.cget("text") != result["label"]
                 or not result["simulation_only"]
@@ -90,6 +100,8 @@ def check_window(ui, folder, *, benchmark=False):
                     "Local destination failed. " + ui.trip.status.cget("text")
                 )
             ids.add(result["inference"]["scan_id"])
+            hidden.add(result["inference"]["center_hidden_sha256"])
+            logits.add(result["model_scores_sha256"])
             print(
                 "GUI local Llama scan", result["inference"], file=sys.stderr, flush=True
             )
@@ -102,8 +114,10 @@ def check_window(ui, folder, *, benchmark=False):
                         "simulation_ms": result["elapsed_ms"],
                         "at_utc": result["query_time_utc"],
                         "label": result["label"],
+                        "city": resolved,
+                        "model_scores_sha256": result["model_scores_sha256"],
                         "shares": result["lattice"]["nonlocal"]["scores"],
-                        "scenarios": result["scenario_count"],
+                        "sites": result["site_count"],
                         **snapshot(ui.client),
                     }
                 )

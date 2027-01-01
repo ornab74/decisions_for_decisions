@@ -1,4 +1,4 @@
-"""One-destination simulation. Only generic scenario fields pass to the model."""
+"""Simulated destination queues with location-aware Llama grid attention."""
 
 from __future__ import annotations
 
@@ -6,16 +6,21 @@ import argparse
 import csv
 import hashlib
 import json
+import os
+import re
 import sys
+import tempfile
 import time
 import zlib
 from datetime import UTC, datetime
 from pathlib import Path
 
-import lattice
+import city_grid
+import grid_spec
 import metar
-from live_client import LABELS, SOURCES, Client, encode, local_token
+from live_client import LABELS, SOURCES, Client, encode, local_token, require_backend
 from places import resolve
+from weights import FILES
 
 
 def three_worlds(label):
@@ -48,67 +53,65 @@ def weather_at(place, now, weather, cache_path):
 
 def review(
     destination,
-    predict,
+    predict_grid,
     status,
     *,
     source="NAZA",
     weather="simulation",
     cache_path=None,
     now=None,
-    coupling=0.85,
+    coupling=grid_spec.DEFAULT_COUPLING,
     progress=None,
-    predict_many=None,
 ):
-    """Marginalize over every template on one verified model instance."""
+    """Run the destination and its near-only ablation through one verified model."""
     if source not in SOURCES:
         raise ValueError("Unknown source")
     start = time.perf_counter()
     place = resolve(destination)
     now = now or datetime.now(UTC)
-    if now.tzinfo is None:
+    if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("Time zone required")
+    if not grid_spec.number(coupling, 0, 2):
+        raise ValueError("Coupling must be between 0 and 2")
+    backend = status()
+    if (
+        not callable(predict_grid)
+        or backend.get("grid_protocol") != grid_spec.OUTPUT
+        or backend.get("kind") != "llama"
+    ):
+        raise RuntimeError(
+            "Destination requires a local Road review 3 Llama grid engine. Update the app and restart the service."
+        )
+    require_backend(backend, "llama")
+    if backend.get("spatial_head_sha256") != FILES["spatial/head.npz"][1]:
+        raise RuntimeError("Unexpected spatial checkpoint")
     stations, weather_hash, coverage = weather_at(
         place, now, weather, cache_path or metar.CACHE
     )
-    plan = lattice.field(place, now, stations, coupling)
-    backend = status()
-    all_scores = []
-    scenes = lattice.scenarios()
-    inference = None
-    if predict_many is not None:
-        results = predict_many(scenes, source=source, progress=progress)
-        if len(results) != len(scenes):
-            raise RuntimeError("Incomplete scenario batch")
-        inference = results[0].get("inference")
-        if (
-            not inference
-            or inference["layers"] != 32
-            or inference["scenes"] != len(scenes)
-            or any(row.get("inference") != inference for row in results)
-        ):
-            raise RuntimeError("Incomplete Llama inference receipt")
-    else:
-        results = (predict(scene) for scene in scenes)
-    for n, result in enumerate(results, 1):
-        if result["backend"] != backend:
-            raise RuntimeError("Model changed. Run the destination again.")
-        if result["label"] not in LABELS or result["flags"]:
-            raise RuntimeError(
-                "A simulated scene was withheld. No destination label issued."
-            )
-        all_scores.append(
-            [result["answers"]["risk"]["scores"][label] for label in LABELS]
-        )
-        if progress and predict_many is None:
-            progress(n, len(scenes))
-    if status() != backend:
-        raise RuntimeError("Model changed. Run the destination again.")
-    view = lattice.integrate(plan, all_scores)
-    choice = view["nonlocal"]["label"]
+    grid, view = city_grid.prepare(place, now, stations, coupling)
+    signature = grid_spec.digest(grid)
+    result = predict_grid(grid, source=source, progress=progress)
+    grid_spec.require_result(result, grid)
+    info = result["inference"]
+    if (
+        result.get("backend") != backend
+        or status() != backend
+        or result.get("source") != source
+        or info["device"] != backend.get("engine")
+        or info["input_sha256"] != signature
+    ):
+        raise RuntimeError("Grid, model or scanner changed during inference")
+    raw = result["logits"]
+    view.update(
+        grid_spec.interpret(raw),
+        provenance="SIMULATED",
+        strongest_far=grid_spec.strongest_far(info),
+    )
+    label = view["nonlocal"]["label"]
     out = {
-        "schema": "destination-simulation-v1",
+        "schema": "destination-grid-v2",
         "source": source,
-        "label": choice,
+        "label": label,
         "simulation_only": True,
         "review_required": True,
         "provenance": "DERIVED",
@@ -129,15 +132,19 @@ def review(
             "snapshot_sha256": weather_hash,
             "provenance": "IMPORTED" if stations else "UNKNOWN",
         },
-        "lattice": dict(view, provenance="SIMULATED"),
-        "assumptions": "Synthetic approach cells and traffic. Conditions at the destination are unknown.",
-        "scenario_count": len(scenes),
-        "model_scores_sha256": hashlib.sha256(encode(all_scores)).hexdigest(),
-        "control": three_worlds(choice),
+        "lattice": view,
+        "site_count": grid_spec.SITES,
+        "assumptions": "Six-minute queue simulation. No live road or traffic measurements.",
+        "decision_rule": "argmax of the nonlocal centre logits",
+        "class_order": list(LABELS),
+        "center_index": grid_spec.CENTER,
+        "model_input": grid,
+        "model_logits": raw,
+        "model_scores_sha256": grid_spec.digest(raw["nonlocal"]),
+        "control": three_worlds(label),
         "backend": backend,
+        "inference": info,
     }
-    if inference:
-        out["inference"] = inference
     out["receipt_sha256"] = hashlib.sha256(encode(out)).hexdigest()
     out["elapsed_ms"] = round((time.perf_counter() - start) * 1000, 2)
     return out
@@ -146,9 +153,8 @@ def review(
 def via_client(client, destination, source="NAZA", **options):
     return review(
         destination,
-        lambda scene: client.predict(scene, source),
+        getattr(client, "predict_grid", None),
         client.status,
-        predict_many=getattr(client, "predict_many", None),
         source=source,
         **options,
     )
@@ -157,32 +163,69 @@ def via_client(client, destination, source="NAZA", **options):
 def summary(result):
     view = result["lattice"]
     wx = result["weather"]
+    run = result["inference"]
     bands = "   ".join(f"{k} {view['nonlocal']['scores'][k]:.1%}" for k in LABELS)
+    logits = "   ".join(
+        f"{n:+.5f}" for n in result["model_logits"]["nonlocal"][grid_spec.CENTER]
+    )
     closest = wx["stations"][0] if wx["stations"] else None
     evidence = (
         f"Nearest report {closest['station']} at {closest['km']:.1f} km, {closest['age_min']:.0f} min old"
         if closest
-        else f"Airport data {wx['status']}. Using synthetic priors."
-    )
-    execution = result.get("inference")
-    detail = (
-        [
-            f"Llama 2 7B   /   {execution['layers']} layers   /   {execution['input_tokens']:,} tokens   /   scan {execution['scan_id']}"
-        ]
-        if execution
-        else []
+        else f"Airport data {wx['status']}. Using simulated conditions."
     )
     return "\n".join(
         (
             f"{result['destination']['match']}   /   {view['local_time']}",
             f"SIMULATED band   {result['label']}",
-            f"Scenario mix   {bands}",
-            f"Risk entropy   {view['risk_entropy_bits']:.3f} bits   /   {view['member_bands'].count(result['label'])} of 5 members match",
-            f"{result['scenario_count']} scenarios on {result['backend']['device']}   /   {result['elapsed_ms'] / 1000:.2f} s",
-            *detail,
+            f"Six-minute queue scores   {bands}",
+            f"Centre logits   {logits}",
+            f"Nearby edges only   {view['local']['label']}   /   Max change {100 * view['center_delta']:.2f} points",
+            f"{result['site_count']} cells on {result['backend']['device']}   /   {result['elapsed_ms'] / 1000:.2f} s",
+            f"Llama 2 7B   /   {run['layers']} layers   /   {run['input_tokens']:,} tokens   /   scan {run['scan_id']}",
+            f"Raw logits SHA-256   {result['model_scores_sha256']}",
             evidence,
             "Actual location, route and road risk UNKNOWN. Research only.",
         )
+    )
+
+
+def save_receipt(report, folder):
+    """Opt-in local receipt. Contains coordinates and simulated inputs."""
+    scan_id = report["inference"]["scan_id"]
+    if not re.fullmatch(r"[a-f0-9]{24}", scan_id):
+        raise ValueError("Invalid scan ID")
+    folder = Path(folder)
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path = folder / (scan_id + ".json")
+    with tempfile.NamedTemporaryFile(dir=folder, delete=False) as f:
+        temp = Path(f.name)
+        f.write(encode(report) + b"\n")
+    try:
+        os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
+    return path
+
+
+def clock_arg(value):
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise argparse.ArgumentTypeError("Supply an ISO timestamp with a UTC offset")
+    return parsed
+
+
+def add_simulation_options(parser):
+    parser.add_argument(
+        "--at",
+        type=clock_arg,
+        help="Simulation clock with a UTC offset, e.g. 2027-01-01T06:30Z",
+    )
+    parser.add_argument(
+        "--coupling",
+        type=float,
+        default=grid_spec.DEFAULT_COUPLING,
+        help="Distant edge strength from 0 through 2. Use 0 for the null control.",
     )
 
 
@@ -200,12 +243,15 @@ def main():
     )
     p.add_argument("--snapshot", type=Path)
     p.add_argument("--json", action="store_true")
+    add_simulation_options(p)
     args = p.parse_args()
     place = args.destination if args.destination is not None else input("Destination: ")
     options = {
         "weather": args.weather,
         "cache_path": args.snapshot,
         "source": args.source,
+        "now": args.at,
+        "coupling": args.coupling,
     }
     if args.offline_model:
         if args.weather == "refresh" or args.url:
@@ -218,13 +264,7 @@ def main():
 
         with redirect_stdout(sys.stderr):
             model = Model(args.offline_model, args.base)
-        result = review(
-            place,
-            model.classify,
-            model.status,
-            predict_many=model.predict_many,
-            **options,
-        )
+        result = via_client(model, place, **options)
     else:
         if args.base:
             p.error("--base needs --offline-model h200")

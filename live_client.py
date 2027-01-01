@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import secrets
@@ -171,32 +170,23 @@ class Client:
         self.url = origin(url or os.getenv("QRS_LLAMA_API_URL", DEFAULT_ORIGIN))
         self.token = local_token() if token is None else require_shared_secret(token)
         self.expected = expected
-        if expected in ("llama", "h200"):
-            self.predict_many = self._scenarios
 
-    def _scenarios(self, scenes, source="NAZA", progress=None):
-        """Request one verified execution. The destination stays on this client."""
-        from lattice import scenarios
+    def predict_grid(self, grid, source="NAZA", progress=None):
+        """Only a signed loopback service may receive a resolved destination."""
+        import grid_spec
 
-        if scenes != scenarios() or source not in SOURCES:
-            raise ValueError("Expected the 28 destination scenarios")
-        request = {
-            "source": source,
-            "scenes_sha256": hashlib.sha256(encode(scenes)).hexdigest(),
-        }
-        _, message = self._call("/v1/scenarios", request)
-        if (
-            message.get("scenes_sha256") != request["scenes_sha256"]
-            or len(message.get("results", ())) != len(scenes)
-            or message.get("source") != source
-        ):
-            raise RuntimeError("Incomplete scenario response")
+        if urlsplit(self.url).hostname not in ("localhost", "127.0.0.1", "::1"):
+            raise ValueError("Destination context requires the local loopback service.")
+        if source not in ROUTES:
+            raise ValueError("Unknown scanner")
+        payload = {"source": source, "grid": grid_spec.validate(grid)}
+        _, message = self._call("/v2/grid", payload)
+        if message.get("source") != source:
+            raise RuntimeError("Unexpected scanner response")
+        grid_spec.require_result(message, grid)
         if progress:
             progress(32, 32)
-        return [
-            dict(row, backend=message["backend"], inference=message["inference"])
-            for row in message["results"]
-        ]
+        return message
 
     def _call(self, route, payload):
         body = encode(payload)

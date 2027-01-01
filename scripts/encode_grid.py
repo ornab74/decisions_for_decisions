@@ -2,9 +2,9 @@
 
 import argparse
 import json
-from pathlib import Path
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -15,8 +15,8 @@ import grid_llama
 import grid_spec as spec
 import grid_training
 import road
-from weights import verify_file, FILES
 from scan_llama import select_device
+from weights import FILES, verify_file
 
 
 @torch.inference_mode()
@@ -65,10 +65,26 @@ def run():
     p.add_argument("--device", default="auto", choices=("auto", "cuda", "cpu"))
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--batch", type=int, default=8)
+    p.add_argument(
+        "--dataset",
+        type=Path,
+        help="Reuse the published training.json.gz instead of regenerating the queue labels",
+    )
     args = p.parse_args()
+    if args.batch < 1:
+        p.error("Batch size must be positive")
+    encoder = road.file_hash(ROOT / "grid_llama.py")
     args.out.mkdir(parents=True, exist_ok=False)
     start = time.perf_counter()
-    rows = grid_training.dataset()
+    rows = (
+        grid_training.read_dataset(args.dataset)
+        if args.dataset
+        else grid_training.dataset()
+    )
+    if spec.digest(rows) != grid_training.MANIFEST:
+        raise ValueError(
+            "Dataset differs from the published split. Check dependencies or use --dataset spatial/training.json.gz."
+        )
     for split in grid_training.COUNTS:
         a = np.array([r["counts"] for r in rows if r["split"] == split])
         print(
@@ -101,7 +117,7 @@ def run():
         "dataset_sha256": spec.digest(rows),
         "base_sha256": FILES["llama.bin"][1],
         "h200_sha256": FILES["h200/model.pt"][1],
-        "encoder_sha256": road.file_hash(ROOT / "grid_llama.py"),
+        "encoder_sha256": encoder,
         "features_sha256": road.file_hash(args.out / "features.npy"),
         "torch": str(torch.__version__),
         "dtype": str(model.base.dtype),

@@ -4,12 +4,12 @@ The prompt is constructed here, never accepted as user-supplied instructions.
 Rows run north to south. A cell step is one simulated kilometre.
 """
 
-from datetime import datetime
 import hashlib
 import json
 import math
 import re
 import unicodedata
+from datetime import datetime
 
 import numpy as np
 
@@ -105,6 +105,13 @@ def links(coupling):
     return np.eye(SITES) + NEAR + coupling * NEAR.sum(1, keepdims=True) * FAR
 
 
+def strongest_far(stats):
+    """Highest mean final-layer centre attention among permitted far cells."""
+    a = stats["center_attention"]
+    distant = [i for i, value in enumerate(a) if DIST[CENTER, i] >= 3 and value > 0]
+    return sorted(distant, key=lambda i: -a[i])[:4]
+
+
 def require_result(record, grid):
     """Bind scan metadata and finite output to the exact shared grid input."""
     from weights import FILES
@@ -146,6 +153,20 @@ def require_result(record, grid):
             or not number(stats["center_hidden_l2_delta"], 0, 2.00001)
             or not number(stats["last_layer_far_attention"], 0, 1.00001)
             or (grid["coupling"] == 0 and stats["last_layer_far_attention"] != 0)
+        ):
+            raise ValueError()
+        attn = stats["center_attention"]
+        if (
+            not isinstance(attn, list)
+            or len(attn) != SITES
+            or not all(number(x, 0, 1) for x in attn)
+            or abs(sum(attn) - 1) > 1e-5
+            or np.any(np.asarray(attn)[links(grid["coupling"])[CENTER] == 0] != 0)
+            or abs(
+                np.asarray(attn)[DIST[CENTER] >= 3].sum()
+                - stats["last_layer_far_attention"]
+            )
+            > 1e-5
         ):
             raise ValueError()
         if not isinstance(raw, dict) or set(raw) != {"local", "nonlocal"}:

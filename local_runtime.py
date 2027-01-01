@@ -19,6 +19,9 @@ PYTHON = "3.12.14"
 DEVICES = ("auto", "cpu", "cuda")
 WORKER_FILES = (
     "worker.py",
+    "grid_llama.py",
+    "grid_spec.py",
+    "grid_model.py",
     "road.py",
     "scan_llama.py",
     "llama.py",

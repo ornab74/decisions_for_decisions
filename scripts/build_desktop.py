@@ -40,6 +40,9 @@ options = [
     "--exclude-module=pytest",
     "--exclude-module=vision",
     "--exclude-module=road",
+    "--exclude-module=lattice",
+    "--exclude-module=historical_v1",
+    "--exclude-module=flow_model",
     "--exclude-module=llama",
     "--exclude-module=selector",
     "--exclude-module=ipython",
@@ -67,6 +70,7 @@ for item in (
     "docs/road-review.png",
 ):
     options.extend(["--add-data", item + ":" + str(Path(item).parent)])
+options.extend(["--add-data", "spatial/head.npz:engine/spatial"])
 for file in local_runtime.WORKER_FILES:
     options.extend(["--add-data", file + ":engine"])
 for engine in ("cpu", "cuda"):

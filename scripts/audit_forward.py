@@ -1,4 +1,4 @@
-"""Observe real PyTorch operations on the destination batch, without reading any reference scores."""
+"""Audit the archived 28-scene test suite. Use audit_grid.py for destinations."""
 
 import argparse
 import hashlib

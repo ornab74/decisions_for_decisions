@@ -3,8 +3,8 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -12,11 +12,10 @@ from torch.nn import functional as F
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import grid_training as lab
 import grid_spec as spec
+import grid_training as lab
 from weights import FILES
 
-MANIFEST = "043dd439a64c4120ce758ce0cae9312036baa9b479e2d60ab5180c5a6feb36bc"
 PENALTIES = (0.01, 0.001, 0.0001, 0.00001)
 
 
@@ -99,8 +98,8 @@ def fit(path, out):
     info = json.loads((path / "encoding.json").read_text())
     rows = json.loads((path / "manifest.json").read_text())
     if (
-        info["dataset_sha256"] != MANIFEST
-        or spec.digest(rows) != MANIFEST
+        info["dataset_sha256"] != lab.MANIFEST
+        or spec.digest(rows) != lab.MANIFEST
         or sha(path / "features.npy") != info["features_sha256"]
         or sha(ROOT / "grid_llama.py") != info["encoder_sha256"]
         or info["base_sha256"] != FILES["llama.bin"][1]

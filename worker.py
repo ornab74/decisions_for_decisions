@@ -19,6 +19,8 @@ def progress(message, done, total):
 
 
 def run(models, device):
+    import grid_model
+    import grid_spec
     import road
     from scan_llama import ScanBackbone, select_device
     from weights import BUNDLES, FILES, verify_file
@@ -49,6 +51,7 @@ def run(models, device):
     )
     if signatures() != initial:
         raise RuntimeError("Model files changed while loading")
+    grid_model.parameters(device)
     info = {
         "ready": True,
         "kind": "llama",
@@ -59,6 +62,8 @@ def run(models, device):
         "sha256": FILES["h200/model.pt"][1],
         "base_sha256": FILES["llama.bin"][1],
         "training": "SIMULATED",
+        "grid_protocol": grid_spec.OUTPUT,
+        "spatial_head_sha256": FILES[grid_model.HEAD][1],
         "instance": secrets.token_hex(6),
     }
     send(backend=info)
@@ -67,13 +72,18 @@ def run(models, device):
             raise RuntimeError("A verified weight file changed. Reload the model.")
         request = json.loads(line)
         try:
-            results = predict.many(request["scenes"], progress)
+            if set(request) == {"grid", "request_id"}:
+                reply = predict.grid(request["grid"], progress)
+            elif set(request) == {"scenes", "request_id"}:
+                reply = {"results": predict.many(request["scenes"], progress)}
+            else:
+                raise ValueError("Unknown local inference request")
         except ValueError as exc:
             send(invalid=str(exc))
             continue
         if signatures() != initial:
             raise RuntimeError("Weights changed during inference")
-        send(results=results, request_id=request["request_id"])
+        send(**reply, request_id=request["request_id"])
 
 
 if __name__ == "__main__":

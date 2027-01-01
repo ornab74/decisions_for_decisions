@@ -5,9 +5,9 @@ storage bands at minute six, estimated with 256 seeded stochastic rollouts.
 """
 
 import csv
-from datetime import UTC, datetime, timedelta
 import gzip
 import io
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -17,11 +17,27 @@ import grid_spec as spec
 import places
 
 SEED = 39017
+MANIFEST = "043dd439a64c4120ce758ce0cae9312036baa9b479e2d60ab5180c5a6feb36bc"
 COUNTS = {"train": 96, "dev": 16, "test": 24}
 EXCLUDED = ("Seattle, WA", "London, UK", "Sydney, AU", "Tokyo, JP")
 TRIALS = 256
 CAPACITY = 24
 MINUTES = 6
+
+
+def read_dataset(path):
+    """Load the pinned, public training split without a time zone dependency."""
+    import hashlib
+    import json
+
+    from weights import verify_file
+
+    verify_file("spatial/training.json.gz", path)
+    with gzip.open(path, "rb") as stream:
+        payload = stream.read(1_000_000)
+    if hashlib.sha256(payload).hexdigest() != MANIFEST:
+        raise ValueError("Unexpected uncompressed grid training manifest")
+    return json.loads(payload)
 
 
 def population_pool():

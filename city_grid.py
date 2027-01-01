@@ -5,15 +5,15 @@ density is a directional proxy, not a road network or observed traffic.
 """
 
 import csv
-from functools import cache
 import gzip
 import io
 import math
+from functools import cache
 
 import numpy as np
 
+import grid_priors
 import grid_spec as spec
-import lattice
 import places
 
 
@@ -71,25 +71,25 @@ def illumination(place, now):
 def prepare(place, now, stations, coupling=spec.DEFAULT_COUPLING):
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("Time zone required")
-    local, clock, city, peak, night, cold = lattice.factors(place, now)
+    local, clock, city, peak, night, cold = grid_priors.factors(place, now)
     density, count = geography(place)
     darkness = illumination(place, now)
-    exposure = np.tile(lattice.prior(night, cold), (spec.SITES, 1)) * 0.35
+    exposure = np.tile(grid_priors.prior(night, cold), (spec.SITES, 1)) * 0.35
     for report in stations:
         distance = np.linalg.norm(
             spec.XY - [report["east_km"], report["north_km"]], axis=1
         )
         influence = np.exp(-distance / 25 - report["age_min"] / 80)
-        exposure += influence[:, None] * lattice.from_station(report)
+        exposure += influence[:, None] * grid_priors.from_station(report)
     exposure /= exposure.sum(1, keepdims=True)
     grip = exposure @ [0.0, 0.30, 0.12, 0.70, 1.0, 0.60, 0.30]
     sight = exposure @ [0.0, 0.22, 0.53, 0.10, 0.02, 0.8, 1.0]
     sight += 0.28 * darkness * (1 - sight)
     # The same nearest-neighbour initialization goes to both branches. Only
     # Llama's attention can transmit messages across distant graph edges.
-    initial = lattice.state(city, peak, night, float(1 - exposure[:, 0].mean()))
+    initial = grid_priors.state(city, peak, night, float(1 - exposure[:, 0].mean()))
     radius = np.linalg.norm(spec.XY, axis=1) / math.sqrt(32)
-    mass = lattice.walk(initial, 1.5 * radius + 0.65 * density + 0.75 * grip, 0)
+    mass = grid_priors.walk(initial, 1.5 * radius + 0.65 * density + 0.75 * grip, 0)
     approach = np.sqrt(mass / mass.max())
     inflow = (
         0.09

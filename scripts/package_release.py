@@ -18,7 +18,7 @@ WINDOWS = os.name == "nt"
 ARCH = {"x86_64": "x64", "amd64": "x64", "arm64": "arm64", "aarch64": "arm64"}[
     platform.machine().lower()
 ]
-NAME = f"RoadReview-2.0.0-{'Windows' if WINDOWS else 'Linux'}-{ARCH}"
+NAME = f"RoadReview-3.0.0-{'Windows' if WINDOWS else 'Linux'}-{ARCH}"
 
 
 def digest(f):
@@ -83,6 +83,7 @@ def bundle():
     for src, dst in [
         ("docs/road-review.png", "road-review.png"),
         ("docs/START-HERE.txt", "START-HERE.txt"),
+        ("docs/SPATIAL.md", "SPATIAL.md"),
         ("REQUIREMENTS.md", "REQUIREMENTS.md"),
         ("LOCAL_SETUP.md", "LOCAL_SETUP.md"),
         ("SHA256SUMS", "WEIGHTS.sha256"),

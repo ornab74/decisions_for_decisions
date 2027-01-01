@@ -1,4 +1,4 @@
-"""Reproduce the v1.0.0 paper only. Never imported by the v2 app or worker."""
+"""Reproduce the v1.0.0 paper only. Never imported by the live app or worker."""
 
 from __future__ import annotations
 
@@ -184,3 +184,105 @@ class OfflineClient:
             schema="qrs-risk-v1",
             model="cpu",
         )
+
+
+def review(
+    destination,
+    predict,
+    status,
+    *,
+    source="NAZA",
+    weather="simulation",
+    cache_path=None,
+    now=None,
+    coupling=0.85,
+    progress=None,
+):
+    """Paper-only v1 sensitivity calculation. Never deployed."""
+    import time
+    from datetime import UTC, datetime
+
+    import metar
+    from destination import three_worlds, weather_at
+    from live_client import LABELS
+    from places import resolve
+
+    if source not in SOURCES:
+        raise ValueError("Unknown source")
+    start = time.perf_counter()
+    place = resolve(destination)
+    now = now or datetime.now(UTC)
+    if now.tzinfo is None:
+        raise ValueError("Time zone required")
+    stations, weather_hash, coverage = weather_at(
+        place, now, weather, cache_path or metar.CACHE
+    )
+    plan = lattice.field(place, now, stations, coupling)
+    backend = status()
+    all_scores = []
+    scenes = lattice.scenarios()
+    if backend.get("kind") != "replay":
+        raise ValueError(
+            "This reference calculation is reserved for the historical archive"
+        )
+    results = (predict(scene) for scene in scenes)
+    for n, result in enumerate(results, 1):
+        if result["backend"] != backend:
+            raise RuntimeError("Model changed. Run the destination again.")
+        if result["label"] not in LABELS or result["flags"]:
+            raise RuntimeError(
+                "A simulated scene was withheld. No destination label issued."
+            )
+        all_scores.append(
+            [result["answers"]["risk"]["scores"][label] for label in LABELS]
+        )
+        if progress:
+            progress(n, len(scenes))
+    if status() != backend:
+        raise RuntimeError("Model changed. Run the destination again.")
+    view = lattice.integrate(plan, all_scores)
+    choice = view["nonlocal"]["label"]
+    out = {
+        "schema": "destination-simulation-v1",
+        "source": source,
+        "label": choice,
+        "simulation_only": True,
+        "review_required": True,
+        "provenance": "DERIVED",
+        "destination": {
+            "match": place.name,
+            "resolution": place.resolution,
+            "geonames_id": place.geo_id,
+            "provenance": "IMPORTED",
+        },
+        "current_location": "UNKNOWN",
+        "route": "UNKNOWN",
+        "observed_road_risk": "UNKNOWN",
+        "query_time_utc": now.astimezone(UTC).isoformat(timespec="seconds"),
+        "weather": {
+            "mode": weather,
+            "status": coverage,
+            "stations": stations,
+            "snapshot_sha256": weather_hash,
+            "provenance": "IMPORTED" if stations else "UNKNOWN",
+        },
+        "lattice": dict(view, provenance="SIMULATED"),
+        "assumptions": "Synthetic approach cells and traffic. Conditions at the destination are unknown.",
+        "scenario_count": len(scenes),
+        "model_scores_sha256": hashlib.sha256(encode(all_scores)).hexdigest(),
+        "control": three_worlds(choice),
+        "backend": backend,
+    }
+    out["receipt_sha256"] = hashlib.sha256(encode(out)).hexdigest()
+    out["elapsed_ms"] = round((time.perf_counter() - start) * 1000, 2)
+    return out
+
+
+def via_client(client, destination, source="NAZA", **options):
+    return review(
+        destination,
+        lambda scene: client.predict(scene, source),
+        client.status,
+        source=source,
+        **options,
+    )

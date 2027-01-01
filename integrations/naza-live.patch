@@ -1,5 +1,5 @@
 diff --git a/main.py b/main.py
-index 7f906ac..7f2c472 100644
+index 7f906ac..2488a9c 100644
 --- a/main.py
 +++ b/main.py
 @@ -1,3 +1,4 @@
@@ -32,7 +32,7 @@ index 7f906ac..7f2c472 100644
              input("Enter...")
  
 +async def live_road_review():
-+    """One destination, no other prompts. Only simulated scenarios reach the model."""
++    """One destination, no other prompts. Local Llama receives the resolved city, clock and grid."""
 +    from destination import via_client, summary
 +    from live_client import Client
 +

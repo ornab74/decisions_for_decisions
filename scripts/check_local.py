@@ -39,7 +39,7 @@ def compare(rows, trip, examples):
     stats = [rows[0]["inference"], trip["inference"], examples[0]["inference"]]
     if len({s["scan_id"] for s in stats}) != 3 or any(s["layers"] != 32 for s in stats):
         raise RuntimeError("Expected three distinct full executions")
-    if [s["scenes"] for s in stats] != [28, 28, 4]:
+    if [stats[0]["scenes"], stats[1]["sites"], stats[2]["scenes"]] != [28, 81, 4]:
         raise RuntimeError("Unexpected scan sizes")
     comparisons = {}
     for question in ("risk", "conditions"):
@@ -67,13 +67,12 @@ def compare(rows, trip, examples):
         "backend": trip["backend"],
         "executions": stats,
         "comparison": comparisons,
-        "risk_score_bytes_equal_across_local_passes": trip["model_scores_sha256"]
-        == comparisons["risk"]["local_scores_sha256"],
+        "grid_logit_sha256": trip["model_scores_sha256"],
         "example_labels": bands,
         "seattle_at_reference_time": {
             "query_time_utc": trip["query_time_utc"],
             "local": trip["lattice"]["nonlocal"],
-            "reference": reference["expected"],
+            "historical_v1_different_target": reference["expected"],
         },
     }
 

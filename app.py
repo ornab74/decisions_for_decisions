@@ -15,7 +15,7 @@ from live_client import DEFAULT_KEY, SOURCES, decode, local_token, new_key
 from local_engine import LocalClient
 from local_runtime import DEVICES, ROOT
 
-VERSION = "2.0.0"
+VERSION = "3.0.0"
 
 
 def command_line(argv):
@@ -32,7 +32,7 @@ def command_line(argv):
         ("setup", "install the engine and the verified Llama plus decision weights"),
         ("verify", "load and verify the selected local model without downloading"),
         ("self-test", "run all four example scenes through Llama"),
-        ("destination", "simulate a destination with 28 freshly evaluated scenarios"),
+        ("destination", "simulate a location with 81 Llama grid cells"),
         ("scene", "review a scene file or JSON lines from stdin"),
         ("serve", "start a signed local Llama scanner on loopback"),
         ("gui-test", "test the desktop with the real model"),
@@ -47,6 +47,16 @@ def command_line(argv):
         )
         if choice == "tui":
             p.add_argument("--plain", action="store_true")
+        if choice in ("destination", "gui", "tui"):
+            from destination import add_simulation_options
+
+            add_simulation_options(p)
+        if choice in ("gui", "tui"):
+            p.add_argument(
+                "--receipts",
+                type=Path,
+                help="Opt in to saving destination JSON including the resolved coordinates in this directory",
+            )
         if choice == "destination":
             p.add_argument("place")
             p.add_argument("--json", action="store_true")
@@ -82,6 +92,7 @@ def package_test():
     for name in BUNDLES["destination"]:
         verify_file(name, ROOT / name)
     if FROZEN:
+        verify_file("spatial/head.npz", ROOT / "engine/spatial/head.npz")
         for name in WORKER_FILES:
             if not (ROOT / "engine" / name).is_file():
                 raise ValueError(f"Missing {name}")
@@ -89,6 +100,8 @@ def package_test():
             raise ValueError("Missing installer dependency")
         for excluded in (
             "results/seattle.json",
+            "flow/weights.npz",
+            "flow/report.json",
             "portable/weights.npz",
             "cpu/model.pt",
         ):
@@ -220,11 +233,20 @@ def main():
                 ROOT / "h200",
                 smoke=cmd == "gui-test",
                 benchmark=cmd == "gui-benchmark",
+                at=getattr(args, "at", None),
+                coupling=getattr(args, "coupling", 0.85),
+                receipts=getattr(args, "receipts", None),
             )
         elif cmd == "tui":
             from terminal_ui import Terminal
 
-            Terminal(client, args.plain).run()
+            Terminal(
+                client,
+                args.plain,
+                at=args.at,
+                coupling=args.coupling,
+                receipts=args.receipts,
+            ).run()
         elif cmd == "destination":
             import destination
 
@@ -234,6 +256,8 @@ def main():
                 args.source,
                 weather=args.weather,
                 cache_path=args.snapshot,
+                now=args.at,
+                coupling=args.coupling,
             )
             print(
                 json.dumps(r, indent=2, allow_nan=False)

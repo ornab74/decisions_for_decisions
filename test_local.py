@@ -91,13 +91,13 @@ class Local(unittest.TestCase):
         self.assertFalse(t.history)
         self.assertEqual(runtime.settings(), (self.folder / "two words", "cuda"))
 
-    def test_refuse_incomplete_batch(self):
-        def batch(scenes, source, progress):
-            self.assertEqual(scenes, lattice.scenarios())
-            return []
+    def test_refuse_legacy_service_before_sending_location(self):
+        from unittest.mock import Mock
 
-        with self.assertRaisesRegex(RuntimeError, "Incomplete"):
-            destination.review("Seattle, WA", None, dict, predict_many=batch)
+        caller = Mock()
+        with self.assertRaisesRegex(RuntimeError, "Road review 3"):
+            destination.review("Seattle, WA", caller, lambda: {"kind": "llama"})
+        caller.assert_not_called()
 
     def test_require_every_layer_for_each_request(self):
         info = {"engine": "cpu"}

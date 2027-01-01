@@ -134,14 +134,14 @@ class LatticeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 flow_model.probability(x)
 
-    def test_seattle_input_is_never_a_model_prompt(self):
+    def test_archived_v1_seattle_input_is_never_a_model_prompt(self):
         called = []
 
         def predict(scene):
             called.append(scene)
             return self.engine.predict(scene)
 
-        out = destination.review("Seattle, WA", predict, self.engine.status, now=AT)
+        out = local_engine.review("Seattle, WA", predict, self.engine.status, now=AT)
         self.assertEqual(called, lattice.scenarios())
         self.assertEqual(len({encode(s) for s in called}), 28)
         self.assertNotIn(b"Seattle", encode(called))
@@ -169,7 +169,7 @@ class LatticeTests(unittest.TestCase):
                 return answer
 
             with self.assertRaises(RuntimeError):
-                destination.review("Seattle, WA", predict, self.engine.status, now=AT)
+                local_engine.review("Seattle, WA", predict, self.engine.status, now=AT)
 
     def test_field_score_replay(self):
         folder = Path(__file__).parent / "results"

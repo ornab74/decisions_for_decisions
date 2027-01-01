@@ -1,4 +1,4 @@
-ROAD REVIEW     /     2.0.0     /     LOCAL LLAMA 2 7B
+ROAD REVIEW     /     3.0.0     /     LOCAL LLAMA 2 7B
 =======================================================
 
 Windows x64  •  Linux x64  •  Linux ARM64
@@ -30,6 +30,7 @@ TERMINAL
   /device cuda  Require compatible NVIDIA CUDA hardware
   /download     Install and verify the engine and weights
   /verify       Load the existing model offline
+  /grid         Show each site's simulated queue band
   /scene        Enter the five fields for an individual scene
   /help         List the other commands
 
@@ -37,10 +38,16 @@ TERMINAL
   The GUI and terminal remember the same folder and device choice.
 
 CHECKING A SCAN
-  Each valid decision runs all 32 transformer layers and the original
-  trained decision parameters. There is no score table in this build.
+  Each destination sends the city, coordinates, local time and 81 simulated
+  cells through 32 transformer layers. The largest centre logit sets the
+  six-minute queue band. A second graph disables direct long links.
   A new scan creates fresh model activations. Identical inputs can yield
   identical scores. The motion tab is a separate occupancy experiment.
+
+  For a repeatable experiment, launch the application with
+  gui --at 2027-01-01T06:30Z --receipts scans
+  Keep the JSON files private. They contain resolved coordinates.
+  See SPATIAL.md for the method and the operator audit.
 
   Missing or invalid weights stop inference. Retry Install and activate to
   resume a transfer. For a digest mismatch, move the affected file aside

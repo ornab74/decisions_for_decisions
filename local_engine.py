@@ -7,6 +7,7 @@ import secrets
 import subprocess
 import threading
 
+import grid_spec
 import local_runtime as runtime
 from live_client import SOURCES, decode, encode, fields, require_backend, unpack
 from weights import BUNDLES, FILES, fetch
@@ -173,10 +174,8 @@ class LocalClient:
                 self.close()
                 raise
 
-    def predict_many(self, scenes, source="NAZA", progress=None):
-        if source not in SOURCES or not 1 <= len(scenes) <= 28:
-            raise ValueError("Invalid scanner or batch size")
-        scenes = [fields(x) for x in scenes]
+    def _execute(self, payload, progress):
+        """One request and one complete 32-layer progress trace on one worker."""
         with self.gate:
             info = self.status()
             request_id = secrets.token_hex(16)
@@ -190,41 +189,68 @@ class LocalClient:
 
             try:
                 self.proc.stdin.write(
-                    encode({"scenes": scenes, "request_id": request_id}) + b"\n"
+                    encode({**payload, "request_id": request_id}) + b"\n"
                 )
                 self.proc.stdin.flush()
                 message = self.receive(mark)
-                results = message["results"]
                 if (
                     message.get("request_id") != request_id
-                    or len(results) != len(scenes)
                     or path != list(range(1, 33))
                     or self.status() != info
                 ):
                     raise RuntimeError("Incomplete local inference. No result issued.")
-                stats = results[0]["inference"]
+                if "grid" in payload:
+                    grid_spec.require_result(message, payload["grid"])
+                    stats = message["inference"]
+                else:
+                    results = message["results"]
+                    if len(results) != len(payload["scenes"]):
+                        raise RuntimeError(
+                            "Incomplete local inference. No result issued."
+                        )
+                    stats = results[0]["inference"]
+                    if stats["scenes"] != len(results) or any(
+                        r["inference"] != stats for r in results
+                    ):
+                        raise RuntimeError("Inconsistent inference receipt")
                 if (
                     stats["device"] != info["engine"]
-                    or stats["scenes"] != len(scenes)
                     or stats["layers"] != 32
                     or not stats["scan_id"]
-                    or any(r["inference"] != stats for r in results)
                 ):
                     raise RuntimeError("Inconsistent inference receipt")
             except (OSError, KeyError, RuntimeError, TypeError, IndexError):
                 self.close()
                 raise
-            return [
-                dict(
-                    r,
-                    backend=info,
-                    source=source,
-                    schema="qrs-risk-v1",
-                    model="llama",
-                    inference_ms=stats["elapsed_ms"],
-                )
-                for r in results
-            ]
+            return info, message
+
+    def predict_grid(self, grid, source="NAZA", progress=None):
+        if source not in SOURCES:
+            raise ValueError("Unknown source")
+        info, row = self._execute({"grid": grid_spec.validate(grid)}, progress)
+        return {
+            "inference": row["inference"],
+            "logits": row["logits"],
+            "backend": info,
+            "source": source,
+        }
+
+    def predict_many(self, scenes, source="NAZA", progress=None):
+        if source not in SOURCES or not 1 <= len(scenes) <= 28:
+            raise ValueError("Invalid scanner or batch size")
+        scenes = [fields(x) for x in scenes]
+        info, message = self._execute({"scenes": scenes}, progress)
+        return [
+            dict(
+                r,
+                backend=info,
+                source=source,
+                schema="qrs-risk-v1",
+                model="llama",
+                inference_ms=r["inference"]["elapsed_ms"],
+            )
+            for r in message["results"]
+        ]
 
     def predict(self, payload, source=None):
         detected, scene = unpack(payload)
