@@ -1,0 +1,124 @@
+{
+  "training": "SIMULATED",
+  "seeds": [
+    680296986,
+    3485339069,
+    3407805630,
+    763981669,
+    2233580268
+  ],
+  "diversity": {
+    "timing_pairs": 128,
+    "distinct_cpu_timings": 124,
+    "distinct_ram_copy_timings": 127,
+    "os_random_bytes": 32,
+    "mean_circuit_shannon_bits": 3.304045403815939,
+    "note": "Simulation randomness only. Variation counts do not estimate physical entropy."
+  },
+  "contexts": {
+    "train": 16384,
+    "dev": 3072,
+    "test": 4096,
+    "stress": 2048
+  },
+  "rollouts_per_context": {
+    "train": 48,
+    "dev": 96,
+    "test": 192,
+    "stress": 192
+  },
+  "screen": {
+    "YES": 25600,
+    "NO": 0
+  },
+  "parameters": 10180,
+  "temperature": 0.9950000047683716,
+  "numpy": "2.3.5",
+  "torch": "2.16.0+cpu",
+  "sha256": "72c80cb9522ed82ed1a7e973640ae8ee9eefdac1d17af2807db18d616fcc444d",
+  "target": "Flow state frequencies under six simulated one-minute arrival and discharge steps. Risk uses the fixed simulator mapping, not measured outcomes.",
+  "test": {
+    "heuristic": {
+      "flow_log_loss": 1.02777895427172,
+      "flow_accuracy": 0.5390573740005493,
+      "flow_brier": 0.583675964609944,
+      "simulator_risk_log_loss": 0.28060948603130786,
+      "simulator_risk_accuracy": 0.8476371763271118,
+      "simulator_risk_mae": 0.15459442130054413
+    },
+    "train_mean": {
+      "flow_log_loss": 1.0934460163116455,
+      "flow_accuracy": 0.5207316279411316,
+      "flow_brier": 0.6179365515708923,
+      "simulator_risk_log_loss": 0.2761923246976239,
+      "simulator_risk_accuracy": 0.8521842953475698,
+      "simulator_risk_mae": 0.1501007080422596
+    },
+    "fixed_ensemble": {
+      "flow_log_loss": 0.8929245471954346,
+      "flow_accuracy": 0.5850321650505066,
+      "flow_brier": 0.5228382349014282,
+      "simulator_risk_log_loss": 0.2434242296463877,
+      "simulator_risk_accuracy": 0.8724861141689644,
+      "simulator_risk_mae": 0.12971496588056652
+    },
+    "single_member": {
+      "flow_log_loss": 0.8931103944778442,
+      "flow_accuracy": 0.5849927663803101,
+      "flow_brier": 0.5229425430297852,
+      "simulator_risk_log_loss": 0.24345937539882778,
+      "simulator_risk_accuracy": 0.8725929256950167,
+      "simulator_risk_mae": 0.12961832688085906
+    },
+    "ensemble": {
+      "flow_log_loss": 0.8929168581962585,
+      "flow_accuracy": 0.5851148366928101,
+      "flow_brier": 0.5228379368782043,
+      "simulator_risk_log_loss": 0.24341950416417965,
+      "simulator_risk_accuracy": 0.8725268042791186,
+      "simulator_risk_mae": 0.12967427577041235
+    }
+  },
+  "stress": {
+    "heuristic": {
+      "flow_log_loss": 1.0952540110257594,
+      "flow_accuracy": 0.5021209716796875,
+      "flow_brier": 0.6108958683906787,
+      "simulator_risk_log_loss": 0.29029980042065284,
+      "simulator_risk_accuracy": 0.8510360721293182,
+      "simulator_risk_mae": 0.15256245936734558
+    },
+    "train_mean": {
+      "flow_log_loss": 1.2400212287902832,
+      "flow_accuracy": 0.44540661573410034,
+      "flow_brier": 0.6881336569786072,
+      "simulator_risk_log_loss": 0.3065042252881026,
+      "simulator_risk_accuracy": 0.8208084109746778,
+      "simulator_risk_mae": 0.1828765869936433
+    },
+    "fixed_ensemble": {
+      "flow_log_loss": 1.038200855255127,
+      "flow_accuracy": 0.5433298349380493,
+      "flow_brier": 0.5750477313995361,
+      "simulator_risk_log_loss": 0.28136834084274703,
+      "simulator_risk_accuracy": 0.8568064374817368,
+      "simulator_risk_mae": 0.14674886078046256
+    },
+    "single_member": {
+      "flow_log_loss": 1.0365912914276123,
+      "flow_accuracy": 0.5441461801528931,
+      "flow_brier": 0.5747381448745728,
+      "simulator_risk_log_loss": 0.2816160245969409,
+      "simulator_risk_accuracy": 0.8567072553594244,
+      "simulator_risk_mae": 0.1468760173499959
+    },
+    "ensemble": {
+      "flow_log_loss": 1.0374205112457275,
+      "flow_accuracy": 0.5446649789810181,
+      "flow_brier": 0.574704110622406,
+      "simulator_risk_log_loss": 0.28155905282924654,
+      "simulator_risk_accuracy": 0.8567148847603221,
+      "simulator_risk_mae": 0.14684041350187726
+    }
+  }
+}
