@@ -1,0 +1,696 @@
+{
+  "task": "Offline Seattle, WA simulation. Six GUI scans, two scene checks, motion, model verification and session per launch. One scan each in the plain TUI, city CLI and coordinate CLI.",
+  "environment": {
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "architecture": "x86_64",
+    "libc": [
+      "glibc",
+      "2.41"
+    ],
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logical_cpus_visible": 5,
+    "cgroup_v2": {}
+  },
+  "disk": {
+    "apparent_bytes": 135008783,
+    "allocated_bytes": 138358784,
+    "archive_bytes": 56276798
+  },
+  "exe_sha256": "3a3e16240dfedcacbd7877748cd16086a5d9c5776670b577666c69df6c00cc33",
+  "manifest_sha256": "d32d4f8a923eda8aaced4ceff175b64c25aaa94d646f36566077c5fd00ce3a04",
+  "repeats": 3,
+  "archive_sha256": "284d11e6472ea5f4913015f9c22c7e76fcf05a3703c3819f19d18b8a0d5ecffd",
+  "summary": {
+    "desktop": {
+      "wall_ms": {
+        "min": 1807.44,
+        "median": 2065.08,
+        "max": 2821.81
+      },
+      "peak_rss_kib": {
+        "min": 79372,
+        "median": 79776,
+        "max": 80068
+      },
+      "cpu_ms": {
+        "min": 1207.74,
+        "median": 1371.75,
+        "max": 2072.31
+      },
+      "ready_ms": {
+        "min": 1044.86,
+        "median": 1196.07,
+        "max": 1914.96
+      },
+      "ready_rss_kib": {
+        "min": 62692,
+        "median": 62820,
+        "max": 62972
+      },
+      "initial_scan_rss_kib": {
+        "min": 77904,
+        "median": 77920,
+        "max": 78256
+      },
+      "initial_scan_wall_ms": {
+        "min": 90.16,
+        "median": 140.25,
+        "max": 141.26
+      },
+      "warm_scan_wall_ms": {
+        "min": 33.99,
+        "median": 37.15,
+        "max": 42.68
+      },
+      "initial_scan_simulation_ms": {
+        "min": 66.4,
+        "median": 93.25,
+        "max": 106.19
+      },
+      "warm_scan_simulation_ms": {
+        "min": 4.84,
+        "median": 5.89,
+        "max": 14.31
+      }
+    },
+    "tui": {
+      "wall_ms": {
+        "min": 373.02,
+        "median": 373.55,
+        "max": 402.94
+      },
+      "peak_rss_kib": {
+        "min": 55436,
+        "median": 55456,
+        "max": 55680
+      },
+      "cpu_ms": {
+        "min": 356.25,
+        "median": 372.53,
+        "max": 401.22
+      }
+    },
+    "city": {
+      "wall_ms": {
+        "min": 324.58,
+        "median": 353.05,
+        "max": 371.02
+      },
+      "peak_rss_kib": {
+        "min": 55408,
+        "median": 55472,
+        "max": 55596
+      },
+      "cpu_ms": {
+        "min": 324.24,
+        "median": 352.72,
+        "max": 370.66
+      }
+    },
+    "coordinates": {
+      "wall_ms": {
+        "min": 257.66,
+        "median": 260.08,
+        "max": 261.42
+      },
+      "peak_rss_kib": {
+        "min": 43212,
+        "median": 43220,
+        "max": 43352
+      },
+      "cpu_ms": {
+        "min": 257.29,
+        "median": 258.93,
+        "max": 259.7
+      }
+    }
+  },
+  "runs": {
+    "desktop": [
+      {
+        "wall_ms": 2821.81,
+        "user_cpu_ms": 1801.54,
+        "system_cpu_ms": 270.77,
+        "peak_rss_kib": 79776,
+        "major_faults": 0,
+        "home_allocated_bytes_after_exit": 352256,
+        "gui": {
+          "ready": {
+            "rss_kib": 62692,
+            "peak_rss_kib": 62692,
+            "swap_kib": 0,
+            "threads": 3,
+            "cpu_ms": 1571.6
+          },
+          "ready_ms": 1914.96,
+          "display": [
+            1364,
+            1024
+          ],
+          "window": [
+            1180,
+            812
+          ],
+          "scans": [
+            {
+              "wall_ms": 140.25,
+              "simulation_ms": 93.25,
+              "at_utc": "2027-01-01T04:41:43+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 77904,
+              "peak_rss_kib": 78424,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 1693.09
+            },
+            {
+              "wall_ms": 40.05,
+              "simulation_ms": 5.11,
+              "at_utc": "2027-01-01T04:41:43+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 77956,
+              "peak_rss_kib": 78424,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 1712.17
+            },
+            {
+              "wall_ms": 37.62,
+              "simulation_ms": 5.31,
+              "at_utc": "2027-01-01T04:41:43+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 77976,
+              "peak_rss_kib": 78424,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 1730.94
+            },
+            {
+              "wall_ms": 35.55,
+              "simulation_ms": 5.48,
+              "at_utc": "2027-01-01T04:41:43+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 77992,
+              "peak_rss_kib": 78424,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 1747.84
+            },
+            {
+              "wall_ms": 38.45,
+              "simulation_ms": 5.89,
+              "at_utc": "2027-01-01T04:41:44+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 78020,
+              "peak_rss_kib": 78424,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 1765.82
+            },
+            {
+              "wall_ms": 36.82,
+              "simulation_ms": 6.31,
+              "at_utc": "2027-01-01T04:41:44+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 78060,
+              "peak_rss_kib": 78424,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 1784.1
+            }
+          ],
+          "scenes": {
+            "rss_kib": 78788,
+            "peak_rss_kib": 78788,
+            "swap_kib": 0,
+            "threads": 3,
+            "cpu_ms": 1891.29
+          },
+          "motion": {
+            "rss_kib": 80020,
+            "peak_rss_kib": 80020,
+            "swap_kib": 0,
+            "threads": 3,
+            "cpu_ms": 1953.26
+          },
+          "all_tabs": {
+            "rss_kib": 80024,
+            "peak_rss_kib": 80024,
+            "swap_kib": 0,
+            "threads": 3,
+            "cpu_ms": 1990.85
+          },
+          "close": {
+            "rss_kib": 80012,
+            "peak_rss_kib": 80012,
+            "swap_kib": 0,
+            "threads": 2,
+            "cpu_ms": 2007.43
+          }
+        }
+      },
+      {
+        "wall_ms": 1807.44,
+        "user_cpu_ms": 961.83,
+        "system_cpu_ms": 245.91,
+        "peak_rss_kib": 79372,
+        "major_faults": 0,
+        "home_allocated_bytes_after_exit": 352256,
+        "gui": {
+          "ready": {
+            "rss_kib": 62820,
+            "peak_rss_kib": 62820,
+            "swap_kib": 0,
+            "threads": 3,
+            "cpu_ms": 766.16
+          },
+          "ready_ms": 1044.86,
+          "display": [
+            1364,
+            1024
+          ],
+          "window": [
+            1180,
+            812
+          ],
+          "scans": [
+            {
+              "wall_ms": 141.26,
+              "simulation_ms": 106.19,
+              "at_utc": "2027-01-01T04:41:45+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 77920,
+              "peak_rss_kib": 78200,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 904.94
+            },
+            {
+              "wall_ms": 37.15,
+              "simulation_ms": 6.94,
+              "at_utc": "2027-01-01T04:41:45+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 77976,
+              "peak_rss_kib": 78200,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 923.12
+            },
+            {
+              "wall_ms": 35.0,
+              "simulation_ms": 8.45,
+              "at_utc": "2027-01-01T04:41:45+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 77996,
+              "peak_rss_kib": 78200,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 941.46
+            },
+            {
+              "wall_ms": 36.96,
+              "simulation_ms": 14.31,
+              "at_utc": "2027-01-01T04:41:45+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 78016,
+              "peak_rss_kib": 78200,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 966.38
+            },
+            {
+              "wall_ms": 33.99,
+              "simulation_ms": 6.95,
+              "at_utc": "2027-01-01T04:41:45+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 78040,
+              "peak_rss_kib": 78200,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 983.52
+            },
+            {
+              "wall_ms": 36.37,
+              "simulation_ms": 9.25,
+              "at_utc": "2027-01-01T04:41:46+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 78076,
+              "peak_rss_kib": 78200,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 1003.43
+            }
+          ],
+          "scenes": {
+            "rss_kib": 78756,
+            "peak_rss_kib": 78756,
+            "swap_kib": 0,
+            "threads": 3,
+            "cpu_ms": 1084.65
+          },
+          "motion": {
+            "rss_kib": 80028,
+            "peak_rss_kib": 80028,
+            "swap_kib": 0,
+            "threads": 3,
+            "cpu_ms": 1131.53
+          },
+          "all_tabs": {
+            "rss_kib": 80036,
+            "peak_rss_kib": 80036,
+            "swap_kib": 0,
+            "threads": 3,
+            "cpu_ms": 1157.26
+          },
+          "close": {
+            "rss_kib": 80024,
+            "peak_rss_kib": 80024,
+            "swap_kib": 0,
+            "threads": 2,
+            "cpu_ms": 1165.29
+          }
+        }
+      },
+      {
+        "wall_ms": 2065.08,
+        "user_cpu_ms": 1185.49,
+        "system_cpu_ms": 186.26,
+        "peak_rss_kib": 80068,
+        "major_faults": 0,
+        "home_allocated_bytes_after_exit": 352256,
+        "gui": {
+          "ready": {
+            "rss_kib": 62972,
+            "peak_rss_kib": 62972,
+            "swap_kib": 0,
+            "threads": 3,
+            "cpu_ms": 882.93
+          },
+          "ready_ms": 1196.07,
+          "display": [
+            1364,
+            1024
+          ],
+          "window": [
+            1180,
+            812
+          ],
+          "scans": [
+            {
+              "wall_ms": 90.16,
+              "simulation_ms": 66.4,
+              "at_utc": "2027-01-01T04:41:47+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 78256,
+              "peak_rss_kib": 78668,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 973.93
+            },
+            {
+              "wall_ms": 36.75,
+              "simulation_ms": 4.84,
+              "at_utc": "2027-01-01T04:41:47+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 78304,
+              "peak_rss_kib": 78668,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 996.05
+            },
+            {
+              "wall_ms": 42.68,
+              "simulation_ms": 5.83,
+              "at_utc": "2027-01-01T04:41:47+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 78324,
+              "peak_rss_kib": 78668,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 1013.43
+            },
+            {
+              "wall_ms": 37.39,
+              "simulation_ms": 5.95,
+              "at_utc": "2027-01-01T04:41:47+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 78352,
+              "peak_rss_kib": 78668,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 1030.5
+            },
+            {
+              "wall_ms": 38.68,
+              "simulation_ms": 5.42,
+              "at_utc": "2027-01-01T04:41:47+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 78380,
+              "peak_rss_kib": 78668,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 1049.19
+            },
+            {
+              "wall_ms": 40.57,
+              "simulation_ms": 5.39,
+              "at_utc": "2027-01-01T04:41:47+00:00",
+              "label": "Low",
+              "shares": {
+                "Low": 0.6124757689127958,
+                "Medium": 0.20657551037639635,
+                "High": 0.18094872071080798
+              },
+              "scenarios": 28,
+              "rss_kib": 78404,
+              "peak_rss_kib": 78668,
+              "swap_kib": 0,
+              "threads": 3,
+              "cpu_ms": 1067.54
+            }
+          ],
+          "scenes": {
+            "rss_kib": 79148,
+            "peak_rss_kib": 79148,
+            "swap_kib": 0,
+            "threads": 3,
+            "cpu_ms": 1189.59
+          },
+          "motion": {
+            "rss_kib": 80384,
+            "peak_rss_kib": 80384,
+            "swap_kib": 0,
+            "threads": 3,
+            "cpu_ms": 1255.74
+          },
+          "all_tabs": {
+            "rss_kib": 80392,
+            "peak_rss_kib": 80392,
+            "swap_kib": 0,
+            "threads": 3,
+            "cpu_ms": 1297.22
+          },
+          "close": {
+            "rss_kib": 80380,
+            "peak_rss_kib": 80380,
+            "swap_kib": 0,
+            "threads": 2,
+            "cpu_ms": 1307.54
+          }
+        }
+      }
+    ],
+    "tui": [
+      {
+        "wall_ms": 373.55,
+        "user_cpu_ms": 302.82,
+        "system_cpu_ms": 69.71,
+        "peak_rss_kib": 55456,
+        "major_faults": 0,
+        "home_allocated_bytes_after_exit": 0
+      },
+      {
+        "wall_ms": 402.94,
+        "user_cpu_ms": 263.29,
+        "system_cpu_ms": 137.93,
+        "peak_rss_kib": 55436,
+        "major_faults": 0,
+        "home_allocated_bytes_after_exit": 0
+      },
+      {
+        "wall_ms": 373.02,
+        "user_cpu_ms": 326.03,
+        "system_cpu_ms": 30.22,
+        "peak_rss_kib": 55680,
+        "major_faults": 0,
+        "home_allocated_bytes_after_exit": 0
+      }
+    ],
+    "city": [
+      {
+        "wall_ms": 353.05,
+        "user_cpu_ms": 306.67,
+        "system_cpu_ms": 46.05,
+        "peak_rss_kib": 55596,
+        "major_faults": 0,
+        "home_allocated_bytes_after_exit": 0,
+        "label": "Low",
+        "simulation_ms": 99.31
+      },
+      {
+        "wall_ms": 324.58,
+        "user_cpu_ms": 276.0,
+        "system_cpu_ms": 48.24,
+        "peak_rss_kib": 55408,
+        "major_faults": 0,
+        "home_allocated_bytes_after_exit": 0,
+        "label": "Low",
+        "simulation_ms": 87.69
+      },
+      {
+        "wall_ms": 371.02,
+        "user_cpu_ms": 328.63,
+        "system_cpu_ms": 42.03,
+        "peak_rss_kib": 55472,
+        "major_faults": 0,
+        "home_allocated_bytes_after_exit": 0,
+        "label": "Low",
+        "simulation_ms": 112.71
+      }
+    ],
+    "coordinates": [
+      {
+        "wall_ms": 261.42,
+        "user_cpu_ms": 230.71,
+        "system_cpu_ms": 28.22,
+        "peak_rss_kib": 43220,
+        "major_faults": 0,
+        "home_allocated_bytes_after_exit": 0,
+        "label": "Low",
+        "simulation_ms": 8.14
+      },
+      {
+        "wall_ms": 257.66,
+        "user_cpu_ms": 238.39,
+        "system_cpu_ms": 18.9,
+        "peak_rss_kib": 43352,
+        "major_faults": 0,
+        "home_allocated_bytes_after_exit": 0,
+        "label": "Low",
+        "simulation_ms": 9.77
+      },
+      {
+        "wall_ms": 260.08,
+        "user_cpu_ms": 233.75,
+        "system_cpu_ms": 25.95,
+        "peak_rss_kib": 43212,
+        "major_faults": 0,
+        "home_allocated_bytes_after_exit": 0,
+        "label": "Low",
+        "simulation_ms": 7.79
+      }
+    ]
+  }
+}

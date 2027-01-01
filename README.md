@@ -15,7 +15,7 @@ Type a city, region or coordinate pair. The application resolves the destination
 | Linux x64 | [Archive with installer](https://github.com/ornab74/decisions_for_decisions/releases/download/v1.0.0/RoadReview-1.0.0-Linux-x64.tar.gz) | Extract and run `./RoadReview` or `./install.sh` |
 | Linux ARM64 | [Archive with installer](https://github.com/ornab74/decisions_for_decisions/releases/download/v1.0.0/RoadReview-1.0.0-Linux-arm64.tar.gz) | Extract on a compatible 64-bit ARM system |
 
-The Debian x64 test used **78.1 MiB peak RAM** for the offline GUI and 112.1 MiB on disk for the extracted local build. A first city scan took a median 144 ms after startup. Allow 256 MiB available RAM for the app and 400 MiB free disk during Linux installation. [Repeat the test and inspect the logs](REQUIREMENTS.md).
+The published Linux x64 GUI used **78.2 MiB peak RAM** on Debian 13 and **132 MiB** on disk. Across 18 offline Seattle simulations, the first scan took a median 140 ms after startup and repeat scans took 37 ms. Allow 256 MiB available RAM for the app and 400 MiB free disk during Linux installation. [Repeat the test and inspect the logs](REQUIREMENTS.md).
 
 Verify the [release checksums](https://github.com/ornab74/decisions_for_decisions/releases/download/v1.0.0/SHA256SUMS.txt) before installation. These are community builds. Keep the complete extracted folder together. The desktop includes the terminal, the model library and the signed loopback server.
 
@@ -782,7 +782,7 @@ The compact version preserves the original compressed CSV and adds a sorted tabl
 
 In three fresh runs of the compact local build, the median desktop peak fell to 77.90 MiB and the maximum reached 78.09 MiB. The median first city scan from submission through widget update fell from about 1.056 seconds to 144 milliseconds. Fifteen subsequent queries across the three sessions took a median of 56.64 milliseconds through the interface, with 9.04 milliseconds spent inside the simulation. The timer for the graphical result includes event dispatch and rendering work. The measured launch time to a verified window, about 1.13 seconds at the median, is additional.
 
-The [requirements report](REQUIREMENTS.md) distinguishes these measurements from allowances for installation. On the measured Debian build, the archive occupied 43.16 MiB, the extracted application allocated about 112.10 MiB and the per-user installer made a second copy. Different toolchains and filesystems can change those numbers. A Linux user can repeat the graphical sequence with `gui-benchmark`. The measurement script also runs the plain terminal, city command and coordinate command, records resource usage at process exit and separates those figures from the display server and operating system.
+The [requirements report](REQUIREMENTS.md) distinguishes the development build from the downloadable release. On the locally built Debian comparison package, the archive occupied 43.16 MiB, the extracted application allocated about 112.10 MiB and the per-user installer made a second copy. Different toolchains and filesystems can change those numbers. A Linux user can repeat the graphical sequence with `gui-benchmark`. The measurement script also runs the plain terminal, city command and coordinate command, records resource usage at process exit and separates those figures from the display server and operating system.
 
 ### A release a reader can inspect
 

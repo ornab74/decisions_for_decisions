@@ -6,7 +6,7 @@ The [desktop release](https://github.com/ornab74/decisions_for_decisions/release
 
 ### Hardware and disk budget
 
-On Debian x64 the local GUI peaked at **78.1 MiB RAM** during 18 offline Seattle scans across three launches. The local build used 112.1 MiB on disk after extraction. Allow 256 MiB available RAM for the app and 400 MiB free disk during installation. This leaves headroom for the archive and an installed copy. Windows, Linux ARM64 and GPU use differ. See [system requirements and measurements](REQUIREMENTS.md). Run `./RoadReview gui-benchmark` in a Linux desktop terminal to measure the bundled GUI on your machine.
+The published Linux x64 GUI peaked at **78.2 MiB RAM** during 18 offline Seattle scans across three launches on Debian. The 53.67 MiB archive used **132 MiB on disk** after extraction. The ARM64 job measured 76.92 MiB peak RAM and 128.84 MiB extracted. Allow 256 MiB available RAM for the app and 400 MiB free disk during installation. This leaves headroom for the archive and an installed copy. Windows, Linux ARM64 and GPU use differ. See [system requirements and measurements](REQUIREMENTS.md). Run `./RoadReview gui-benchmark` in a Linux desktop terminal to measure the bundled GUI on your machine.
 
 ## 1. Download the desktop
 

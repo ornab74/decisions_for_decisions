@@ -1,6 +1,6 @@
 # Road review system requirements
 
-**For the offline Linux desktop, allow 256 MiB of free RAM for the app and 400 MiB of free disk space during installation.** These are planning allowances with headroom. The actual Debian x86-64 desktop process peaked at 78.1 MiB across three launches. The operating system, display server and other apps need their own resources.
+**For the offline Linux desktop, allow 256 MiB of free RAM for the app and 400 MiB of free disk space during installation.** These are planning allowances with headroom. The actual Debian x86-64 desktop process peaked at 78.2 MiB across three launches of the published x64 package. The operating system, display server and other apps need their own resources.
 
 The executable includes its Python runtime, desktop, terminal, model files, Seattle reference scores, local city index and time zones. It uses a CPU. No GPU, login, API key, network connection or Llama base download is required for an offline scan. Each destination result is a **simulation**. The program does not sense the road or a driver's live position.
 
@@ -16,7 +16,27 @@ The executable includes its Python runtime, desktop, terminal, model files, Seat
 
 Linux binaries target glibc systems. Systems with older libraries or musl may need a source build. The installer uses Bash, coreutils and a filesystem that supports symlinks. Downloads use hard links for atomic publication. The GUI and normal terminal do not install packages on startup. See the [setup guide](LOCAL_SETUP.md) for commands, exact file names, source builds, notices and optional hardware.
 
-## Measured locally on Linux x86-64
+## Published v1.0.0 packages
+
+The table uses the files people download from [GitHub Releases](https://github.com/ornab74/decisions_for_decisions/releases/tag/v1.0.0). The Debian test used the published archive after downloading and verifying it. The two Ubuntu rows are the native release jobs. Their GUIs ran under Xvfb. Each row covers three fresh launches with six Seattle scans per launch and checks of all five tabs. Memory is the largest process peak. Times are medians. The system libraries bundled with the final packages take more space than the local comparison build below.
+
+| Package and test machine | Download | Extracted on disk | GUI peak RAM | Ready | First scan | Repeat scan |
+|---|---:|---:|---:|---:|---:|---:|
+| [Linux x64 on Debian 13](results/linux-release.json) | 53.67 MiB | 131.95 MiB | 78.19 MiB | 1.196 s | 140.25 ms | 37.15 ms |
+| [Linux x64 on Ubuntu 22.04](https://github.com/ornab74/decisions_for_decisions/releases/download/v1.0.0/RoadReview-1.0.0-Linux-x64-benchmark.json) | 53.67 MiB | 131.95 MiB | 78.06 MiB | 0.588 s | 85.38 ms | 34.60 ms |
+| [Linux ARM64 on Ubuntu 24.04](https://github.com/ornab74/decisions_for_decisions/releases/download/v1.0.0/RoadReview-1.0.0-Linux-arm64-benchmark.json) | 50.13 MiB | 128.84 MiB | 76.92 MiB | 0.371 s | 54.39 ms | 32.13 ms |
+
+For the published x64 build, budget **132 MiB** for one extracted or installed application. Keeping the 53.67 MiB archive plus both copies during installation used about 318 MiB before working space. Allow 400 MiB for a fresh install. A separate installer test on Debian verified the checksum manifest and created the per-user GUI and terminal shortcuts. The installed command reproduced the fixed Seattle result.
+
+In the Debian run, median resident memory at startup was 61.35 MiB. Median resident memory after the first city scan was 76.09 MiB. The full six-scan and five-tab test took 2.065 seconds wall time and 1.372 CPU seconds at the median. All GUI samples reported zero swap in use. The terminal peaked at 54.38 MiB. A command-line city query peaked at 54.29 MiB, and a direct coordinate query reached 42.34 MiB. The first GUI query included a median 93.25 ms of internal work. Repeated internal calculations took 5.89 ms at the median. All 18 GUI queries returned simulated Low. User-interface times in the table also include dispatch and rendering.
+
+A separate interactive scan of `Seattle, WA` at 20:42 Seattle time displayed **Low** with 61.2% Low, 20.7% Medium and 18.1% High across 28 scenarios. The app displayed 118 ms of internal computation. Airport weather was off. No live travel or road conditions were observed. The [signed service log](results/linux-service.json) records 32 successful request checks including expected abstentions. NAZA and Roadscanner also passed the three labels, manual review and destination-only integration checks.
+
+Windows x64 download sizes are 27.55 MiB for the installer and 36.22 MiB for the portable ZIP. The expanded ZIP has 80,489,231 bytes of file contents before filesystem overhead. The Windows runner tested the actual installation and launched the installed program. Windows resource planning remains an estimate.
+
+The [verification record](results/release-1.0.0.json) lists the size and SHA-256 of each of the 17 downloaded files, the corresponding source commit and the installed package checks. The [release workflow](https://github.com/ornab74/decisions_for_decisions/actions/runs/53089626407) includes the two Linux benchmarking runs and the Windows install test.
+
+## Development comparison on Linux x86-64
 
 Three fresh launches on a Debian GNU/Linux 13 desktop with glibc 2.41, an Intel Xeon Platinum 8573C virtual CPU, five visible logical processors and a 1364 × 1024 display. This table describes a locally packaged build of the Seattle runtime. The release jobs provide separate JSON reports for the Linux archives they create. The machines and included system libraries may differ.
 
@@ -43,7 +63,7 @@ The first local scan at 04:31:34 UTC on 1 January 2027 returned simulated Low fo
 
 The comparison build loaded all 161,662 city records as Python objects. Its median GUI peak was 167.48 MiB, and the median first scan took 1,055.94 ms. Using sorted name codes and row offsets cut the median peak by **53.5%** and the median first scan by **86.4%** here. Both builds returned the same rows in the same order for all 141,530 normalized names. These are sequential measurements on a shared machine. The timing differences include variation in load and filesystem caches. Startup to a verified window varied independently of the city lookup.
 
-## Disk usage
+## Disk usage of the comparison build and optional files
 
 | Item | Size |
 |---|---:|

@@ -1,0 +1,280 @@
+{
+  "device": "CPU",
+  "checkpoint_sha256": "35004743025c7505b7b437969c71c41c65f7438baae5b139b3f74c6380b22ccc",
+  "base_sha256": null,
+  "same_instance": true,
+  "sequential": true,
+  "scenario_source": "SIMULATED",
+  "rounds": 4,
+  "checks": 32,
+  "model_ms": {
+    "min": 0.36,
+    "median": 0.42,
+    "p95": 0.72,
+    "max": 1.61
+  },
+  "roundtrip_ms": {
+    "min": 6.47,
+    "median": 9.09,
+    "p95": 23.32,
+    "max": 27.76
+  },
+  "records": [
+    {
+      "source": "NAZA",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.66,
+      "roundtrip_ms": 11.0
+    },
+    {
+      "source": "NAZA",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.49,
+      "roundtrip_ms": 9.47
+    },
+    {
+      "source": "NAZA",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.54,
+      "roundtrip_ms": 10.16
+    },
+    {
+      "source": "NAZA",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 0.4,
+      "roundtrip_ms": 9.61
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.4,
+      "roundtrip_ms": 13.36
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.45,
+      "roundtrip_ms": 7.91
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.43,
+      "roundtrip_ms": 8.65
+    },
+    {
+      "source": "Roadscanner",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 0.42,
+      "roundtrip_ms": 9.48
+    },
+    {
+      "source": "NAZA",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.72,
+      "roundtrip_ms": 10.64
+    },
+    {
+      "source": "NAZA",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.45,
+      "roundtrip_ms": 8.25
+    },
+    {
+      "source": "NAZA",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.49,
+      "roundtrip_ms": 12.06
+    },
+    {
+      "source": "NAZA",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 1.61,
+      "roundtrip_ms": 8.3
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.37,
+      "roundtrip_ms": 8.96
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.4,
+      "roundtrip_ms": 8.17
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.5,
+      "roundtrip_ms": 9.09
+    },
+    {
+      "source": "Roadscanner",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 0.51,
+      "roundtrip_ms": 9.0
+    },
+    {
+      "source": "NAZA",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.37,
+      "roundtrip_ms": 23.32
+    },
+    {
+      "source": "NAZA",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.42,
+      "roundtrip_ms": 9.66
+    },
+    {
+      "source": "NAZA",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.47,
+      "roundtrip_ms": 9.79
+    },
+    {
+      "source": "NAZA",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 0.36,
+      "roundtrip_ms": 8.05
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.36,
+      "roundtrip_ms": 11.45
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.4,
+      "roundtrip_ms": 6.47
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.46,
+      "roundtrip_ms": 8.14
+    },
+    {
+      "source": "Roadscanner",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 0.4,
+      "roundtrip_ms": 8.08
+    },
+    {
+      "source": "NAZA",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.39,
+      "roundtrip_ms": 8.56
+    },
+    {
+      "source": "NAZA",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.39,
+      "roundtrip_ms": 9.08
+    },
+    {
+      "source": "NAZA",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.42,
+      "roundtrip_ms": 9.45
+    },
+    {
+      "source": "NAZA",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 0.36,
+      "roundtrip_ms": 8.29
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.37,
+      "roundtrip_ms": 11.03
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.46,
+      "roundtrip_ms": 8.16
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.42,
+      "roundtrip_ms": 8.51
+    },
+    {
+      "source": "Roadscanner",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 0.36,
+      "roundtrip_ms": 27.76
+    }
+  ]
+}

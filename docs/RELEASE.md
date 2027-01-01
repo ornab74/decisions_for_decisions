@@ -14,7 +14,7 @@ Run the destination simulator on a Windows or Linux machine with no GPU, Python 
 
 Verify the selected file against `SHA256SUMS.txt` before opening it. The community packages are unsigned. Keep `_internal` beside the portable executable. Try `RoadReview replay` to reproduce the fixed Seattle case, `RoadReview tui` for the terminal or `RoadReview self-test` to check bundled weights.
 
-On a Debian x64 desktop the local GUI build used 78.1 MiB peak RSS in three sessions with 18 Seattle simulations. See [system requirements](https://github.com/ornab74/decisions_for_decisions/blob/v1.0.0/REQUIREMENTS.md) for memory, CPU and storage. Each Linux archive has a separate JSON benchmark from its build runner. Run `./RoadReview gui-benchmark` in a graphical Linux terminal to repeat the offline workload.
+The published Linux x64 build peaked at 78.2 MiB RAM on Debian in 18 Seattle simulations. Allow 132 MiB on disk after extraction and 400 MiB of available space during installation. First scans took a median 140 ms and repeat scans took 37 ms. See [system requirements](https://github.com/ornab74/decisions_for_decisions/blob/main/REQUIREMENTS.md) for memory, CPU and storage. Each Linux archive has a separate JSON benchmark from its build runner. Run `./RoadReview gui-benchmark` in a graphical Linux terminal to repeat the offline workload.
 
 The desktop uses the H200's exact 28 saved conditional scores for destination mode. It computes the traffic ensemble and lattice locally. The five-field and vision paths run trained CPU networks. The full Llama GPU pipeline remains available from source and uses a separate 7.16 GB base.
 

@@ -1,0 +1,110 @@
+{
+  "release": "https://github.com/ornab74/decisions_for_decisions/releases/tag/v1.0.0",
+  "version": "v1.0.0",
+  "source_commit": "780abbb695d6343d4c50c79b8ba33ac7ce62aece16c797a78ad97c14db55dfec",
+  "workflow": "https://github.com/ornab74/decisions_for_decisions/actions/runs/53089626407",
+  "verified_assets": 17,
+  "checks": "Downloaded each asset after publication. Compared length and SHA-256 with the public API, checked the combined release manifest, matched source files with the tag and checked the portable manifests.",
+  "verified_source_files": 125,
+  "verified_files_by_manifest": {
+    "Linux-x64": 1107,
+    "Linux-arm64": 1106,
+    "Windows-x64-portable": 1683
+  },
+  "local_linux_x64": {
+    "archive_sha256": "284d11e6472ea5f4913015f9c22c7e76fcf05a3703c3819f19d18b8a0d5ecffd",
+    "installed_directory_allocated_bytes": 138362880,
+    "manual_destination": {
+      "place": "Seattle, WA",
+      "mode": "simulation",
+      "client": "NAZA",
+      "local_clock": "20:42",
+      "rounded_percent": {
+        "Low": 61.2,
+        "Medium": 20.7,
+        "High": 18.1
+      },
+      "displayed_ms": 118,
+      "scenarios": 28,
+      "label": "Low",
+      "actual_road_conditions": "unknown"
+    },
+    "checks": [
+      "offline GUI and six scans per run, three runs",
+      "terminal and CLI",
+      "installer in a fresh profile and Seattle replay",
+      "NAZA and Roadscanner Low, Medium, High, review and destination-only cases",
+      "32 signed scanner requests"
+    ]
+  },
+  "assets": {
+    "LICENSE": {
+      "sha256": "f28d05612fee8ef09283d4e755c468080b13d1cd92c9ae1aa52c84b075799e23",
+      "bytes": 7023
+    },
+    "LOCAL_SETUP.md": {
+      "sha256": "729643990f49180c2cbdab107cce8fba46be738c18b6fd18f12a7f94e7d30490",
+      "bytes": 16217
+    },
+    "Notice": {
+      "sha256": "a8289f73f0ed7772a5feeb0693894cc7e0c99f1cb7cc0b1a81d336f8864d1b9b",
+      "bytes": 113
+    },
+    "REQUIREMENTS.md": {
+      "sha256": "b96433bc4bb0e4d7a367bdf417574fd6c81c7f95305a2f57084ec9cfc241429a",
+      "bytes": 7919
+    },
+    "Research-paper.md": {
+      "sha256": "c4f2cfef8fa310ffb937a23489d29b264d039bd272580d6402b645b3bfbc1d95",
+      "bytes": 163044
+    },
+    "RoadReview-1.0.0-Linux-arm64-benchmark.json": {
+      "sha256": "113af427a8e13e0b2df176295b31cee3563253e1a771b8b6564a7615e05dafcb",
+      "bytes": 19075
+    },
+    "RoadReview-1.0.0-Linux-arm64.tar.gz": {
+      "sha256": "3633a176cd155b3ac1b61a4400323ae4848576d8800a3958e2aa1e47d612053c",
+      "bytes": 52564385
+    },
+    "RoadReview-1.0.0-Linux-x64-benchmark.json": {
+      "sha256": "e3f7ba8001db69912e8927adb77bde4e6527a1ad51e731ce79fa4b2391703686",
+      "bytes": 19065
+    },
+    "RoadReview-1.0.0-Linux-x64.tar.gz": {
+      "sha256": "284d11e6472ea5f4913015f9c22c7e76fcf05a3703c3819f19d18b8a0d5ecffd",
+      "bytes": 56276798
+    },
+    "RoadReview-1.0.0-Windows-x64-portable.zip": {
+      "sha256": "fdb313c8acfd3a2b8a7f3b77770a10d7327ce172cedd65cb3a33ad8b6c08351b",
+      "bytes": 37980522
+    },
+    "RoadReview-1.0.0-Windows-x64-setup.exe": {
+      "sha256": "5b03a4fc3cb649fb68a58dc3e5908db766a542199e4b032b67df6325f6846e89",
+      "bytes": 28890651
+    },
+    "RoadReview-source.zip": {
+      "sha256": "78d3c719111db5104fc79d3f5eb5b3ddeaf391e35d5d1ed967da388e03a5960d",
+      "bytes": 78886595
+    },
+    "SHA256SUMS": {
+      "sha256": "ec44d7dc6decdd4b0c66309c25a0f4b1fa7636edef3f37670c2af65332467cbf",
+      "bytes": 1172
+    },
+    "SHA256SUMS.base": {
+      "sha256": "23ceb09a95ed39c055b0ab6a8479b4f2d3d9f351334d8e8e66a2a5a6683c6fc9",
+      "bytes": 76
+    },
+    "SHA256SUMS.txt": {
+      "sha256": "e6a1ac4ef5b75364034b4b7ea308395ecd3d6fd7d579eac2860a09019cc429bf",
+      "bytes": 1431
+    },
+    "USE_POLICY.md": {
+      "sha256": "7c23fb36d80141c4ab8cdbb61ee4790102ebd2bf7aeff414453177d4f2110e5d",
+      "bytes": 4766
+    },
+    "weights.py": {
+      "sha256": "8b061a3188854a5ac7ea282b3990e3a62047b0e9e862d682a562a85623619e32",
+      "bytes": 5745
+    }
+  }
+}
