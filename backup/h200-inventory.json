@@ -1,0 +1,122 @@
+{
+  "files.py": {
+    "sha256": "b70570ef79d483aef6b1c02c540e49869b179092fe940c868a2e3439eda00cc3",
+    "size": 1523
+  },
+  "job.log": {
+    "sha256": "f3943b2b65cdb91b5904bb1ff159ce57069aefb360f407621049b51c8e5a8971",
+    "size": 9973
+  },
+  "live.tar.gz": {
+    "sha256": "0c8998fb19e287f67e4fb22aa7fd16be00249a931320835b71e2bc261674fda1",
+    "size": 82177
+  },
+  "live/inference_service.py": {
+    "sha256": "b66692d74ace44b18fd355486751483cfb5553c612d9345b99d9ae3ffedb237b",
+    "size": 10408
+  },
+  "live/live.py": {
+    "sha256": "b06ddd9ab2064f9e9898de448d631a695150a0d660473a21915c27b5d7e6b137",
+    "size": 4217
+  },
+  "live/live_client.py": {
+    "sha256": "d16b3309ccdc7745eb9b711750f77923247f892150781fd5e3ab3b95d33800f2",
+    "size": 7765
+  },
+  "live/llama.py": {
+    "sha256": "57422332b71ad609969eae12759037846118b714a86d2f1f11713c66278423cd",
+    "size": 8344
+  },
+  "live/qrs_internal_auth.py": {
+    "sha256": "f405f6e0b1e6bee1f4093bda1a317f920c44bfa1830f09072cee7fc6f48d4ef0",
+    "size": 3181
+  },
+  "live/road.py": {
+    "sha256": "f5d044f5f2f7d6ef1936d014701c4625256968bbe6581f927d725ba0b92df428",
+    "size": 18973
+  },
+  "live/scenes.txt": {
+    "sha256": "fe343c3c55c0713449954e08639205860d85632a22a10a4457d60e3587108c62",
+    "size": 376
+  },
+  "live/screen.py": {
+    "sha256": "508de27c625d554ec7709e536bf0cf2aa7741007d4e626eb02e03cc92a799d06",
+    "size": 3825
+  },
+  "live/selector.py": {
+    "sha256": "4077200c1db653f96c78474d5371d8eb22c5c68641e0538a9cec7633eb19c24f",
+    "size": 4247
+  },
+  "live/simulate.py": {
+    "sha256": "32bcee88cc8dd9a41644becb0a7d49d599f3ac58c815c34076f476effde7e4e9",
+    "size": 11293
+  },
+  "live/variants.py": {
+    "sha256": "d875578ece0d62daacdd6f52af472685a867e23e70930e0131d904b8e1de1468",
+    "size": 4134
+  },
+  "live/waitress-3.0.2-py3-none-any.whl": {
+    "sha256": "c56d67fd6e87c2ee598b76abdd4e96cfad1f24cacdea5078d382b1f9d7b5ed2e",
+    "size": 56232
+  },
+  "live/weights.py": {
+    "sha256": "0ad72583ada67296677a20f242fa1f356a671639d2ef54a39f47b25f13255d40",
+    "size": 4332
+  },
+  "llama.bin": {
+    "sha256": "3bfdde943555c78294626a6ccd40184162d066d39774bd2c98dae24943d32cc3",
+    "size": 7160799872
+  },
+  "llama.py": {
+    "sha256": "57422332b71ad609969eae12759037846118b714a86d2f1f11713c66278423cd",
+    "size": 8344
+  },
+  "road.py": {
+    "sha256": "98919a34f085bf487464344579f36aa1c508fc3c25b5b9c9ab59fe16d8f2663f",
+    "size": 18704
+  },
+  "run/model.pt": {
+    "sha256": "814bcef3e5cd26a6b3ced7c123f53dec4255ef120fd3c6d262eaefb423b7ced7",
+    "size": 75367623
+  },
+  "run/predictions.txt": {
+    "sha256": "0e3e268af4054fa751d4307a3fac4fbf5096c42d68b6234bd1a6ac8a31094078",
+    "size": 2898
+  },
+  "run/report.json": {
+    "sha256": "63c7f9ce1135e6ccc52d900d5c4cd9db187f0534fbb7e9856eb9545c1da9bef5",
+    "size": 29403
+  },
+  "run/vision.json": {
+    "sha256": "fe6ab908c24cdba8df960de61db232091a5dc1feeee32f50f0ded75ef9ca3767",
+    "size": 1960
+  },
+  "run/vision.pt": {
+    "sha256": "d478b69e24deb1bd074711c0baa8c7e9649359ef35e43b3e96a0691a2304be7c",
+    "size": 115077
+  },
+  "scenes.txt": {
+    "sha256": "fe343c3c55c0713449954e08639205860d85632a22a10a4457d60e3587108c62",
+    "size": 376
+  },
+  "screen.py": {
+    "sha256": "508de27c625d554ec7709e536bf0cf2aa7741007d4e626eb02e03cc92a799d06",
+    "size": 3825
+  },
+  "selector.py": {
+    "sha256": "4077200c1db653f96c78474d5371d8eb22c5c68641e0538a9cec7633eb19c24f",
+    "size": 4247
+  },
+  "simulate.py": {
+    "sha256": "32bcee88cc8dd9a41644becb0a7d49d599f3ac58c815c34076f476effde7e4e9",
+    "size": 11293
+  },
+  "variants.py": {
+    "sha256": "d875578ece0d62daacdd6f52af472685a867e23e70930e0131d904b8e1de1468",
+    "size": 4134
+  },
+  "vision.py": {
+    "sha256": "457143a4b714c908fe0483f220298b18cfa0f783b35476c2f048a6e6c674600f",
+    "size": 7033
+  }
+}
