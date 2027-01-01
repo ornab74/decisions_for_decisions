@@ -1,0 +1,36 @@
+{
+  "source": "synthetic",
+  "base": null,
+  "labels": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "epoch": 5,
+  "simulated_entropy_bits": 3.3073954490344537,
+  "val_macro_f1": 1.0,
+  "test": {
+    "n": 150,
+    "confusion": [
+      [
+        15,
+        0,
+        0
+      ],
+      [
+        0,
+        66,
+        0
+      ],
+      [
+        0,
+        0,
+        69
+      ]
+    ],
+    "accuracy": 1.0,
+    "high_recall": 1.0,
+    "macro_f1": 1.0
+  },
+  "sha256": "4f34f020fa3fe26f4aa3e3d9379a24c161c7569fcc2ba163eb1fc8093f662e35"
+}

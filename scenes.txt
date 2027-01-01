@@ -1,0 +1,3 @@
+{"scene":{"weather":"clear","traffic":"low","obstacles":"none","road_type":"urban","sensor_notes":"none"}}
+{"scene":{"weather":"rain","traffic":"moderate","obstacles":"none","road_type":"urban","sensor_notes":"none"}}
+{"weather":"ice","traffic":"high","obstacles":"blocked lane","sensor_notes":"none","road_type":"highway"}
