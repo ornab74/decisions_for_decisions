@@ -1,0 +1,77 @@
+{
+  "archive": "RoadReview-2.0.0-Linux-x64.tar.gz",
+  "archive_sha256": "0c14b7d6115afe72cfabca554bca9540e22e56193fd741b50476f870f1ab1b8d",
+  "platform": "Debian 13 x64, Xeon Platinum 8573C, 16 GiB memory limit, shared four-CPU quota",
+  "conditions": "Concurrent GUI, terminal and client integration checks. These wall times include contention. The selected GUI and terminal formats are tested independently of the signed service.",
+  "destination": "Seattle, WA",
+  "live_weather": false,
+  "simulation_only": true,
+  "gui": {
+    "input_format": "Roadscanner",
+    "source": "Manually observed Linux desktop",
+    "device": "cpu",
+    "scan_id_prefix": "11856be9",
+    "simulation_seconds": 330.9,
+    "scenarios": 28,
+    "label": "Low",
+    "displayed_percent": {
+      "Low": 61.1,
+      "Medium": 20.7,
+      "High": 18.2
+    }
+  },
+  "tui": {
+    "input_format": "NAZA",
+    "source": "Standard output of the published Linux TUI with --plain",
+    "device": "cpu",
+    "scan_id": "8214b3a725b87e632d6f7eb4",
+    "inference_seconds": 428.6,
+    "destination_seconds_including_load": 470.72,
+    "layers": 32,
+    "input_tokens": 2178,
+    "scenarios": 28,
+    "label": "Low",
+    "displayed_percent": {
+      "Low": 61.1,
+      "Medium": 20.7,
+      "High": 18.2
+    }
+  },
+  "memory_sample": {
+    "start": "2027-01-01T05:28:37+00:00",
+    "description": "Partial sample during concurrent scans from the public Linux x64 release. Startup and early layers excluded. Sum of live process RSS every 100 ms, excluding system page cache outside process mappings.",
+    "gui": {
+      "n": 3365,
+      "peak_kib": 2215404,
+      "interface_kib_at_peak": 74220,
+      "worker_kib_at_peak": 2141184,
+      "at": "2027-01-01T05:32:07+00:00"
+    },
+    "tui": {
+      "n": 3333,
+      "peak_kib": 2176928,
+      "interface_kib_at_peak": 52160,
+      "worker_kib_at_peak": 2124768,
+      "at": "2027-01-01T05:31:27+00:00"
+    },
+    "stop": "2027-01-01T05:34:29+00:00"
+  },
+  "negative_tests": {
+    "missing_weights": {
+      "exit_code": 1,
+      "emitted_result": false,
+      "diagnostic": "Missing h200/report.json. Choose Install and activate in Models, /download or setup."
+    },
+    "cuda_without_installed_gpu_engine": {
+      "exit_code": 1,
+      "emitted_result": false,
+      "diagnostic": "Engine missing. Open Models and install, run /download in the TUI, or use setup."
+    },
+    "damaged_decision_checkpoint": {
+      "exit_code": 1,
+      "emitted_result": false,
+      "diagnostic": "Starting local PyTorch  0/32\nValueError SHA-256 mismatch for <test-folder>/h200/model.pt",
+      "fixture": "One bit flipped in a temporary copy of the checkpoint. A size-only placeholder for the base was never loaded."
+    }
+  }
+}

@@ -21,6 +21,14 @@ The 4,096 by 4,096 matrix used on the last 28 scene vectors matched all 16,777,2
 
 To repeat this test from a [source installation](LOCAL_SETUP.md#5-source-installation) with PyTorch, run `python scripts/audit_forward.py --device cpu --models /path/to/models`. The [script](scripts/audit_forward.py) accepts `--device cuda` for a GPU test. It raises an error for missing blocks, unexpected devices or a projection that differs from the trained checkpoint. Use [check_local.py](scripts/check_local.py) separately for comparison with the H200 reference.
 
+### Testing the public release
+
+We downloaded all 17 assets from [v2.0.0](https://github.com/ornab74/decisions_for_decisions/releases/tag/v2.0.0) and verified GitHub's SHA-256 digests, the release manifest and every file in the three portable package manifests. The [release record](results/release-2.0.0.json) includes the 144-file source archive check, worker source checks, runtime lock files and links to the installed CPU tests. The portable packages excluded the v1 Seattle table, lexical checkpoint and portable classifier weights. Historical research files remain available separately in the source tree.
+
+The [second Linux check](results/v2-local-installed.json) used the public x64 download with the GUI and terminal running concurrently. The Roadscanner-format GUI showed scan `11856be9…` and the NAZA-format terminal showed `8214b3a7…`. With live weather off, both Seattle simulations displayed 61.1% Low, 20.7% Medium and 18.2% High. Those figures describe the weighted scenarios. The same executable produced no classification for an empty model folder, a one-bit error in a temporary checkpoint copy, or a request for an absent CUDA engine.
+
+A separate [signed service check](results/v2-scanner-clients.json) exercised the patched NAZA CLI, the four Roadscanner client functions and direct requests on a local CPU. For each of four examples the three paths agreed on Low, Medium, High or manual review. The two destination calls each returned a simulated Low band for Seattle. The log recorded all 14 model passes through the projection and four experts. The test covered the signed integration layer. The Roadscanner website, accounts and databases were outside its scope. See [instructions for both clients](LOCAL_SETUP.md#6-connect-naza-and-roadscanner-on-the-same-computer).
+
 ## Destination study with observed pavement
 
 The frozen destination-only model predicted **Low at all 411 eligible Finnish stations** in a single winter check. It matched 12 of 411 derived pavement bands (2.92%) and missed all 162 High bands. Always Medium matched 237 of 411. The local control made the same categorical predictions. Road surface categories are a proxy and cannot measure a person's travel risk. [Protocol](results/FIELD_PROTOCOL.md) · [Scores](results/field-scores.json) · [Input sensitivity after the test](results/sensitivity.json)

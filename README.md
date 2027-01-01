@@ -7,7 +7,7 @@ Enter a destination or five observations. Every valid scan runs the original **L
 > [!WARNING]
 > A destination band describes **simulated scenarios**. It cannot establish current road conditions or a safe route. In a prospective winter test the destination system predicted Low at every eligible site and missed all 162 High pavement bands. Do not use these results for driving decisions or vehicle control.
 
-[Download v2.0.0](https://github.com/ornab74/decisions_for_decisions/releases/tag/v2.0.0) · [Setup and troubleshooting](LOCAL_SETUP.md) · [RAM and disk](REQUIREMENTS.md) · [CPU verification](results/llama-local-cpu.json) · [Layer and weight trace](RESULTS.md#which-operations-ran-during-a-scan) · [Original H200 backup](backup/README.md) · [Research paper](#paper)
+[Download v2.0.0](https://github.com/ornab74/decisions_for_decisions/releases/tag/v2.0.0) · [Setup and troubleshooting](LOCAL_SETUP.md) · [RAM and disk](REQUIREMENTS.md) · [CPU verification](results/llama-local-cpu.json) · [Layer and weight trace](RESULTS.md#which-operations-ran-during-a-scan) · [Release tests](RESULTS.md#testing-the-public-release) · [Original H200 backup](backup/README.md) · [Research paper](#paper)
 
 | Platform | Download | First launch |
 |---|---|---|

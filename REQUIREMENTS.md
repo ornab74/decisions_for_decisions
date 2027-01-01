@@ -34,6 +34,8 @@ The CPU, selected numerical precision, file cache and background load affect per
 
 The fourth row records a separate pre-release build on a shared Xeon Platinum 8573C with a four-CPU quota and 16 GiB memory limit. Other checks ran concurrently. Startup took 40.79 seconds. The GUI process alone peaked at 74.4 MiB, while its worker peaked at 2,097.9 MiB. Their individual peaks occurred at different times. The full run produced three distinct destination execution IDs. The [measurement log](results/linux-llama-local.json) includes the hashes of that build and timestamps for both GUI scans.
 
+We also [ran the downloaded x64 release](results/v2-local-installed.json) on the shared Debian host. The GUI took 330.9 seconds after loading and the TUI took 470.72 seconds including load. A separate signed integration run overlapped both. Sampling during these scans found combined RSS as high as 2,163.5 MiB for the GUI and 2,125.9 MiB for the terminal. Sampling began after startup and missed early layers, so the full-run measurements in the table are better for capacity planning.
+
 ## Disk
 
 | Item | Size or allowance |

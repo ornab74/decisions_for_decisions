@@ -1,0 +1,63 @@
+{
+  "purpose": "Integration test of the local CPU model over a signed loopback interface during v2 development, using simulated scenes.",
+  "started_utc": "2027-01-01T05:00:16+00:00",
+  "last_result_utc": "2027-01-01T05:33:31+00:00",
+  "scope": "Patched NAZA main.py and the pinned Roadscanner config, status, readiness and prediction functions. The Roadscanner website, accounts and databases were not started.",
+  "backend": {
+    "base_sha256": "3bfdde943555c78294626a6ccd40184162d066d39774bd2c98dae24943d32cc3",
+    "device": "CPU",
+    "engine": "cpu",
+    "instance": "cbc7fe9a85bc",
+    "kind": "llama",
+    "ready": true,
+    "sha256": "814bcef3e5cd26a6b3ced7c123f53dec4255ef120fd3c6d262eaefb423b7ced7",
+    "threads": 3,
+    "torch": "2.16.0+cpu",
+    "training": "SIMULATED"
+  },
+  "inputs": {
+    "NAZA": {
+      "repository": "https://github.com/ornab74/NAZA",
+      "upstream_commit": "65914e1a5f950f8a6b43811bfd54c792ce8c4cd1",
+      "patch": "naza-live.patch",
+      "patch_sha256": "7f6f3f1092bbc9a4d0adebaf1a29af02dfba81a9b954a99707cbc0a7fa05f3ad",
+      "patched_main_sha256": "6d8b22d93787a2d10d86f2da4db1842362517de3997924a7edbb58f224314780"
+    },
+    "roadscanner": {
+      "repository": "https://github.com/ornab74/roadscanner",
+      "upstream_commit": "5a56c1748801ff83032a2de86e46fae31469d80d",
+      "patch": "roadscanner-local.patch",
+      "patch_sha256": "7e4b8c69ab684a6e6874541dbad9a9911ccd480e4855a6788bef5fa9eeee3745",
+      "patched_main_sha256": "d7bd0b57feaab37801b48699cf69ca0873f8653ba45e2fa85aa556af3be5d307"
+    }
+  },
+  "run": "python check_integrations.py --expect llama --destination",
+  "completed_forward_passes": 14,
+  "checks_per_scene": [
+    "NAZA",
+    "Roadscanner",
+    "direct signed control request"
+  ],
+  "destination_checks": [
+    "NAZA scenario batch",
+    "Roadscanner classification with destination only"
+  ],
+  "observed_422_for_incomplete_scene": true,
+  "log_checks": [
+    "PASS Low through both upstream clients",
+    "PASS Medium through both upstream clients",
+    "PASS High through both upstream clients",
+    "PASS review through both upstream clients",
+    "PASS one destination only, simulated band Low through NAZA and Roadscanner"
+  ],
+  "observed_layer_checkpoints_per_request": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    32
+  ]
+}
