@@ -1,0 +1,136 @@
+{
+  "input_sha256": "f1c15d68003eee5bfba6f1ef0d54babe2c95ecb5db52c1e2feca1572b0d21deb",
+  "provenance": "DERIVED",
+  "simulation_only": true,
+  "selector_entropy_bits": [
+    [
+      0.9198604365906651,
+      0.9814759932754354,
+      0.7254988181817736,
+      1.1071999196672846
+    ],
+    [
+      1.3947081536743366,
+      1.2416173387380867,
+      0.26240961014578984,
+      0.2983090581257919
+    ]
+  ],
+  "control_intervals_overlap": true,
+  "paths": [
+    {
+      "name": "Direct",
+      "shift_js_bits": 0.04541956191051799,
+      "station_information_bits": 1.3405828288296515,
+      "no_selector_channel_tests": {
+        "nominal": 17.377,
+        "gain_drift": 17.372,
+        "dropout": 16.982,
+        "outlier": 17.377
+      },
+      "paired_30pct_reduction": {
+        "demand": {
+          "delta_points": 6.055,
+          "paired_se_points": 1.625
+        },
+        "wetness": {
+          "delta_points": -7.227,
+          "paired_se_points": 1.178
+        },
+        "sight_loss": {
+          "delta_points": -10.156,
+          "paired_se_points": 1.336
+        },
+        "merge": {
+          "delta_points": -2.539,
+          "paired_se_points": 1.083
+        }
+      },
+      "teleportation": {
+        "uncorrected_distance": 2.7755575615628914e-16,
+        "fidelity": 0.9644078276500333,
+        "reconstructed_probability": 0.21593101998302727
+      },
+      "no_selector_interval": [
+        5.902875409444171,
+        28.851124590555827
+      ]
+    },
+    {
+      "name": "Relief",
+      "shift_js_bits": 0.1014734298173261,
+      "station_information_bits": 1.3280377175757954,
+      "no_selector_channel_tests": {
+        "nominal": 35.737,
+        "gain_drift": 35.728,
+        "dropout": 35.137,
+        "outlier": 35.736
+      },
+      "paired_30pct_reduction": {
+        "demand": {
+          "delta_points": 5.664,
+          "paired_se_points": 1.968
+        },
+        "wetness": {
+          "delta_points": -19.141,
+          "paired_se_points": 1.74
+        },
+        "sight_loss": {
+          "delta_points": -15.625,
+          "paired_se_points": 1.606
+        },
+        "merge": {
+          "delta_points": -2.148,
+          "paired_se_points": 1.119
+        }
+      },
+      "teleportation": {
+        "uncorrected_distance": 4.710277376051325e-16,
+        "fidelity": 0.9644078276500332,
+        "reconstructed_probability": 0.4017870326085707
+      },
+      "no_selector_interval": [
+        24.262875409444174,
+        47.211124590555826
+      ]
+    },
+    {
+      "name": "Bypass",
+      "shift_js_bits": 0.10565609148001709,
+      "station_information_bits": 1.3559040678381153,
+      "no_selector_channel_tests": {
+        "nominal": 73.626,
+        "gain_drift": 73.623,
+        "dropout": 73.05,
+        "outlier": 73.626
+      },
+      "paired_30pct_reduction": {
+        "demand": {
+          "delta_points": 8.789,
+          "paired_se_points": 1.716
+        },
+        "wetness": {
+          "delta_points": -25.391,
+          "paired_se_points": 1.925
+        },
+        "sight_loss": {
+          "delta_points": -24.609,
+          "paired_se_points": 1.905
+        },
+        "merge": {
+          "delta_points": -0.586,
+          "paired_se_points": 0.896
+        }
+      },
+      "teleportation": {
+        "uncorrected_distance": 3.1401849173675503e-16,
+        "fidelity": 0.9644078276500332,
+        "reconstructed_probability": 0.7402846100261271
+      },
+      "no_selector_interval": [
+        62.15187540944417,
+        85.10012459055584
+      ]
+    }
+  ]
+}

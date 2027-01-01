@@ -1,0 +1,32 @@
+{
+  "worlds": 816,
+  "calibration_routes": 240,
+  "radius_points": 11.474124590555828,
+  "simultaneous_coverage": 0.9270833333333334,
+  "mc48_route_mae": 4.6531,
+  "event_training_routes": 1152,
+  "stacking_routes": 768,
+  "held_out_routes": 288,
+  "target_draws_per_route": 192,
+  "pilot_draws": 6,
+  "seed": 1141,
+  "torch_seed": 107,
+  "torch_version": "2.16.0+cpu",
+  "numpy_version": "2.3.5",
+  "route_mae": 3.7169,
+  "pilot_route_mae": 11.9267,
+  "constant_route_mae": 22.5496,
+  "event_mae": 1.5659,
+  "pilot_event_mae": 4.9187,
+  "event_mae_by_class": [
+    2.0048,
+    2.8545,
+    0.9501,
+    1.2407,
+    1.225,
+    1.1203
+  ],
+  "simulated_only": true,
+  "selector_used_in_holdout": false,
+  "sha256": "ba9120b6215c37bf62b7b7003b23ea79d6bc443951afe66d80d55c098cafafdd"
+}

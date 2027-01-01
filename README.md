@@ -12,6 +12,10 @@ What can a city name tell you about the next six minutes on the road? Follow Gra
 
 ---
 
+**[Route lab · experimental source build](docs/ROUTE-LAB.md)** — Enter a destination to compare three simulated paths. Explore 42,336 approach cells, a five-qubit walk, two Llama 2 classification passes and separate event and route models. [London](routes/london.json) · [Sydney](routes/sydney.json) · [24 experiments and evaluation](docs/ROUTE-LAB.md#24-design-experiments)
+
+The physical road-link hypothesis is untested. The default starting point and all roads are simulated. Run `python app.py route "London UK"` after [source setup](docs/ROUTE-LAB.md#run-the-source-build). The v3.0.0 downloads below predate Route lab.
+
 **3.0 · Windows and Linux · Local Llama 2 7B · GUI and terminal**
 
 Enter one city or a coordinate pair. Road review feeds the **place, coordinates, local time and 81 simulated cells directly into Llama 2 7B**. Two attention graphs run within the same forward pass. The application displays the predicted queue occupancy band six simulated minutes later, the three raw class logits, their softmax percentages and a comparison with long edges turned off.

@@ -199,7 +199,25 @@ class LocalClient:
                     or self.status() != info
                 ):
                     raise RuntimeError("Incomplete local inference. No result issued.")
-                if "grid" in payload:
+                if "route_prompts" in payload:
+                    stats = message["inference"]
+                    logits = message["logits"]
+                    if (
+                        stats["protocol"] != "route-choices-v1"
+                        or stats["choices"] != "ABCDEF"
+                        or stats["prompts"] != 4
+                        or stats["prompt_sha256"]
+                        != grid_spec.digest(payload["route_prompts"])
+                        or stats["logits_sha256"] != grid_spec.digest(logits)
+                        or len(logits) != 4
+                        or any(
+                            len(row) != 6
+                            or any(not grid_spec.number(x, -1e6, 1e6) for x in row)
+                            for row in logits
+                        )
+                    ):
+                        raise RuntimeError("Invalid route inference")
+                elif "grid" in payload:
                     grid_spec.require_result(message, payload["grid"])
                     stats = message["inference"]
                 else:
@@ -223,6 +241,14 @@ class LocalClient:
                 self.close()
                 raise
             return info, message
+
+    def route_choices(self, prompts):
+        info, message = self._execute({"route_prompts": prompts}, None)
+        return {
+            "inference": message["inference"],
+            "logits": message["logits"],
+            "backend": info,
+        }
 
     def predict_grid(self, grid, source="NAZA", progress=None):
         if source not in SOURCES:

@@ -99,6 +99,8 @@ class Terminal:
                 "Fixed simulation clock  ·  " + self.at.isoformat(timespec="minutes")
             )
         self.note("Enter a destination or /help. Try Seattle, WA or London, UK.")
+        if hasattr(self.client, "route_choices"):
+            self.note("Use /route London UK for three simulated A-to-B corridors.")
 
     def bars(self, score):
         n = max(5, min(46, self.width - 17))
@@ -194,6 +196,7 @@ class Terminal:
                 ("/folder", "set local weights folder"),
                 ("/scanner", "switch between NAZA and Roadscanner"),
                 ("/scene", "review five observed fields"),
+                ("/route", "compare simulated paths to a destination (local)"),
                 ("/grid", "show the last 9 by 9 simulation"),
                 ("/weather", "cycle off, cached and NOAA download"),
                 ("/history", "last eight results in this session"),
@@ -226,6 +229,16 @@ class Terminal:
                 raise ValueError("Use /folder followed by a path")
             self.client.configure(Path(folder), self.client.device)
             self.note(self.client.describe())
+        elif s.partition(" ")[0] == "/route":
+            import route_lab
+
+            query = s.partition(" ")[2].strip()
+            if not query:
+                raise ValueError("Enter /route followed by a destination")
+            result = route_lab.scan(self.client, query, at=self.at)
+            print(route_lab.summary(result))
+            if self.receipts:
+                self.note(str(save_receipt(result, self.receipts)))
         elif s == "/scanner":
             self.source = SOURCES[1 - SOURCES.index(self.source)]
             print(self.source)

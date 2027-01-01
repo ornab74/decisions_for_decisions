@@ -143,6 +143,14 @@ class Console:
         )
         self.tabs.pack(fill="both", expand=True, padx=20, pady=(0, 2))
         trip = self.tabs.add("Destination")
+        self.route_lab = None
+        if hasattr(client, "route_choices"):
+            from route_tab import RouteTab
+
+            route = self.tabs.add("Route lab")
+            route.grid_columnconfigure((0, 1), weight=1, uniform="sides")
+            route.grid_rowconfigure(0, weight=1)
+            self.route_lab = RouteTab(self, route)
         scan = self.tabs.add("Scene lab")
         history = self.tabs.add("Session")
         spatial = self.tabs.add("Surface lattice")
@@ -177,6 +185,8 @@ class Console:
             lambda _event: (
                 self.trip.submit()
                 if self.tabs.get() == "Destination"
+                else self.route_lab.submit()
+                if self.tabs.get() == "Route lab"
                 else self.submit()
                 if self.tabs.get() == "Scene lab"
                 else None
@@ -420,6 +430,8 @@ class Console:
         self.check.configure(state="disabled")
         self.go.configure(state="disabled")
         self.trip.go.configure(state="disabled")
+        if self.route_lab:
+            self.route_lab.go.configure(state="disabled")
         for control in self.models.controls:
             control.configure(state="disabled")
         future = self.pool.submit(task)
@@ -444,6 +456,8 @@ class Console:
                 control.configure(state="normal")
             self.go.configure(state="normal")
             self.trip.go.configure(state="normal")
+            if self.route_lab:
+                self.route_lab.go.configure(state="normal")
             self.check.configure(state="normal")
             try:
                 result = future.result()

@@ -32,6 +32,7 @@ def command_line(argv):
         ("setup", "install the engine and the verified Llama plus decision weights"),
         ("verify", "load and verify the selected local model without downloading"),
         ("self-test", "run all four example scenes through Llama"),
+        ("route", "compare three simulated corridors through a shared world"),
         ("destination", "simulate a location with 81 Llama grid cells"),
         ("scene", "review a scene file or JSON lines from stdin"),
         ("serve", "start a signed local Llama scanner on loopback"),
@@ -57,6 +58,15 @@ def command_line(argv):
                 type=Path,
                 help="Opt in to saving destination JSON including the resolved coordinates in this directory",
             )
+        if choice == "route":
+            from destination import clock_arg
+
+            p.add_argument("place")
+            p.add_argument("--origin")
+            p.add_argument("--at", type=clock_arg)
+            p.add_argument("--seed", type=int, default=42)
+            p.add_argument("--audit", action="store_true")
+            p.add_argument("--json", action="store_true")
         if choice == "destination":
             p.add_argument("place")
             p.add_argument("--json", action="store_true")
@@ -86,6 +96,9 @@ def command_line(argv):
 
 def package_test():
     import motion
+    import route_lab
+
+    route_lab.weights()
     from local_runtime import FROZEN, WORKER_FILES, lockfile, uv_path
     from weights import BUNDLES, verify_file
 
@@ -247,6 +260,22 @@ def main():
                 coupling=args.coupling,
                 receipts=args.receipts,
             ).run()
+        elif cmd == "route":
+            import route_lab
+
+            result = route_lab.scan(
+                client,
+                args.place,
+                origin=args.origin,
+                at=args.at,
+                seed=args.seed,
+                audit=args.audit,
+            )
+            print(
+                json.dumps(result, allow_nan=False, indent=2)
+                if args.json
+                else route_lab.summary(result)
+            )
         elif cmd == "destination":
             import destination
 

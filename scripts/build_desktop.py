@@ -59,6 +59,7 @@ else:
 for item in (
     *weights.BUNDLES["destination"],
     "portable/vision.npz",
+    "routes/heads.npz",
     "live_choices.json",
     "scenes.txt",
     "examples/incomplete.json",

@@ -497,6 +497,12 @@ def load(folder, base=None, *, device="auto", progress=None):
 
             return scan(model.base, data, progress)
 
+        def route_choices(prompts, progress):
+            from route_llama import decode
+
+            return decode(model.base, prompts, progress)
+
+        predict.route_choices = route_choices
         predict.grid = grid
     predict.many = many
     predict.device = model.device
