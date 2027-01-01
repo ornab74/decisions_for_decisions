@@ -1,0 +1,111 @@
+{
+  "purpose": "Post-fit diagnostic on demonstration inputs. No training, threshold or hyperparameter changes.",
+  "reference": "Synthetic queue generator used for training, with new random draws. No road observations.",
+  "class_order": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "numpy": "2.3.5",
+  "trials_per_seed": 256,
+  "trials_per_city": 65536,
+  "center_index": 40,
+  "cities": {
+    "London": {
+      "input_sha256": "eda8c3ccdfb9b4877744036ae265d9beec0e1d1c08d2150b27a97d91c0798182",
+      "receipt_sha256": "3c7e03989e11db91b8a83b9f5d291c96f016faf8fb7505670eb10576df21f30b",
+      "first_seed": 80000,
+      "last_seed": 80255,
+      "counts": [
+        820,
+        9921,
+        54795
+      ],
+      "rollout_frequencies": [
+        0.01251220703125,
+        0.1513824462890625,
+        0.8361053466796875
+      ],
+      "rollout_band": "High",
+      "desktop_softmax": [
+        0.03501584158482321,
+        0.3174481831829746,
+        0.6475359752322022
+      ],
+      "desktop_band": "High",
+      "total_variation": 0.1885693714474853
+    },
+    "Sydney": {
+      "input_sha256": "42a7823a66a8e7ddbc2e8586e59888caf9ef7bc09951241fc536e99f0ba7afff",
+      "receipt_sha256": "932ed9a4dfdb46d7eef02d4e44c08f5418564eb5b0c9a2161f9594b24bdf5c16",
+      "first_seed": 80256,
+      "last_seed": 80511,
+      "counts": [
+        1293,
+        12355,
+        51888
+      ],
+      "rollout_frequencies": [
+        0.0197296142578125,
+        0.1885223388671875,
+        0.791748046875
+      ],
+      "rollout_band": "High",
+      "desktop_softmax": [
+        0.03928321804351169,
+        0.2833643655458022,
+        0.6773524164106861
+      ],
+      "desktop_band": "High",
+      "total_variation": 0.11439563046431389
+    },
+    "Seattle": {
+      "input_sha256": "dd39eff8a819211b360a0142aa8b701143107cf6dd07272eb678a6bd37fda09a",
+      "receipt_sha256": "23bf30808643aad1a302867b61d0fc9f8addf8bbc721fec3f4ad13414599632d",
+      "first_seed": 80512,
+      "last_seed": 80767,
+      "counts": [
+        58879,
+        6241,
+        416
+      ],
+      "rollout_frequencies": [
+        0.8984222412109375,
+        0.0952301025390625,
+        0.00634765625
+      ],
+      "rollout_band": "Low",
+      "desktop_softmax": [
+        0.9301527577466423,
+        0.06533693820494679,
+        0.004510304048410908
+      ],
+      "desktop_band": "Low",
+      "total_variation": 0.0317305165357048
+    },
+    "Tokyo": {
+      "input_sha256": "13a316fc0dc427cb724fcf12d0084a6285ce6695f06382f776ead86894406c16",
+      "receipt_sha256": "b95baa8fa5355492c2b3f3ab64215aa59b94c82c498bcae6d3eed40bdf35662e",
+      "first_seed": 80768,
+      "last_seed": 81023,
+      "counts": [
+        6648,
+        23695,
+        35193
+      ],
+      "rollout_frequencies": [
+        0.1014404296875,
+        0.3615570068359375,
+        0.5370025634765625
+      ],
+      "rollout_band": "High",
+      "desktop_softmax": [
+        0.22334191246486143,
+        0.3962529761786806,
+        0.3804051113564579
+      ],
+      "desktop_band": "Medium",
+      "total_variation": 0.15659745212010456
+    }
+  }
+}

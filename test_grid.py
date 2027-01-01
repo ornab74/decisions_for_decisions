@@ -28,6 +28,16 @@ AT = datetime(2027, 1, 1, 6, 30, tzinfo=UTC)
 
 
 class Geometry(unittest.TestCase):
+    def test_coordinate_probe_preserves_the_field_and_text_length(self):
+        from scripts.probe_latitude import paired_inputs
+
+        a, b = paired_inputs()
+        self.assertEqual({k for k in a if a[k] != b[k]}, {"lat"})
+        self.assertAlmostEqual(b["lat"] - a["lat"], 0.01)
+        p, q = spec.prefix(a), spec.prefix(b)
+        self.assertEqual(len(p), len(q))
+        self.assertEqual(sum(x != y for x, y in zip(p, q, strict=True)), 1)
+
     def test_index_and_aliases(self):
         def data(name, at=AT):
             return city_grid.prepare(places.resolve(name), at, [])[0]
@@ -345,6 +355,35 @@ class GridContracts(unittest.TestCase):
 
 
 class PublishedSpatialArtifacts(unittest.TestCase):
+    def test_desktop_logits_and_rollout_inputs(self):
+        from scripts.check_city_targets import BATCHES, CITIES
+        from scripts.verify_receipts import check_comparison, inspect
+
+        root = Path("results")
+        targets = json.loads((root / "v3-city-targets.json").read_bytes())
+        self.assertEqual(targets["trials_per_city"], BATCHES * grid_training.TRIALS)
+        self.assertEqual(set(targets["cities"]), set(CITIES))
+        rows = []
+        for name in CITIES:
+            file = root / "v3-desktop" / (name.lower() + ".json")
+            data = json.loads(file.read_bytes())
+            row = inspect(data)
+            rows.append(row)
+            check = targets["cities"][name]
+            self.assertEqual(check["receipt_sha256"], row["receipt_sha256"])
+            self.assertEqual(check["input_sha256"], spec.digest(data["model_input"]))
+            self.assertEqual(check["desktop_band"], row["nonlocal_band"])
+            counts = np.asarray(check["counts"])
+            self.assertEqual(sum(counts), targets["trials_per_city"])
+            self.assertEqual(check["rollout_band"], spec.LABELS[int(counts.argmax())])
+            np.testing.assert_allclose(
+                check["rollout_frequencies"], counts / targets["trials_per_city"]
+            )
+            np.testing.assert_allclose(
+                check["desktop_softmax"], [row["nonlocal_p_" + k] for k in spec.LABELS]
+            )
+        check_comparison(rows, json.loads((root / "v3-grid-audit.json").read_bytes()))
+
     def test_training_archive_and_head(self):
         for bundle in ("training", "spatial"):
             for name in weights.BUNDLES[bundle]:

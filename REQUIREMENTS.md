@@ -1,8 +1,8 @@
-# Hardware and disk requirements for Road review 2.0
+# Hardware and disk requirements for Road review 3.0
 
 **Plan for a 64-bit system with 16 GiB of RAM, a local SSD and 12 GB free for CPU setup.** For an NVIDIA installation, allow 26 GB of free disk and check that the GPU and driver support the CUDA 12.8 PyTorch distribution. These are planning allowances. They include room for installation and system use. They are not measured minimum requirements.
 
-The earlier 78.2 MiB Linux result applies only to [v1.0.0](https://github.com/ornab74/decisions_for_decisions/blob/v1.0.0/REQUIREMENTS.md). That app integrated stored H200 scores for destinations and used a separate lightweight scene model. **Version 2 runs the original 7B Llama backbone with the learned decision parameters every time.** The interface and the model worker are separate processes. Looking only at the window's process understates total memory.
+The earlier 78.2 MiB Linux result applies only to [v1.0.0](https://github.com/ornab74/decisions_for_decisions/blob/v1.0.0/REQUIREMENTS.md). That app integrated stored H200 scores for destinations and used a separate lightweight scene model. **Version 3 runs all 32 blocks of the 7B Llama backbone on every valid destination, with a trained dense attention projection and spatial classifier.** The interface and the model worker are separate processes. Looking only at the window's process understates total memory.
 
 ## Platforms
 
@@ -19,22 +19,15 @@ The GUI and terminal share files. They each start their own worker if run concur
 
 ## Measurements of the installed application
 
-Each Linux test runs two fresh 28-scenario GUI scans, two individual scene scans, the motion tab, another model verification and a separate 28-scenario terminal run. The Linux RAM values below are **combined, simultaneously sampled RSS** for the interface and the actual inference worker. The Windows job times one fresh destination through each interface. The GUI timings for Windows cover the forward pass. Linux measurements cover submission through display.
+The Linux measurement runs a GUI simulation for Seattle, one for London, a Rain scene and an incomplete scene. It checks the motion tab and verifies the model files. A separate terminal process submits Seattle again. The test rejects identical hidden states or raw spatial outputs across the two cities, even if their execution IDs differ. It does not require a particular band.
 
-| CPU test | Peak GUI + worker | Peak TUI + worker | GUI scan after loading | TUI scan including load |
-|---|---:|---:|---:|---:|
-| [Linux x64, FP32](results/v2-linux-x64.json) | 3,093.4 MiB | 2,996.3 MiB | 93.58 s and 94.50 s | 100.42 s |
-| [Linux ARM64, FP32](results/v2-linux-arm64.json) | 3,380.7 MiB | 3,375.5 MiB | 69.67 s and 69.51 s | 74.48 s |
-| [Windows x64, FP32](https://github.com/ornab74/decisions_for_decisions/actions/runs/53093369377/job/164409792125) | Unmeasured | Unmeasured | 75.74 s | 87.70 s |
-| [Local Debian x64, BF16](results/linux-llama-local.json) | 2,169.5 MiB | 2,125.3 MiB | 237.13 s and 286.41 s | 322.35 s |
+See the [release benchmarks](https://github.com/ornab74/decisions_for_decisions/releases/tag/v3.0.0) for process memory, timing and file sizes. Both Linux architectures include an independent JSON log.
 
-The first three rows are installed builds from the [v2.0.0 release workflow](https://github.com/ornab74/decisions_for_decisions/actions/runs/53093369377). Linux GUI startup took 7.77 seconds on x64 and 5.51 seconds on ARM64. The Windows TUI reported 77.6 seconds for inference and 87.70 seconds for the destination request, including model load. The Linux TUI measurements additionally cover process launch and shutdown.
+The [four-city Linux desktop session](results/v3-local-linux.json) used the local packaged x64 candidate with Tk 8.6 and a separate PyTorch 2.16 CPU worker using four threads and BF16. The combined peak was **2,141.1 MiB**, sampled every 200 ms from the two processes. The window alone reached 104.1 MiB. The worker's separate peak was 2,051.9 MiB. Their maxima occurred at different times. Wall times after loading were 134.68 s for London, 121.76 s for Sydney, 111.00 s for Seattle and 148.84 s for Tokyo.
 
-The CPU, selected numerical precision, file cache and background load affect performance. On other runners a [pre-release Windows x64 BF16 run](https://github.com/ornab74/decisions_for_decisions/actions/runs/53092111489/job/164405778614) took 28.25 seconds per GUI forward pass. Earlier [Linux x64](https://github.com/ornab74/decisions_for_decisions/actions/runs/53092343663/job/164406536847) and [Linux ARM64](https://github.com/ornab74/decisions_for_decisions/actions/runs/53092343663/job/164406536519) runs peaked at 3,149.1 and 3,395.7 MiB respectively. These comparisons cannot isolate an operating-system effect.
+The local host was also doing an independent model audit during these scans. Its CPU quota was four cores. The other audit and scanner processes are excluded from the GUI memory figures and competed for CPU time. The locally built archive was 55.74 MiB and extracted to 136.5 MiB. The complete installed CPU stack used about **8.48 GB**, adding the actual model file lengths to allocated application, engine and Python space. This local candidate used a system Tk build for the desktop. The release workflow packages each target independently.
 
-The fourth row records a separate pre-release build on a shared Xeon Platinum 8573C with a four-CPU quota and 16 GiB memory limit. Other checks ran concurrently. Startup took 40.79 seconds. The GUI process alone peaked at 74.4 MiB, while its worker peaked at 2,097.9 MiB. Their individual peaks occurred at different times. The full run produced three distinct destination execution IDs. The [measurement log](results/linux-llama-local.json) includes the hashes of that build and timestamps for both GUI scans.
-
-We also [ran the downloaded x64 release](results/v2-local-installed.json) on the shared Debian host. The GUI took 330.9 seconds after loading and the TUI took 470.72 seconds including load. A separate signed integration run overlapped both. Sampling during these scans found combined RSS as high as 2,163.5 MiB for the GUI and 2,125.9 MiB for the terminal. Sampling began after startup and missed early layers, so the full-run measurements in the table are better for capacity planning.
+The first scan can be slower when the kernel has to read the file from disk. Background work, the selected precision, processor instructions, thread count, available memory and storage throughput all affect the result. Compare machines using the exact runtime, file hashes and numbers in each benchmark. The [version 2 measurements](https://github.com/ornab74/decisions_for_decisions/blob/v2.0.0/REQUIREMENTS.md) covered a different workload of 28 hypothetical scenes.
 
 ## Disk
 
@@ -45,21 +38,19 @@ We also [ran the downloaded x64 release](results/v2-local-installed.json) on the
 | Training and calibration report | 29,403 bytes |
 | **Weight directory total** | **7,236,196,898 bytes, about 6.74 GiB** |
 | Linux x64 private CPU Python and libraries in the local test | About 1.01 GiB allocated |
-| Extracted v2.0.0 Linux x64 application | 167.2 MiB allocated |
-| Extracted v2.0.0 Linux ARM64 application | 158.4 MiB allocated |
-| Linux ARM64 private CPU Python and libraries | About 854 MiB allocated |
+| Spatial classifier | 49,670 bytes, already in the application |
 | CPU setup allowance including transfer and installation space | 12 GB free |
 | NVIDIA setup allowance including CUDA libraries | 26 GB free |
 
-Using model file sizes plus allocated application and runtime space, the installed CPU stack totaled about **8.50 GB on Linux x64** and **8.30 GB on Linux ARM64**, excluding the downloaded archive. These figures use GB for decimal bytes and GiB for binary bytes. The weights are identical across devices. Installing both engines adds runtime files but needs only one model directory. On Linux, a per-user installation and a retained extracted archive occupy separate space. The download staging file is on the same filesystem as its final destination. Verify available space on **both drives** when the models and runtime are in different locations. Choose a filesystem that supports files larger than 4 GiB.
+The private runtime, application and the model directory are separate. A second CPU or GPU runtime can share the same 7,236,196,898 bytes of downloaded model files. The application bundles both the queue readout and the offline geography index. Its training archive, the 28-scenario table and historical prediction files are excluded. Generated training activations occupy additional space only for users reproducing training from source.
 
 ## What the CPU holds in memory
 
 The worker hashes the complete file when loading it and uses a read-only mapping. It retains embeddings, the final block, the trained projection and task heads. It reconstructs earlier blocks from Q8_0 one at a time. As it advances, the OS can reclaim clean pages. Linux also receives an explicit hint to drop consumed mapping pages. The OS may still cache those bytes, helping later scans. A single snapshot of resident memory cannot tell you the total bytes read or the size of the model.
 
-The input grid has 28 hypothetical scenes and 25 distinct field probes. The worker recomputes its 2,178 prompt tokens each scan. A request-local prefix tree avoids duplicate projections for identical histories. It has 1,014 nodes on this suite. The model never needs 28 separate copies of the base. The final attention projection is a learned dense 4,096 by 4,096 FP32 matrix.
+Each destination embeds one tokenized prefix plus 162 continuous site tokens. The prefix length depends on the city name, coordinates and local clock. Two copies of the same 81-cell field are advanced in separate attention graphs. No prior scan's activations are reused. The total may be shorter than the version 2 scene workload but still uses all transformer blocks and the original base file.
 
-The [fresh CPU comparison](results/llama-local-cpu.json) used PyTorch 2.16.0+cpu, BF16, four CPU threads and the specified base and checkpoint hashes. Two full forward passes took about 173 and 196 seconds on that shared machine. Timing excludes installation, process creation and initial model verification. It varies significantly with memory bandwidth, host load, processor capabilities and OS file cache. A CPU without native BF16 can require more working memory for FP32 matrix operations.
+The worker streams dequantized layers on CPU. A 7.16 GB base file can therefore coexist with a lower peak resident set. Part of the model may also be cached by the operating system outside the memory reported for this pair of processes. A low memory reading from the desktop window alone says little about model execution. The [independent operator trace](results/v3-grid-audit.json) checks matrix calls and actual tensors.
 
 ## GPU memory and validation
 
@@ -69,16 +60,16 @@ The packaged engine uses native BF16 where supported and FP16 otherwise, with a 
 
 ## Repeat the Linux measurements
 
-Use a complete extracted v2 archive with `MANIFEST.sha256`, the matching source checkout and an installed CPU engine. Run in a desktop session or under `xvfb-run -a -s '-screen 0 1366x900x24'`. The script uses the Python standard library. It does not fetch weights.
+Use a complete extracted v3 archive with `MANIFEST.sha256`, the matching source checkout and an installed CPU engine. Run in a desktop session or under `xvfb-run -a -s '-screen 0 1366x900x24'`. The script uses the Python standard library. It does not fetch weights.
 
 ```bash
 python3 scripts/measure_linux.py /path/to/RoadReview/RoadReview \
-  --archive /path/to/RoadReview-2.0.0-Linux-x64.tar.gz \
+  --archive /path/to/RoadReview-3.0.0-Linux-x64.tar.gz \
   --models /path/to/models --device cpu --output measurements.json
 ```
 
-The [measurement script](scripts/measure_linux.py) verifies the app manifest and samples resident memory for the launcher and its descendants every 100 ms. It records their largest simultaneous sum, separate sampled peaks, CPU time, system metadata, disk allocation and artifact digests. The [GUI exercise](gui_smoke.py) issues two destination scans, a Rain scene and an incomplete scene. It visits the motion, verification and session tabs. A separate terminal process then evaluates the same destination and displays the occupancy grid. The test checks that all three destination receipts carry distinct execution IDs.
+The [measurement script](scripts/measure_linux.py) verifies the app manifest and samples resident memory for the launcher and its descendants every 100 ms. It records their largest simultaneous sum, separate sampled peaks, CPU time, system metadata, disk allocation and artifact digests. The [GUI exercise](gui_smoke.py) issues two destination scans, a Rain scene and an incomplete scene. It visits the motion, verification and session tabs. A separate terminal process then evaluates Seattle and displays the predicted bands. The test checks that all three destination receipts carry distinct execution IDs.
 
 Sampling can miss short peaks. Shared pages can count twice in summed RSS. Kernel file cache outside the process mappings, the desktop server, the profiler itself and GPU VRAM are excluded. GUI timing includes widget dispatch and redraw. Warm scans reuse a loaded model. Results remain simulated and must never be treated as evidence of actual road conditions.
 
-[Setup guide](LOCAL_SETUP.md) · [Native build workflow](.github/workflows/desktop.yml) · [Release files](https://github.com/ornab74/decisions_for_decisions/releases/tag/v2.0.0) · [Previous v1 measurement logs](results/linux-release.json)
+[Setup guide](LOCAL_SETUP.md) · [Native build workflow](.github/workflows/desktop.yml) · [Release files](https://github.com/ornab74/decisions_for_decisions/releases/tag/v3.0.0) · [Previous v1 measurement logs](results/linux-release.json)

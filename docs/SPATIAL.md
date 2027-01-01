@@ -74,6 +74,26 @@ Omit `--dataset` to regenerate all inputs and Monte Carlo labels. The canonical 
 
 The original unpaired training encoder is preserved at [848fc16](https://github.com/ornab74/decisions_for_decisions/tree/848fc1630c5ac66d1b63f2bd34f36358a8d62556d15501a8c83d7d37f8d857c7). Serving subsequently aligned the two branch layouts during attention and added diagnostics. The training path uses one branch. The scripts record the exact encoder and activation hashes for each run. Different tensor precision, thread counts, libraries or hardware can produce different floating-point results. Verify the published weights by their pinned byte hashes.
 
+## Do direct links improve the prediction?
+
+Run the paired evaluation separately after fitting. The published classifier is locked by digest. Each of the 24 held-out primary fields enters both graphs simultaneously. Both predictions are scored against the same six-minute rollout distribution, including the original long-range transport terms. This evaluates whether direct links help approximate that *one fixed target*. It does not simulate a second teacher without distant transport. No parameters are updated.
+
+```bash
+python scripts/evaluate_links.py --models models --device cpu --batch 8 --out link-test.json
+```
+
+The primary measure is mean centre cross-entropy in natural units. The difference uses nearby-only loss minus primary loss, so a positive number favours the direct links. A secondary measure counts dominant bands. A fixed-seed resample of the 24 paired city differences gives descriptive percentiles. The [full link test](../results/v3-grid-links.json) includes both sets of centre logits and the target proportions for every test city. Batching and padding can introduce small differences from the unpaired training-time evaluation.
+
+## Check the four demonstration targets
+
+This optional step reads the [four desktop receipts](../results/v3-desktop) after verifying their integrity and the displayed softmax values. The script takes the starting grid from each receipt, then runs 256 new batches of 256 numerical trajectories per city. Seeds 80000 through 81023 cover London, Sydney, Seattle and Tokyo in that order. These seeds differ from the training and test draws. The resulting frequencies refer to the same synthetic process that defined the training task.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python scripts/check_city_targets.py --out city-targets.json
+```
+
+This check can run on CPU without the base file. It never makes a new Llama prediction. See the [new trajectory counts](../results/v3-city-targets.json) and the [comparison with the four saved predictions](../RESULTS.md#how-well-did-the-four-scans-approximate-the-numerical-simulation). On Windows, set `$env:OPENBLAS_NUM_THREADS="1"` in PowerShell and run the Python command without the environment assignment.
+
 ## Verification
 
 Use a source installation with the same PyTorch version and processor precision as the desktop when requesting exact cross-process equality. The CPU comparison used four inference threads. The first command performs fresh model work on the four cities plus controls. The second checks saved GUI or TUI JSON files without running the model. Use a directory containing one Roadscanner receipt per reference city at the same instant, with the default coupling and airport data off.

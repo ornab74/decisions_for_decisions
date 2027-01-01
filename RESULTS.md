@@ -1,6 +1,107 @@
 # Results and limitations
 
-## Fresh local Llama 2 7B inference
+## Version 3 spatial queue experiment
+
+**Question** · Can different destinations change the raw class scores, and what does the direct long-range graph contribute? The [operator trace](results/v3-grid-audit.json) inspects the live model. Its reference scans were computed separately from the Linux GUI. See [how to reproduce both](docs/SPATIAL.md#verification).
+
+The earlier version sent 28 fixed scene descriptions through the transformer. Our comparison of five archived London, Sydney and Seattle runs found the same raw score digest, `9f1ab7b03b04ab2be73a00807b723f7af52cd951868cfe14f07124b3209afdb0`, for every location and time tested. That was possible because the location adjustment followed classification. The new version puts a city prefix and site states inside every destination pass. It also changes the target to simulated six-minute queue occupancy. The two versions' bands have different meanings.
+
+### Four cities at one time
+
+Linux x64, CPU, BF16, four worker threads, Roadscanner, 1 January 2027 at 06:30 UTC. Airport data were off. Both graphs saw identical starting states within a scan. The same UTC instant corresponds to the previous evening in Seattle. The centre scores below use the class order Low, Medium, High.
+
+| City and screenshot | Local clock | Full graph | Centre logits | Low | Medium | High | Nearby only | Largest shift |
+|---|---|---|---|---:|---:|---:|---|---:|
+| [London](docs/grid-london.jpg) | 06:30 | **High** | `-3.38535, -1.18083, -0.46797` | 3.50% | 31.74% | 64.75% | High | 12.33 pts |
+| [Sydney](docs/grid-sydney.jpg) | 17:30 | **High** | `-3.28583, -1.30989, -0.43843` | 3.93% | 28.34% | 67.74% | High | 12.24 pts |
+| [Seattle](docs/grid-seattle.jpg) | 22:30 | **Low** | `+0.98362, -1.67217, -4.34537` | 93.02% | 6.53% | 0.45% | Low | 4.84 pts |
+| [Tokyo](docs/grid-tokyo.jpg) | 15:30 | **Medium** | `-2.04667, -1.47332, -1.51414` | 22.33% | 39.63% | 38.04% | High | 23.84 pts |
+
+The long links changed the Tokyo band. The nearby-only graph assigned 61.88% to High. With direct long links, High fell to 38.04% and Medium became the largest at 39.63%. The 1.59 percentage point margin is small. The other cities kept their winning bands despite changes in all three scores. Percentages can differ slightly from 100 after rounding.
+
+| Full receipt | City token digest | Centre state digest | All primary logits digest |
+|---|---|---|---|
+| [London](results/v3-desktop/london.json) | `eda7de85728bc851` | `1a5d756dbe8b46e0` | `05bc7a352d06cf11` |
+| [Sydney](results/v3-desktop/sydney.json) | `221c49078ebebbfa` | `99f54176c42835e7` | `32deee5be5fda825` |
+| [Seattle](results/v3-desktop/seattle.json) | `661495f74d8fa7c9` | `df05f591a68cfccc` | `a5e0a90e1eff4fb4` |
+| [Tokyo](results/v3-desktop/tokyo.json) | `da8642756e54abd9` | `2cc381c350ad4d32` | `659283c519c7a2c4` |
+
+These are the first 16 hexadecimal digits of each SHA-256. The linked JSON files contain the complete digests, site vectors and both sets of 81 three-class outputs. The last column hashes only the primary 81 by 3 logit array. Changing a timestamp, execution ID or city label outside the model cannot change that digest. The following command recomputes the scores and compares the two executions for every city.
+
+```bash
+python scripts/verify_receipts.py results/v3-desktop --compare --audit results/v3-grid-audit.json
+```
+
+### How well did the four scans approximate the numerical simulation?
+
+After saving all four desktop predictions, we ran [65,536 new queue trajectories per city](results/v3-city-targets.json) from the same starting fields. These are fresh draws from the synthetic process that supplied the training labels. They provide a reference for this numerical experiment only. The demonstration cities are separate from the 24-city test set.
+
+| City | Teacher Low | Teacher Medium | Teacher High | Most frequent | Full graph | Nearby only |
+|---|---:|---:|---:|---|---|---|
+| London | 1.25% | 15.14% | 83.61% | High | High | High |
+| Sydney | 1.97% | 18.85% | 79.17% | High | High | High |
+| Seattle | 89.84% | 9.52% | 0.63% | Low | Low | Low |
+| Tokyo | 10.14% | 36.16% | 53.70% | High | Medium | High |
+
+The full graph agreed with the most frequent simulated band in three cities. The nearby-only control agreed in all four. In Tokyo, the reference favoured High by 17.54 percentage points over Medium. The direct links moved the model's top score to Medium. This is a concrete case where a large shift made the result worse. It is also a reason to keep the numeric scores and the control visible.
+
+### Controls
+
+Twelve fresh CPU passes each followed the expected sequence of 32 transformer blocks. An observer checked the order of the 128 square projections, 64 attention operations, 64 feed-forward expansions, 32 reductions and the final readout. On each pass the H200-trained projection, classifier weight and bias exactly matched the tensors loaded from the pinned files. Every returned logit matched the observed affine output. All 1,944 class logits across the four independent GUI comparisons matched as well, counting 81 sites, three classes and two graphs per city.
+
+The London repeat had a different execution ID, identical normalized centre state and identical raw logits across both graphs. When we set the direct coupling to zero, both graphs produced identical outputs at every site. The centre logits also matched the original London control exactly. These are CPU comparisons on the same machine and software.
+
+| London intervention | Centre state distance | Raw logits · Low, Medium, High | High score | Nearby-only High |
+|---|---:|---|---:|---:|
+| Reference | 0.000000 | `-3.38535, -1.18083, -0.46797` | 64.75% | 77.08% |
+| Fresh repeat | 0.000000 | `-3.38535, -1.18083, -0.46797` | 64.75% | 77.08% |
+| Sydney name and coordinates only | 0.036539 | `-3.20682, -1.34015, -0.48718` | 67.02% | 80.92% |
+| Sydney field only | 0.157191 | `-3.12604, -1.14598, -0.76215` | 56.33% | 75.45% |
+| Maximum distant queues and inflows | 0.224775 | `-5.09973, -1.27693, +1.34248` | 93.07% | 45.67% |
+| Coupling zero | 0.039839 | `-4.03269, -1.13399, +0.13252` | 77.08% | 77.08% |
+
+Distance is the Euclidean distance between L2-normalized centre states relative to London. The identity swap preserved London's local time, offset and all 324 field values. The field swap preserved the exact London token sequence. The deliberately inconsistent inputs test the two pathways separately.
+
+The distant intervention left the centre, all sites within three simulated kilometres and the entire prefix untouched. Setting the distant queue and inflow channels to one changed High by +28.32 percentage points with direct links and by -31.41 points in the control. The difference between these changes was +59.73 points. The control permits information to travel several steps over multiple layers. This comparison only describes the model's response to the chosen perturbation.
+
+In a [separate signed loopback experiment](results/v3-coordinate-check.json) we changed just one digit of London's latitude, from 51.50853 to 51.51853. The city name, longitude, clock, field and token count (74) remained fixed. The three logits changed to `-3.20553, -1.23383, -0.59479`. High moved from 64.75% to 62.45%. This isolates a change in numeric text from changes in sequence length. With the [local signed service](LOCAL_SETUP.md#6-connect-naza-and-roadscanner-on-the-same-computer) running and `ROAD_KEY_FILE` set, run `python scripts/probe_latitude.py --out coordinate.json` for two fresh passes.
+
+### Holding the local clock fixed
+
+We set each local date to 1 January 2027 and time to 06:30, with airport data off. London is the original reference. Other cities now use different UTC instants. Time zone offsets, geographic inputs and simulated daylight still differ.
+
+| City | Band | Low | Medium | High | Raw logits · Low, Medium, High |
+|---|---|---:|---:|---:|---|
+| London | **High** | 3.50% | 31.74% | 64.75% | `-3.38535, -1.18083, -0.46797` |
+| Sydney | **Medium** | 20.62% | 42.78% | 36.60% | `-2.11260, -1.38280, -1.53873` |
+| Seattle | **Medium** | 31.72% | 42.54% | 25.74% | `-1.70621, -1.41279, -1.91509` |
+| Tokyo | **High** | 6.69% | 29.88% | 63.42% | `-2.92630, -1.43016, -0.67769` |
+
+Sydney changed from High at 17:30 local in the common-UTC comparison to Medium at 06:30. London and Sydney still differed at the same civil time. A different clock changes both the text input and the simulated field.
+
+### Held-out simulation evaluation
+
+A case is one of 24 held-out cities. The target at each centre is the distribution of final occupancy bands across 256 rollouts of the numerical teacher. A match means agreement with the most frequent band. Cross-entropy uses the complete distribution in natural units. Lower losses and total variation indicate a closer match to the synthetic target.
+
+| Predictor | Dominant centre matches | Mean cross-entropy | Mean total variation | All-site matches out of 1,944 |
+|---|---:|---:|---:|---:|
+| Llama spatial classifier | 21 / 24 | 0.6492 | 0.0751 | 1,824 |
+| Linear classifier using four site inputs | 22 / 24 | 0.6376 | 0.0522 | 1,882 |
+| Training centre frequencies | 14 / 24 | 1.0277 | 0.3643 | 1,726 |
+
+The Llama grid classified 14 of 14 Low, 2 of 5 Medium and 5 of 5 High centres in this small test. Two Medium cases became Low and one became High. The four-input model had the best overall results here. The all-site comparison contains many correlated Low cases, so it gives a different impression than the centre-only breakdown. No test or demonstration label changed the weights, thresholds or graph strength.
+
+### Paired test of direct links
+
+The [paired evaluation](results/v3-grid-links.json) ran the same 24 cities through both graphs with fixed weights. Direct links changed seven bands and raised the match count from 17 to 21. The largest absolute class probability change averaged 14.22 percentage points per city. Cross-entropy fell from 0.6740 to 0.6520 nats. The full graph lowered loss for 17 cities and raised it for seven. The slight difference between 0.6520 and the unpaired 0.6492 result above comes from separate evaluations with different batch layouts and finite-precision arithmetic.
+
+The mean difference in loss, nearby minus full, was +0.0220 nats. The central 95% of 10,000 paired city resamples ranged from −0.0082 to +0.0534. This descriptive interval includes zero. The sample is small, nearby catchments can overlap and every target is simulated. The result does not establish a general advantage.
+
+[Training report](spatial/report.json) · [Exact training and evaluation data](spatial/training.json.gz) · [Published head](spatial/head.npz) · [Code and limitations](docs/SPATIAL.md)
+
+The following historical tests used other targets or interfaces. The field test below cannot be transferred to the version 3 queue estimate. There is no field accuracy estimate for version 3.
+
+## Archived version 2 local Llama 2 7B inference
 
 The [CPU report](results/llama-local-cpu.json) compares two fresh passes on the trained model. The risk score matrix had the same SHA-256 across both runs. Against the original H200 reference, the first CPU pass matched all 28 risk bands and all 28 surface and visibility bands. The largest absolute score differences were about 0.00002293 for risk and 0.000000395 for surface and visibility. The archived record contains no corresponding 28-scene conflict score matrix.
 

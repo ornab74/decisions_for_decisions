@@ -1,32 +1,32 @@
 # Road review
 
-**2.0 · Windows and Linux · Local Llama 2 7B · GUI and terminal**
+**3.0 · Windows and Linux · Local Llama 2 7B · GUI and terminal**
 
-Enter a destination or five observations. Every valid scan runs the original **Llama 2 7B Chat Q8_0** backbone and the **18,837,072 decision parameters trained on the H200** on your own machine. Select CPU or NVIDIA CUDA. There is no stored answer table in the executable. With the model installed, ordinary scans work offline.
+Enter one city or a coordinate pair. Road review feeds the **place, coordinates, local time and 81 simulated cells directly into Llama 2 7B**. Two attention graphs run within the same forward pass. The application displays the predicted queue occupancy band six simulated minutes later, the three raw class logits, their softmax percentages and a comparison with long edges turned off.
 
 > [!WARNING]
-> A destination band describes **simulated scenarios**. It cannot establish current road conditions or a safe route. In a prospective winter test the destination system predicted Low at every eligible site and missed all 162 High pavement bands. Do not use these results for driving decisions or vehicle control.
+> The queue is simulated. Current road safety, traffic, route and the user's location remain unknown. No field study has validated these bands. Do not use them to make driving, dispatch or vehicle-control decisions.
 
-[Download v2.0.0](https://github.com/ornab74/decisions_for_decisions/releases/tag/v2.0.0) · [Setup and troubleshooting](LOCAL_SETUP.md) · [RAM and disk](REQUIREMENTS.md) · [CPU verification](results/llama-local-cpu.json) · [Layer and weight trace](RESULTS.md#which-operations-ran-during-a-scan) · [Release tests](RESULTS.md#testing-the-public-release) · [Original H200 backup](backup/README.md) · [Research paper](#paper)
+[Download v3.0.0](https://github.com/ornab74/decisions_for_decisions/releases/tag/v3.0.0) · [Setup and troubleshooting](LOCAL_SETUP.md) · [RAM and disk](REQUIREMENTS.md) · [Grid verification](docs/SPATIAL.md#verification) · [Layer and weight trace](results/v3-grid-audit.json) · [Release tests](.github/workflows/desktop.yml) · [Original H200 backup](backup/README.md) · [Research paper](#paper)
 
 | Platform | Download | First launch |
 |---|---|---|
-| Windows x64 | [Installer](https://github.com/ornab74/decisions_for_decisions/releases/download/v2.0.0/RoadReview-2.0.0-Windows-x64-setup.exe) · [Portable ZIP](https://github.com/ornab74/decisions_for_decisions/releases/download/v2.0.0/RoadReview-2.0.0-Windows-x64-portable.zip) | Start menu or `RoadReview.exe` |
-| Linux x64 | [Archive and installer](https://github.com/ornab74/decisions_for_decisions/releases/download/v2.0.0/RoadReview-2.0.0-Linux-x64.tar.gz) | Extract, then `./RoadReview` |
-| Linux ARM64 | [Archive and installer](https://github.com/ornab74/decisions_for_decisions/releases/download/v2.0.0/RoadReview-2.0.0-Linux-arm64.tar.gz) | Extract, then `./RoadReview` |
+| Windows x64 | [Installer](https://github.com/ornab74/decisions_for_decisions/releases/download/v3.0.0/RoadReview-3.0.0-Windows-x64-setup.exe) · [Portable ZIP](https://github.com/ornab74/decisions_for_decisions/releases/download/v3.0.0/RoadReview-3.0.0-Windows-x64-portable.zip) | Start menu or `RoadReview.exe` |
+| Linux x64 | [Archive and installer](https://github.com/ornab74/decisions_for_decisions/releases/download/v3.0.0/RoadReview-3.0.0-Linux-x64.tar.gz) | Extract, then `./RoadReview` |
+| Linux ARM64 | [Archive and installer](https://github.com/ornab74/decisions_for_decisions/releases/download/v3.0.0/RoadReview-3.0.0-Linux-arm64.tar.gz) | Extract, then `./RoadReview` |
 
-Check the [package hashes](https://github.com/ornab74/decisions_for_decisions/releases/download/v2.0.0/SHA256SUMS.txt) and keep the extracted folder together. Linux users can run `./install.sh` for a per-user installation. The GUI and terminal share the same model directory.
+Check the [package hashes](https://github.com/ornab74/decisions_for_decisions/releases/download/v3.0.0/SHA256SUMS.txt) and keep the extracted folder together. Linux users can run `./install.sh` for a per-user installation. The GUI and terminal share the same model directory.
 
 ### Start in the desktop
 
 1. In **Models**, read the [Llama 2 license](h200/LICENSE) and [use policy](h200/USE_POLICY.md). Select **CPU**, **NVIDIA GPU** or **Auto**, choose a weight folder, then **Install and activate**. Allow 12 GB of free disk for CPU setup or 26 GB for CUDA. The application downloads an isolated Python engine, hash-checked PyTorch wheels and 7.24 GB of weights and metadata.
-2. In **Destination**, enter `Seattle, WA` or another place. The app resolves it locally, runs 28 simulated scenes and combines their risk scores using the spatial model. On CPUs this can take several minutes. The interface shows layer progress.
-3. Open **Models** to inspect the processor, scan ID, prompt count, token count and inference time. Repeating the same scan runs all 32 layers again. The model file may stay open across scans.
-4. In **Scene lab**, try **Rain** and **Incomplete**. The first exercises all four decision experts. The second demonstrates abstention. **Surface lattice** is a separate two-frame motion experiment.
+2. In **Destination**, enter `London, UK` or another place. Leave airport weather off for a fully offline simulation. Confirm the resolved city and clock.
+3. Choose **Simulate destination**. The white square marks the centre. Dashed lines show where the centre gives the most attention among the permitted distant cells in the last layer. **Models** shows processor, layers, scan ID, token count and runtime.
+4. Use **Scene lab** to submit five observations to the earlier expert selector. The separate **Surface lattice** tab is a two-frame motion experiment.
 
-![Linux desktop after one local CPU scan of 28 Seattle scenarios](docs/local-destination.png)
+![Linux application after a fresh London scan with the city and site tokens inside Llama](docs/grid-london.jpg)
 
-*One Linux CPU scan under load.* The [progress screen](docs/local-progress.png) shows layer 8 during inference. The [Models tab](docs/local-models.png) shows 53 prompts, 2,178 input tokens, all 32 layers and the same scan ID that starts with `2ca16807` in the result. The NAZA selection identifies the input format. This standalone window runs its own local worker.
+[Four-city comparison](RESULTS.md) · [How the attention graph works](docs/SPATIAL.md) · [Read the research note](#paper) · [Download the spatial readout and training data](https://github.com/ornab74/decisions_for_decisions/releases/download/v3.0.0/RoadReview-spatial.zip)
 
 ### Start in the terminal
 
@@ -36,21 +36,63 @@ On Windows use `.\RoadReview.exe` in place of `./RoadReview`. Use `--device cuda
 ./RoadReview setup --device cpu
 ./RoadReview verify
 ./RoadReview tui
-./RoadReview destination "Seattle, WA" --json
+./RoadReview destination "London, UK" --at 2027-01-01T06:30Z --json
+./RoadReview destination "Sydney, AU" --at 2027-01-01T06:30Z --json
 ./RoadReview self-test
 ```
 
 The terminal supports `/models`, `/folder`, `/device`, `/download` and `/verify`. Enter a destination directly or use `/scene`. For weight transfers, the [standalone downloader](weights.py) supports `python weights.py inference --dest models` and `--check`. Missing or damaged files stop a scan.
 
-### What the weights do
+### Upgrading
 
-The original training run updated a dense 4,096 × 4,096 final attention output projection, expert networks and a learned selector. The other Llama weights remain fixed. This is a task-specific classifier. It uses the transformer readout directly instead of sampling a chat answer. The selected city and time determine the distribution over hypothetical scenarios. Llama scores those scenarios. It has no live sensor connection.
-
-The local CPU implementation matched all 28 original H200 risk choices and all 28 surface and visibility choices in a [comparison of fresh forward passes](results/llama-local-cpu.json). The maximum absolute risk score difference was 0.00002294 or less. That comparison checks numerical fidelity. The [field evaluation](RESULTS.md) addresses a different question about observed pavement. Hardware validation for the new CUDA path remains open.
-
-**Upgrading from 1.0.0** · The old 78 MiB figure measured an earlier app with saved destination scores and a separate small scene model. It does not describe the 7B runtime. Install the v2 engine and weights even if you previously used v1. In the tagged v2.0.0 CPU tests the combined GUI and worker peaked at 3,093 MiB on Linux x64 and 3,381 MiB on Linux ARM64. See [full measurements and limits](REQUIREMENTS.md).
+Use **Verify and use existing installation** if the previous 7.24 GB of model files and CPU or CUDA engine are installed. The new application includes and verifies the spatial classifier. Restart any signed service with the same version. For a fresh machine, use the [step-by-step instructions](LOCAL_SETUP.md). To retain receipts for the current session, launch `./RoadReview gui --receipts scans` or `./RoadReview tui --receipts scans`. These optional JSON files contain resolved coordinates. Keep personal queries private.
 
 <a id="paper"></a>
+
+## City-conditioned spatial attention in Llama 2 7B
+
+*Software research note, version 3.0.0. This experiment uses synthetic queue targets. It has not undergone external peer review.*
+
+### Question
+
+Can two destination queries change a transformer's internal spatial computation before a classifier makes a decision? A second question asks which part of the input accounts for any difference. A city string can change a text embedding. A simulated city can also change a tensor of spatial inputs. A defensible experiment should vary each pathway separately, then turn long links off without changing either input.
+
+Version 2 performed a fresh forward pass on the same 28 hypothetical descriptions for every place. Those raw vectors could be identical for Seattle and Sydney because location entered afterwards in a weighting step. Comparing execution IDs only showed that inference had run again. In version 3, the identity of the city, the contents of the spatial field and the effect of distant edges can be tested independently.
+
+### Model and target
+
+The pinned Q8_0 base file is unchanged. The H200-trained 4,096 by 4,096 attention output matrix replaces the entire corresponding projection in the final transformer block. Only this dense update from the earlier training run participates in the destination encoder. The four experts and selector continue to handle the separate five-observation scene task. A new 12,291-parameter spatial classifier is fitted on the normalized final states of the frozen city encoder. No part of this update requires a new cloud GPU.
+
+A local index supplies the resolved city, coordinates, time zone, population and nearby settlement locations. A model of commuting time, daylight, weather exposure and settlement density supplies hypothetical initial conditions. A four-qubit state-vector simulation and a nearest-neighbour graph walk generate the initial approach pattern. That part is ordinary computation in NumPy. It has no access to hidden states of the physical world.
+
+The encoder receives a causal prefix containing place and time. It appends 81 site embeddings to represent a nine by nine square. Each embedding interpolates between endpoint vectors for initial queue, incoming demand, grip loss and visibility loss. The placement of each site is encoded using two-dimensional rotary coordinates. Each transformer block dedicates 16 attention heads to text context and 16 to spatial interaction. The spatial heads have an additive log prior that admits self-links, cardinal neighbours and distance-weighted connections of at least three simulated kilometres. Another branch shares the prefix and starting field and disables those direct long links in all 32 blocks. Equal-length attention sequences keep the two computations numerically comparable.
+
+One primary centre vector enters a three-output classification layer. The largest centre logit selects the band. The Low, Medium and High percentages are the softmax of those three logits. The control branch is measured separately. The input grid, place identity and clock have no downstream path into the calculation after that projection. The classifier logits are the raw scores of the queue task. The model does not generate a sentence and parse a band out of it.
+
+### Synthetic supervision
+
+Each city grid initiates 256 stochastic queue trajectories over six minutes with storage for 24 units per site. Demand and neighbouring occupancy influence arrivals. Grip, visibility and spillback influence service. The training distribution counts trajectories ending below half capacity, at half to below 85 percent, or at least 85 percent full. The loss averages centre and all-site cross-entropy. The numerical teacher supplies targets during training. At inference the transformer approximates the teacher's six-minute endpoint in one pass.
+
+The 96 training cities supply 7,776 correlated site states. Sixteen development cities select the regularization strength. Twenty-four held-out cities supply the test results. A 100 km exclusion zone around each of the four demonstration cities separates those examples from all three partitions. The generator, exact inputs, target counts, source hashes, split identifiers, selected penalty and baselines are available in the [reproduction guide](docs/SPATIAL.md#reproduce-training) and [training report](spatial/report.json).
+
+### Findings and limitations
+
+At 06:30 UTC on 1 January 2027, the Linux desktop returned High for London (64.75%) and Sydney (67.74%), Low for Seattle (93.02%) and Medium for Tokyo (39.63%). The [screenshots and raw centre logits](RESULTS.md#four-cities-at-one-time) show that even the two High results have different underlying scores. An independent CPU run matched all 1,944 class logits across both graphs in the four cities. A repeat of London was identical. Changing only its latitude from 51.50853 to 51.51853 with the whole simulated field held fixed moved High to 62.45%.
+
+Turning on direct long links changed the top band for seven of 24 held-out cities. The full graph matched the most frequent simulated band in 21 cases, compared with 17 in the nearby-only control. A simpler four-input classifier matched 22. The mean cross-entropy improvement from direct links was 0.022 nats and a descriptive resampling interval included zero. On the four demonstration cities, [fresh numerical simulations](results/v3-city-targets.json) agreed with the full graph on three. In Tokyo, the nearby-only graph got the dominant band right and the full graph missed it.
+
+These observations establish a response to location inside the model. The limited synthetic results leave accuracy on actual roads unknown.
+
+The training generator can reward relationships built into its own assumptions. Population is an imperfect proxy for demand. Grid connections ignore the road network, water crossings and physical barriers. A common UTC comparison changes civil time, and a common civil-time comparison changes sunlight and UTC offset. A controlled identity swap helps isolate the text pathway by holding even the clock offset fixed. It is a model probe with deliberately inconsistent geographic inputs.
+
+Long-distance attention here describes an edge in a matrix. Nearby connections can also propagate information across multiple blocks. A large attention weight is not a measurement of vehicles or a causal estimate of a road's influence. Establishing a field claim would require independent, time-aligned queue measurements at real sites. A model that only knows a destination cannot distinguish otherwise identical inputs in which an unreported crash did or did not occur.
+
+[Exact equations and replication steps](docs/SPATIAL.md) · [Operator trace](results/v3-grid-audit.json) · [Results and baselines](RESULTS.md) · [Linux and Windows setup](LOCAL_SETUP.md)
+
+---
+
+> [!NOTE]
+> **Historical paper for versions 1 and 2** · The following original study preserves the H200 training procedure, earlier destination weighting experiment, field outcomes and limitations. Its scenario tables, old commands and performance figures describe those versions. The version 3 queue model is documented above.
 
 # What can a destination tell us about a road?
 

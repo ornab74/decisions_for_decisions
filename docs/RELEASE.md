@@ -1,19 +1,21 @@
-## Local Llama 2 7B for every scan
+## Destination inputs now reach Llama 2 7B directly
 
-Road review 2.0 runs the original 7B Q8_0 backbone and the H200-trained decision checkpoint on your own CPU or compatible NVIDIA GPU. The GUI, terminal, scene CLI and loopback scanner all use the same model. Every valid scan generates new activations. Missing or invalid files stop inference.
+Enter a city or coordinates. Road review 3.0 sends the resolved place, local clock and 81 simulated cell vectors through every transformer block. A simultaneous nearby-only control shows how the direct long links change the result. The desktop and terminal display centre logits, band scores, the scan ID and a digest of the raw spatial output.
 
-| Platform | Download |
+The earlier destination method ran the same 28 scene prompts on each scan. The new estimate describes **simulated queue occupancy in six minutes**. The five-field scene model remains available separately.
+
+| Platform | Asset |
 |---|---|
-| Windows x64 | `Windows-x64-setup.exe` or `Windows-x64-portable.zip` |
-| Linux x64 | `Linux-x64.tar.gz` with optional `install.sh` |
-| Linux ARM64 | `Linux-arm64.tar.gz` with optional `install.sh` |
+| Windows x64 | `RoadReview-3.0.0-Windows-x64-setup.exe` or `RoadReview-3.0.0-Windows-x64-portable.zip` |
+| Linux x64 | `RoadReview-3.0.0-Linux-x64.tar.gz` |
+| Linux ARM64 | `RoadReview-3.0.0-Linux-arm64.tar.gz` |
+| Source, research and training | `RoadReview-source.zip` |
+| New head, report and exact synthetic inputs | `RoadReview-spatial.zip` |
 
-Verify your archive against **SHA256SUMS.txt**. Keep the extracted folder together. Open **Models**, read the Llama license and use policy, select a processor and choose **Install and activate**. Alternatively run `RoadReview.exe setup --device cpu` or `./RoadReview setup --device cpu`. Use `--device cuda` for the NVIDIA engine.
+Verify downloads against `SHA256SUMS.txt`. Keep the extracted folder together. Linux archives include an optional `install.sh`. Open **Models**, review the Llama terms, select a processor and choose **Install and activate**. Allow 12 GB free for a CPU setup or 26 GB for CUDA. If you already have the version 2 model files, select **Verify and use existing installation**. The new spatial head comes with this version. Restart old signed services.
 
-The models occupy **7,236,196,898 bytes** plus the runtime and application. Allow 12 GB free for CPU installation or 26 GB for CUDA. Installation needs internet access. After setup, ordinary scans can run offline. The desktop shows layer progress, processor, token count and an execution ID. The terminal supports `/models`, `/device`, `/download` and `/verify`.
+For controlled scans launch `./RoadReview gui --at 2027-01-01T06:30Z --receipts scans` on Linux or `.\RoadReview.exe gui --at 2027-01-01T06:30Z --receipts scans` on Windows. Omit the arguments for the current time and no saved receipts. The optional receipts include resolved coordinates. The updated NAZA integration uses a signed loopback request.
 
-The checkpoint updates a full final attention projection, four experts and their selector. It retains the remaining Llama base weights. The original weights are unchanged. A CPU can take several minutes per destination. CPU runs are tested on the release platforms. This release does not include an on-device CUDA benchmark.
+**Research only.** The city field and training targets are synthetic. No live traffic is observed. Do not use these bands for driving decisions.
 
-**Research only.** Destination bands summarize hypothetical scenes. The prior field evaluation missed every High pavement band at 162 eligible sites. Do not make road safety, routing or vehicle-control decisions from these scores.
-
-[Installation and scanner guide](https://github.com/ornab74/decisions_for_decisions/blob/v2.0.0/LOCAL_SETUP.md) · [Memory and disk](https://github.com/ornab74/decisions_for_decisions/blob/v2.0.0/REQUIREMENTS.md) · [Model license](https://github.com/ornab74/decisions_for_decisions/blob/v2.0.0/h200/LICENSE) · [H200 archive](https://github.com/ornab74/decisions_for_decisions/releases/tag/h200-backup-v1)
+[Setup](https://github.com/ornab74/decisions_for_decisions/blob/v3.0.0/LOCAL_SETUP.md) · [Results](https://github.com/ornab74/decisions_for_decisions/blob/v3.0.0/RESULTS.md) · [Spatial model and verification](https://github.com/ornab74/decisions_for_decisions/blob/v3.0.0/docs/SPATIAL.md) · [License](https://github.com/ornab74/decisions_for_decisions/blob/v3.0.0/h200/LICENSE)
