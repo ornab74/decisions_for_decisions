@@ -1,0 +1,50 @@
+name: Preserve the H200 base archive
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ornab74/decisions_for_decisions'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the entire original project
+        run: |
+          python weights.py base
+          python scripts/restore_h200.py --check
+      - name: Upload the original project and licensed base in independently checked parts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          release=h200-backup-v1
+          gh release view "$release" >/dev/null
+          upload() {
+            local file="$1"
+            if ! gh release view "$release" --json assets --jq '.assets[].name' | grep -Fxq "$(basename "$file")"; then
+              gh release upload "$release" "$file"
+            fi
+            # Check the actual bytes returned by the release endpoint.
+            gh release download "$release" -p "$(basename "$file")" --output - | sha256sum | cut -d' ' -f1 > remote.sha
+            test "$(cat remote.sha)" = "$(sha256sum "$file" | cut -d' ' -f1)"
+          }
+          for file in backup/h200-run.tar.gz backup/h200-inventory.json SHA256SUMS.base h200/LICENSE h200/Notice h200/USE_POLICY.md; do
+            upload "$file"
+          done
+          for i in $(seq 1 "$(python scripts/base_parts.py count)"); do
+            python scripts/base_parts.py pack --index "$i" >> LLAMA-PARTS.sha256
+            file="$(tail -n1 LLAMA-PARTS.sha256 | cut -d' ' -f3)"
+            upload "$file"
+            python -c 'import pathlib,sys; pathlib.Path(sys.argv[1]).unlink()' "$file"
+          done
+          upload LLAMA-PARTS.sha256
