@@ -1,0 +1,979 @@
+{
+  "version": 2,
+  "source": "simulated",
+  "base": "3bfdde943555c78294626a6ccd40184162d066d39774bd2c98dae24943d32cc3",
+  "labels": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "questions": [
+    "risk",
+    "conditions",
+    "conflict"
+  ],
+  "manifest": {
+    "sha256": "2e9276b5dbcb1489b234dc725182de7093393e9de5541d3ed75c393baddee4a1",
+    "screen": {
+      "accepted": 15279,
+      "inconsistent": 3171
+    },
+    "circuit_entropy_bits": 3.3073954490344537,
+    "counts": {
+      "train": 9505,
+      "dev": 1225,
+      "route": 1246,
+      "cal": 1244,
+      "test": 1164,
+      "stress": 895
+    }
+  },
+  "device": "NVIDIA H200",
+  "torch": "2.7.1+cu126",
+  "seconds": 124.21,
+  "epoch": 11,
+  "dev_loss": [
+    0.3466235,
+    0.1661391,
+    0.1223381,
+    0.1275218,
+    0.1294941,
+    0.0786785,
+    0.094461,
+    0.0533927,
+    0.0698472,
+    0.0700753,
+    0.0372638,
+    0.0494136
+  ],
+  "metrics": {
+    "test": {
+      "lexical": {
+        "n": 1164,
+        "risk_ece": 0.00389,
+        "risk_brier": 0.009084,
+        "risk": {
+          "accuracy": 0.99399,
+          "macro_f1": 0.99424,
+          "high_recall": 0.99641,
+          "confusion": [
+            [
+              288,
+              0,
+              0
+            ],
+            [
+              0,
+              314,
+              5
+            ],
+            [
+              0,
+              2,
+              555
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 0.99914,
+          "macro_f1": 0.99898,
+          "high_recall": 1.0,
+          "confusion": [
+            [
+              445,
+              0,
+              0
+            ],
+            [
+              0,
+              466,
+              1
+            ],
+            [
+              0,
+              0,
+              252
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.99656,
+          "macro_f1": 0.99597,
+          "high_recall": 0.99237,
+          "confusion": [
+            [
+              486,
+              0,
+              0
+            ],
+            [
+              0,
+              284,
+              1
+            ],
+            [
+              0,
+              3,
+              390
+            ]
+          ]
+        }
+      },
+      "context": {
+        "n": 1164,
+        "risk_ece": 0.004448,
+        "risk_brier": 0.014235,
+        "risk": {
+          "accuracy": 0.99141,
+          "macro_f1": 0.99155,
+          "high_recall": 0.98384,
+          "confusion": [
+            [
+              288,
+              0,
+              0
+            ],
+            [
+              1,
+              318,
+              0
+            ],
+            [
+              0,
+              9,
+              548
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 0.99656,
+          "macro_f1": 0.99591,
+          "high_recall": 0.98413,
+          "confusion": [
+            [
+              445,
+              0,
+              0
+            ],
+            [
+              0,
+              467,
+              0
+            ],
+            [
+              0,
+              4,
+              248
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.99313,
+          "macro_f1": 0.99196,
+          "high_recall": 0.97964,
+          "confusion": [
+            [
+              486,
+              0,
+              0
+            ],
+            [
+              0,
+              285,
+              0
+            ],
+            [
+              0,
+              8,
+              385
+            ]
+          ]
+        }
+      },
+      "semantic": {
+        "n": 1164,
+        "risk_ece": 0.012353,
+        "risk_brier": 0.031741,
+        "risk": {
+          "accuracy": 0.97852,
+          "macro_f1": 0.97942,
+          "high_recall": 0.98025,
+          "confusion": [
+            [
+              288,
+              0,
+              0
+            ],
+            [
+              0,
+              305,
+              14
+            ],
+            [
+              0,
+              11,
+              546
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 0.98883,
+          "macro_f1": 0.98682,
+          "high_recall": 0.98413,
+          "confusion": [
+            [
+              445,
+              0,
+              0
+            ],
+            [
+              0,
+              458,
+              9
+            ],
+            [
+              0,
+              4,
+              248
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.95275,
+          "macro_f1": 0.94598,
+          "high_recall": 0.88041,
+          "confusion": [
+            [
+              486,
+              0,
+              0
+            ],
+            [
+              8,
+              277,
+              0
+            ],
+            [
+              0,
+              47,
+              346
+            ]
+          ]
+        }
+      },
+      "equal": {
+        "n": 1164,
+        "risk_ece": 0.017783,
+        "risk_brier": 0.008184,
+        "risk": {
+          "accuracy": 0.99828,
+          "macro_f1": 0.99836,
+          "high_recall": 0.99641,
+          "confusion": [
+            [
+              288,
+              0,
+              0
+            ],
+            [
+              0,
+              319,
+              0
+            ],
+            [
+              0,
+              2,
+              555
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "high_recall": 1.0,
+          "confusion": [
+            [
+              445,
+              0,
+              0
+            ],
+            [
+              0,
+              467,
+              0
+            ],
+            [
+              0,
+              0,
+              252
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.99313,
+          "macro_f1": 0.99196,
+          "high_recall": 0.97964,
+          "confusion": [
+            [
+              486,
+              0,
+              0
+            ],
+            [
+              0,
+              285,
+              0
+            ],
+            [
+              0,
+              8,
+              385
+            ]
+          ]
+        }
+      },
+      "selector": {
+        "n": 1164,
+        "risk_ece": 0.002909,
+        "risk_brier": 0.008004,
+        "risk": {
+          "accuracy": 0.9957,
+          "macro_f1": 0.99589,
+          "high_recall": 0.99641,
+          "confusion": [
+            [
+              288,
+              0,
+              0
+            ],
+            [
+              0,
+              316,
+              3
+            ],
+            [
+              0,
+              2,
+              555
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "high_recall": 1.0,
+          "confusion": [
+            [
+              445,
+              0,
+              0
+            ],
+            [
+              0,
+              467,
+              0
+            ],
+            [
+              0,
+              0,
+              252
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.99656,
+          "macro_f1": 0.99597,
+          "high_recall": 0.99237,
+          "confusion": [
+            [
+              486,
+              0,
+              0
+            ],
+            [
+              0,
+              284,
+              1
+            ],
+            [
+              0,
+              3,
+              390
+            ]
+          ]
+        }
+      },
+      "mean_weights": [
+        [
+          0.5814719200134277,
+          0.4184585511684418,
+          6.950933311600238e-05
+        ],
+        [
+          0.5262506008148193,
+          0.47368285059928894,
+          6.657231278950348e-05
+        ],
+        [
+          0.6185834407806396,
+          0.3813560903072357,
+          6.0454793128883466e-05
+        ]
+      ]
+    },
+    "stress": {
+      "lexical": {
+        "n": 895,
+        "risk_ece": 0.408279,
+        "risk_brier": 0.837234,
+        "risk": {
+          "accuracy": 0.56201,
+          "macro_f1": 0.43425,
+          "high_recall": 0.86009,
+          "confusion": [
+            [
+              18,
+              117,
+              87
+            ],
+            [
+              9,
+              110,
+              118
+            ],
+            [
+              4,
+              57,
+              375
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 0.62458,
+          "macro_f1": 0.59308,
+          "high_recall": 0.38914,
+          "confusion": [
+            [
+              297,
+              74,
+              3
+            ],
+            [
+              51,
+              176,
+              73
+            ],
+            [
+              19,
+              116,
+              86
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.39218,
+          "macro_f1": 0.38543,
+          "high_recall": 0.63347,
+          "confusion": [
+            [
+              61,
+              183,
+              176
+            ],
+            [
+              51,
+              131,
+              42
+            ],
+            [
+              18,
+              74,
+              159
+            ]
+          ]
+        }
+      },
+      "context": {
+        "n": 895,
+        "risk_ece": 0.18102,
+        "risk_brier": 0.368607,
+        "risk": {
+          "accuracy": 0.79888,
+          "macro_f1": 0.77673,
+          "high_recall": 0.97706,
+          "confusion": [
+            [
+              164,
+              19,
+              39
+            ],
+            [
+              0,
+              125,
+              112
+            ],
+            [
+              0,
+              10,
+              426
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 0.88715,
+          "macro_f1": 0.88428,
+          "high_recall": 0.92308,
+          "confusion": [
+            [
+              330,
+              44,
+              0
+            ],
+            [
+              1,
+              260,
+              39
+            ],
+            [
+              0,
+              17,
+              204
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.76536,
+          "macro_f1": 0.75983,
+          "high_recall": 0.96016,
+          "confusion": [
+            [
+              273,
+              99,
+              48
+            ],
+            [
+              1,
+              171,
+              52
+            ],
+            [
+              0,
+              10,
+              241
+            ]
+          ]
+        }
+      },
+      "semantic": {
+        "n": 895,
+        "risk_ece": 0.22437,
+        "risk_brier": 0.485487,
+        "risk": {
+          "accuracy": 0.72291,
+          "macro_f1": 0.66365,
+          "high_recall": 0.95872,
+          "confusion": [
+            [
+              94,
+              92,
+              36
+            ],
+            [
+              7,
+              135,
+              95
+            ],
+            [
+              0,
+              18,
+              418
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 0.73408,
+          "macro_f1": 0.73573,
+          "high_recall": 0.89593,
+          "confusion": [
+            [
+              264,
+              107,
+              3
+            ],
+            [
+              19,
+              195,
+              86
+            ],
+            [
+              0,
+              23,
+              198
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.63128,
+          "macro_f1": 0.63599,
+          "high_recall": 0.78088,
+          "confusion": [
+            [
+              196,
+              170,
+              54
+            ],
+            [
+              17,
+              173,
+              34
+            ],
+            [
+              4,
+              51,
+              196
+            ]
+          ]
+        }
+      },
+      "equal": {
+        "n": 895,
+        "risk_ece": 0.089971,
+        "risk_brier": 0.394968,
+        "risk": {
+          "accuracy": 0.74749,
+          "macro_f1": 0.69969,
+          "high_recall": 0.97477,
+          "confusion": [
+            [
+              105,
+              63,
+              54
+            ],
+            [
+              0,
+              139,
+              98
+            ],
+            [
+              0,
+              11,
+              425
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 0.84916,
+          "macro_f1": 0.84422,
+          "high_recall": 0.90045,
+          "confusion": [
+            [
+              325,
+              49,
+              0
+            ],
+            [
+              7,
+              236,
+              57
+            ],
+            [
+              0,
+              22,
+              199
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.64358,
+          "macro_f1": 0.64478,
+          "high_recall": 0.83665,
+          "confusion": [
+            [
+              181,
+              154,
+              85
+            ],
+            [
+              6,
+              185,
+              33
+            ],
+            [
+              0,
+              41,
+              210
+            ]
+          ]
+        }
+      },
+      "selector": {
+        "n": 895,
+        "risk_ece": 0.360062,
+        "risk_brier": 0.720817,
+        "risk": {
+          "accuracy": 0.62346,
+          "macro_f1": 0.50041,
+          "high_recall": 0.98394,
+          "confusion": [
+            [
+              40,
+              95,
+              87
+            ],
+            [
+              0,
+              89,
+              148
+            ],
+            [
+              0,
+              7,
+              429
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 0.78212,
+          "macro_f1": 0.7756,
+          "high_recall": 0.92308,
+          "confusion": [
+            [
+              302,
+              69,
+              3
+            ],
+            [
+              6,
+              194,
+              100
+            ],
+            [
+              4,
+              13,
+              204
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.53743,
+          "macro_f1": 0.51998,
+          "high_recall": 0.95618,
+          "confusion": [
+            [
+              88,
+              164,
+              168
+            ],
+            [
+              4,
+              153,
+              67
+            ],
+            [
+              2,
+              9,
+              240
+            ]
+          ]
+        }
+      },
+      "mean_weights": [
+        [
+          0.574070394039154,
+          0.4258837401866913,
+          4.579800952342339e-05
+        ],
+        [
+          0.49453192949295044,
+          0.5054404735565186,
+          2.7543732358026318e-05
+        ],
+        [
+          0.5671488642692566,
+          0.43283089995384216,
+          2.0226640117471106e-05
+        ]
+      ]
+    }
+  },
+  "temperature": [
+    1.274999976158142,
+    1.1749999523162842,
+    1.1749999523162842
+  ],
+  "vocabulary": [
+    "20",
+    "a",
+    "above",
+    "abruptly",
+    "across",
+    "ahead",
+    "and",
+    "animal",
+    "area",
+    "arterial",
+    "asphalt",
+    "at",
+    "barrier",
+    "behind",
+    "bends",
+    "beside",
+    "black",
+    "blocked",
+    "blocking",
+    "blowing",
+    "both",
+    "braking",
+    "bright",
+    "by",
+    "car",
+    "cars",
+    "causing",
+    "clean",
+    "clear",
+    "cloud",
+    "clouds",
+    "cloudy",
+    "concrete",
+    "conditions",
+    "cones",
+    "congestion",
+    "construction",
+    "cover",
+    "crossing",
+    "curb",
+    "damp",
+    "daylight",
+    "debris",
+    "dense",
+    "down",
+    "driver",
+    "dry",
+    "dusk",
+    "fallen",
+    "flooded",
+    "floodwater",
+    "flowing",
+    "fog",
+    "free",
+    "freely",
+    "freeway",
+    "from",
+    "fully",
+    "gaps",
+    "glare",
+    "go",
+    "good",
+    "gravel",
+    "grip",
+    "hard",
+    "heavy",
+    "high",
+    "highway",
+    "ice",
+    "in",
+    "into",
+    "lane",
+    "lanes",
+    "less",
+    "light",
+    "limited",
+    "lines",
+    "long",
+    "loose",
+    "low",
+    "m",
+    "merging",
+    "moderate",
+    "mountain",
+    "moving",
+    "near",
+    "no",
+    "none",
+    "normal",
+    "obstacles",
+    "obstruction",
+    "obstructions",
+    "of",
+    "off",
+    "on",
+    "oncoming",
+    "onto",
+    "other",
+    "overcast",
+    "parked",
+    "partly",
+    "pass",
+    "patches",
+    "patchy",
+    "pavement",
+    "pedestrian",
+    "person",
+    "places",
+    "puddles",
+    "rain",
+    "rainfall",
+    "reduced",
+    "residential",
+    "road",
+    "roadway",
+    "rural",
+    "school",
+    "sealed",
+    "seen",
+    "shoulder",
+    "sides",
+    "sidewalk",
+    "sight",
+    "skies",
+    "slush",
+    "slushy",
+    "snow",
+    "snowstorm",
+    "some",
+    "spacing",
+    "sparse",
+    "spray",
+    "stalled",
+    "standing",
+    "steady",
+    "stepping",
+    "stones",
+    "stop",
+    "street",
+    "sunny",
+    "sunset",
+    "sunshine",
+    "surface",
+    "than",
+    "the",
+    "this",
+    "throughout",
+    "tight",
+    "tracks",
+    "traffic",
+    "tree",
+    "two",
+    "unobstructed",
+    "unrestricted",
+    "urban",
+    "vehicle",
+    "view",
+    "visibility",
+    "waiting",
+    "water",
+    "way",
+    "wet",
+    "wheel",
+    "whiteout",
+    "wide",
+    "winding",
+    "with",
+    "works",
+    "wrong",
+    "zero",
+    "zone"
+  ],
+  "parameters": 18485132,
+  "sha256": "4b9aa78d0f089afa319a6706e16e8b8c72dceb0a475b9d5f8e2acb229bc79445"
+}

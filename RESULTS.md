@@ -1,0 +1,70 @@
+# Simulation results
+
+All model results below come from synthetic scenes. The risk target is a rule in [simulate.py](simulate.py). The reported scores measure agreement with that rule. No measured road outcomes, cameras or verified crash probabilities appear in these tests.
+
+## H200 run
+
+One NVIDIA H200 ran 16 epochs. The lowest validation loss selected epoch 15. The run updated 18,837,072 parameters in 65.6 seconds including feature extraction and evaluation. This excludes installation, base download, vision training and transfer.
+
+| Overall risk classifier | Held-out combinations | New phrases | Paired rewording |
+|---|---:|---:|---:|
+| Lexical | 99.48% | 54.75% | 49.91% |
+| Nonlocal context lattice | 99.66% | 71.06% | 75.86% |
+| Dense Llama readout | 98.80% | 70.17% | 79.98% |
+| Separate fields | 100.00% | 97.99% | 99.91% |
+| Uniform blend | 99.91% | 75.98% | 87.54% |
+| Learned selector | 100.00% | 95.53% | 99.14% |
+| Standalone CPU model | 99.66% | 55.64% | 50.17% |
+
+The separate-fields classifier matched or exceeded every other individual classifier and the learned selector on all three splits. The selector beat the uniform blend on each. Neither result establishes performance on real road scenes.
+
+These are **raw accuracies before abstention**. The new-phrases partition was used to diagnose the first run. The paired rewording set was reserved for the final evaluation. It expresses the same held-out conditions as the first column in a different way. The paired observations are correlated. Do not average the columns as independent samples.
+
+| Selector metric | Held-out combinations | New phrases | Paired rewording |
+|---|---:|---:|---:|
+| Risk macro F1 | 100.00% | 94.98% | 99.01% |
+| High risk recall | 100.00% | 99.54% | 99.82% |
+| Surface and visibility accuracy | 100.00% | 98.66% | 98.97% |
+| Traffic conflict accuracy | 100.00% | 95.98% | 99.48% |
+| Risk calibration error (10 bins) | 0.00% | 1.68% | 1.15% |
+| Accepted by review policy | 1164 / 1164 | 0 / 895 | 0 / 1164 |
+
+Of 1164 accepted held-out combinations, 1164 matched the simulator and 0 crossed from High to Low. Unverified wording is always flagged for review even if a head assigns a high score. Human review is also required for accepted scenes.
+
+[Reloaded sample outputs](h200/predictions.txt) are included. [H200 metrics](h200/report.json) contain confusion matrices in Low, Medium, High order, with actual labels by row. They also record the temperatures, mean routing weights, calibration error and Brier scores. The [earlier three-expert run](results/first-run.json) scored 62.35% on new phrases. The final run changed the router, schedule, calibration and expert set together. The comparison cannot isolate a single cause. [CPU metrics](cpu/report.json) come from an independently trained model.
+
+## YES / NO screening
+
+The [offline generator](simulate.py) produced 22,878 candidates. 18,933 passed the exact scene and label checks. The remaining 3,945 violated simulator constraints. For example, the simulator excludes dry pavement during heavy rain. The checks reject unrecognized strings, mismatched targets and duplicate normalized text. A YES is a filter result, never a guarantee against poisoning.
+
+| Partition | Rows | Purpose |
+|---|---:|---|
+| train | 9505 | Fit experts |
+| dev | 1225 | Select epoch |
+| route | 2492 | Fit selector with alternate descriptions |
+| cal | 2488 | Fit temperatures |
+| test | 1164 | Evaluate held-out combinations |
+| stress | 895 | Evaluate new words and combinations |
+| challenge | 1164 | Evaluate paired rewording |
+
+The generator keeps weather, surface, traffic and obstacle combinations together across road types. Paired rewordings stay on the same side of the training boundary. [Approved archive](results/approved.zip) rows contain observation text and integer labels in the order risk, conditions, conflict. Zero, one and two mean Low, Medium and High. Recreate with `python pack_data.py`. [All votes](results/votes.md) are in generator order. [Screen examples](simulations.md) are separate filter tests.
+
+## Nonlocal surface experiment
+
+Two simulated occupancy grids are sampled one second apart. The lattice is 12 rows by 16 columns at 1 metre per cell. The ordinary target is whether one object will occupy the center four columns two seconds later while remaining in the grid. For constant velocity the extrapolated position is `3 p(0) − 2 p(−1)`. This simple kinematic baseline is exact under the simulator assumptions. The neural comparison tests what each model can recover from the frames. A local 3 × 3 readout can lose the previous position. The nonlocal model attends to every cell. Neither network receives the answer.
+
+| Test | Local accuracy | Nonlocal accuracy | Nonlocal recall |
+|---|---:|---:|---:|
+| Intact frames | 87.50% | 99.17% | 99.12% |
+| Gaussian noise (σ = 0.08) | 81.39% | 91.94% | 81.58% |
+| Prior frame shifted one column | 71.39% | 73.89% | 56.14% |
+| Prior frame erased | 61.67% | 51.94% | 48.25% |
+| Frame order reversed | 58.89% | 58.61% | 28.07% |
+
+The simulator kept 1,440 unique motion pairs for training and 360 for testing. Always predicting outside gives 68.33%. The [vision report](h200/vision.json) includes recall and specificity. The trained interface requires two valid one-object masks and rejects missing frames.
+
+## Impossible prediction control
+
+[Counterfactual experiment](counterfactual.py) pairs each history with opposite outcomes from a fair bit chosen after the last frame. Any ordinary decision sees identical inputs in each pair and therefore gets exactly one of the two right. The fictional branch is given the future bit by assumption, violating ordinary causal order. It does not participate in training or inference. Run `python counterfactual.py h200` to reproduce the [paired results](results/fork.json).
+
+The provenance tags distinguish SIMULATED scenarios, IMPORTED user observations, DERIVED model scores and the ASSUMED-IMPOSSIBLE future readout. Real-world accuracy is UNKNOWN.

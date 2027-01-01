@@ -1,0 +1,937 @@
+{
+  "version": 3,
+  "source": "simulated",
+  "base": null,
+  "labels": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "questions": [
+    "risk",
+    "conditions",
+    "conflict"
+  ],
+  "manifest": {
+    "sha256": "c6bde750d8fe0d301e17a1526763e2e7a41f831638fb3d7c348725344c3de51c",
+    "screen": {
+      "accepted": 18933,
+      "inconsistent": 3945
+    },
+    "circuit_entropy_bits": 3.3073954490344537,
+    "counts": {
+      "train": 9505,
+      "dev": 1225,
+      "route": 2492,
+      "cal": 2488,
+      "test": 1164,
+      "stress": 895,
+      "challenge": 1164
+    }
+  },
+  "device": "cpu",
+  "torch": "2.16.0+cpu",
+  "seconds": 51.19,
+  "batch": 64,
+  "seed": 74,
+  "epoch": 6,
+  "dev_loss": [
+    0.0491383,
+    0.0253096,
+    0.0376522,
+    0.022708,
+    0.0281964,
+    0.0100815,
+    0.0201691,
+    0.0157627,
+    0.0121187,
+    0.0119209,
+    0.0109772,
+    0.0110922
+  ],
+  "metrics": {
+    "test": {
+      "lexical": {
+        "n": 1164,
+        "risk_ece": 0.00197,
+        "risk_brier": 0.00508,
+        "risk": {
+          "accuracy": 0.99656,
+          "macro_f1": 0.99672,
+          "high_recall": 0.99282,
+          "confusion": [
+            [
+              288,
+              0,
+              0
+            ],
+            [
+              0,
+              319,
+              0
+            ],
+            [
+              0,
+              4,
+              553
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "high_recall": 1.0,
+          "confusion": [
+            [
+              445,
+              0,
+              0
+            ],
+            [
+              0,
+              467,
+              0
+            ],
+            [
+              0,
+              0,
+              252
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.99485,
+          "macro_f1": 0.99396,
+          "high_recall": 0.98473,
+          "confusion": [
+            [
+              486,
+              0,
+              0
+            ],
+            [
+              0,
+              285,
+              0
+            ],
+            [
+              0,
+              6,
+              387
+            ]
+          ]
+        }
+      },
+      "equal": {
+        "n": 1164,
+        "risk_ece": 0.00197,
+        "risk_brier": 0.00508,
+        "risk": {
+          "accuracy": 0.99656,
+          "macro_f1": 0.99672,
+          "high_recall": 0.99282,
+          "confusion": [
+            [
+              288,
+              0,
+              0
+            ],
+            [
+              0,
+              319,
+              0
+            ],
+            [
+              0,
+              4,
+              553
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "high_recall": 1.0,
+          "confusion": [
+            [
+              445,
+              0,
+              0
+            ],
+            [
+              0,
+              467,
+              0
+            ],
+            [
+              0,
+              0,
+              252
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.99485,
+          "macro_f1": 0.99396,
+          "high_recall": 0.98473,
+          "confusion": [
+            [
+              486,
+              0,
+              0
+            ],
+            [
+              0,
+              285,
+              0
+            ],
+            [
+              0,
+              6,
+              387
+            ]
+          ]
+        }
+      },
+      "selector": {
+        "n": 1164,
+        "risk_ece": 0.008727,
+        "risk_brier": 0.005615,
+        "risk": {
+          "accuracy": 0.99656,
+          "macro_f1": 0.99672,
+          "high_recall": 0.99282,
+          "confusion": [
+            [
+              288,
+              0,
+              0
+            ],
+            [
+              0,
+              319,
+              0
+            ],
+            [
+              0,
+              4,
+              553
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "high_recall": 1.0,
+          "confusion": [
+            [
+              445,
+              0,
+              0
+            ],
+            [
+              0,
+              467,
+              0
+            ],
+            [
+              0,
+              0,
+              252
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.99485,
+          "macro_f1": 0.99396,
+          "high_recall": 0.98473,
+          "confusion": [
+            [
+              486,
+              0,
+              0
+            ],
+            [
+              0,
+              285,
+              0
+            ],
+            [
+              0,
+              6,
+              387
+            ]
+          ]
+        }
+      },
+      "mean_weights": [
+        [
+          1.0
+        ],
+        [
+          1.0
+        ],
+        [
+          1.0
+        ]
+      ],
+      "review_policy": {
+        "accepted": 1152,
+        "total": 1164,
+        "risk_correct": 1151,
+        "high_to_low": 0
+      }
+    },
+    "stress": {
+      "lexical": {
+        "n": 895,
+        "risk_ece": 0.412189,
+        "risk_brier": 0.84113,
+        "risk": {
+          "accuracy": 0.55642,
+          "macro_f1": 0.39116,
+          "high_recall": 0.90596,
+          "confusion": [
+            [
+              4,
+              140,
+              78
+            ],
+            [
+              1,
+              99,
+              137
+            ],
+            [
+              0,
+              41,
+              395
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 0.66034,
+          "macro_f1": 0.63231,
+          "high_recall": 0.57919,
+          "confusion": [
+            [
+              317,
+              25,
+              32
+            ],
+            [
+              49,
+              146,
+              105
+            ],
+            [
+              30,
+              63,
+              128
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.40112,
+          "macro_f1": 0.39288,
+          "high_recall": 0.6494,
+          "confusion": [
+            [
+              47,
+              246,
+              127
+            ],
+            [
+              38,
+              149,
+              37
+            ],
+            [
+              26,
+              62,
+              163
+            ]
+          ]
+        }
+      },
+      "equal": {
+        "n": 895,
+        "risk_ece": 0.412189,
+        "risk_brier": 0.84113,
+        "risk": {
+          "accuracy": 0.55642,
+          "macro_f1": 0.39116,
+          "high_recall": 0.90596,
+          "confusion": [
+            [
+              4,
+              140,
+              78
+            ],
+            [
+              1,
+              99,
+              137
+            ],
+            [
+              0,
+              41,
+              395
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 0.66034,
+          "macro_f1": 0.63231,
+          "high_recall": 0.57919,
+          "confusion": [
+            [
+              317,
+              25,
+              32
+            ],
+            [
+              49,
+              146,
+              105
+            ],
+            [
+              30,
+              63,
+              128
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.40112,
+          "macro_f1": 0.39288,
+          "high_recall": 0.6494,
+          "confusion": [
+            [
+              47,
+              246,
+              127
+            ],
+            [
+              38,
+              149,
+              37
+            ],
+            [
+              26,
+              62,
+              163
+            ]
+          ]
+        }
+      },
+      "selector": {
+        "n": 895,
+        "risk_ece": 0.259581,
+        "risk_brier": 0.669713,
+        "risk": {
+          "accuracy": 0.55642,
+          "macro_f1": 0.39116,
+          "high_recall": 0.90596,
+          "confusion": [
+            [
+              4,
+              140,
+              78
+            ],
+            [
+              1,
+              99,
+              137
+            ],
+            [
+              0,
+              41,
+              395
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 0.66034,
+          "macro_f1": 0.63231,
+          "high_recall": 0.57919,
+          "confusion": [
+            [
+              317,
+              25,
+              32
+            ],
+            [
+              49,
+              146,
+              105
+            ],
+            [
+              30,
+              63,
+              128
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.40112,
+          "macro_f1": 0.39288,
+          "high_recall": 0.6494,
+          "confusion": [
+            [
+              47,
+              246,
+              127
+            ],
+            [
+              38,
+              149,
+              37
+            ],
+            [
+              26,
+              62,
+              163
+            ]
+          ]
+        }
+      },
+      "mean_weights": [
+        [
+          1.0
+        ],
+        [
+          1.0
+        ],
+        [
+          1.0
+        ]
+      ],
+      "review_policy": {
+        "accepted": 0,
+        "total": 895,
+        "risk_correct": 0,
+        "high_to_low": 0
+      }
+    },
+    "challenge": {
+      "lexical": {
+        "n": 1164,
+        "risk_ece": 0.488499,
+        "risk_brier": 0.978992,
+        "risk": {
+          "accuracy": 0.50172,
+          "macro_f1": 0.31476,
+          "high_recall": 0.94794,
+          "confusion": [
+            [
+              10,
+              10,
+              268
+            ],
+            [
+              0,
+              46,
+              273
+            ],
+            [
+              0,
+              29,
+              528
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 0.44931,
+          "macro_f1": 0.44319,
+          "high_recall": 0.72222,
+          "confusion": [
+            [
+              232,
+              18,
+              195
+            ],
+            [
+              105,
+              109,
+              253
+            ],
+            [
+              21,
+              49,
+              182
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.41667,
+          "macro_f1": 0.397,
+          "high_recall": 0.64377,
+          "confusion": [
+            [
+              63,
+              146,
+              277
+            ],
+            [
+              37,
+              169,
+              79
+            ],
+            [
+              45,
+              95,
+              253
+            ]
+          ]
+        }
+      },
+      "equal": {
+        "n": 1164,
+        "risk_ece": 0.488499,
+        "risk_brier": 0.978992,
+        "risk": {
+          "accuracy": 0.50172,
+          "macro_f1": 0.31476,
+          "high_recall": 0.94794,
+          "confusion": [
+            [
+              10,
+              10,
+              268
+            ],
+            [
+              0,
+              46,
+              273
+            ],
+            [
+              0,
+              29,
+              528
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 0.44931,
+          "macro_f1": 0.44319,
+          "high_recall": 0.72222,
+          "confusion": [
+            [
+              232,
+              18,
+              195
+            ],
+            [
+              105,
+              109,
+              253
+            ],
+            [
+              21,
+              49,
+              182
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.41667,
+          "macro_f1": 0.397,
+          "high_recall": 0.64377,
+          "confusion": [
+            [
+              63,
+              146,
+              277
+            ],
+            [
+              37,
+              169,
+              79
+            ],
+            [
+              45,
+              95,
+              253
+            ]
+          ]
+        }
+      },
+      "selector": {
+        "n": 1164,
+        "risk_ece": 0.367974,
+        "risk_brier": 0.81806,
+        "risk": {
+          "accuracy": 0.50172,
+          "macro_f1": 0.31476,
+          "high_recall": 0.94794,
+          "confusion": [
+            [
+              10,
+              10,
+              268
+            ],
+            [
+              0,
+              46,
+              273
+            ],
+            [
+              0,
+              29,
+              528
+            ]
+          ]
+        },
+        "conditions": {
+          "accuracy": 0.44931,
+          "macro_f1": 0.44319,
+          "high_recall": 0.72222,
+          "confusion": [
+            [
+              232,
+              18,
+              195
+            ],
+            [
+              105,
+              109,
+              253
+            ],
+            [
+              21,
+              49,
+              182
+            ]
+          ]
+        },
+        "conflict": {
+          "accuracy": 0.41667,
+          "macro_f1": 0.397,
+          "high_recall": 0.64377,
+          "confusion": [
+            [
+              63,
+              146,
+              277
+            ],
+            [
+              37,
+              169,
+              79
+            ],
+            [
+              45,
+              95,
+              253
+            ]
+          ]
+        }
+      },
+      "mean_weights": [
+        [
+          1.0
+        ],
+        [
+          1.0
+        ],
+        [
+          1.0
+        ]
+      ],
+      "review_policy": {
+        "accepted": 0,
+        "total": 1164,
+        "risk_correct": 0,
+        "high_to_low": 0
+      }
+    }
+  },
+  "temperature": [
+    [
+      1.725000023841858,
+      1.1749999523162842,
+      1.6750000715255737
+    ],
+    [
+      4.0,
+      4.0,
+      4.0
+    ]
+  ],
+  "vocabulary": [
+    "20",
+    "a",
+    "above",
+    "abruptly",
+    "across",
+    "ahead",
+    "and",
+    "animal",
+    "area",
+    "arterial",
+    "asphalt",
+    "at",
+    "barrier",
+    "behind",
+    "bends",
+    "beside",
+    "black",
+    "blocked",
+    "blocking",
+    "blowing",
+    "both",
+    "braking",
+    "bright",
+    "by",
+    "car",
+    "cars",
+    "causing",
+    "clean",
+    "clear",
+    "cloud",
+    "clouds",
+    "cloudy",
+    "concrete",
+    "conditions",
+    "cones",
+    "congestion",
+    "construction",
+    "cover",
+    "crossing",
+    "curb",
+    "damp",
+    "daylight",
+    "debris",
+    "dense",
+    "down",
+    "driver",
+    "dry",
+    "dusk",
+    "fallen",
+    "flooded",
+    "floodwater",
+    "flowing",
+    "fog",
+    "free",
+    "freely",
+    "freeway",
+    "from",
+    "fully",
+    "gaps",
+    "glare",
+    "go",
+    "good",
+    "gravel",
+    "grip",
+    "hard",
+    "heavy",
+    "high",
+    "highway",
+    "ice",
+    "in",
+    "into",
+    "lane",
+    "lanes",
+    "less",
+    "light",
+    "limited",
+    "lines",
+    "long",
+    "loose",
+    "low",
+    "m",
+    "merging",
+    "moderate",
+    "mountain",
+    "moving",
+    "near",
+    "no",
+    "none",
+    "normal",
+    "obstacles",
+    "obstruction",
+    "obstructions",
+    "of",
+    "off",
+    "on",
+    "oncoming",
+    "onto",
+    "other",
+    "overcast",
+    "parked",
+    "partly",
+    "pass",
+    "patches",
+    "patchy",
+    "pavement",
+    "pedestrian",
+    "person",
+    "places",
+    "puddles",
+    "rain",
+    "rainfall",
+    "reduced",
+    "residential",
+    "road",
+    "roadway",
+    "rural",
+    "school",
+    "sealed",
+    "seen",
+    "shoulder",
+    "sides",
+    "sidewalk",
+    "sight",
+    "skies",
+    "slush",
+    "slushy",
+    "snow",
+    "snowstorm",
+    "some",
+    "spacing",
+    "sparse",
+    "spray",
+    "stalled",
+    "standing",
+    "steady",
+    "stepping",
+    "stones",
+    "stop",
+    "street",
+    "sunny",
+    "sunset",
+    "sunshine",
+    "surface",
+    "than",
+    "the",
+    "this",
+    "throughout",
+    "tight",
+    "tracks",
+    "traffic",
+    "tree",
+    "two",
+    "unobstructed",
+    "unrestricted",
+    "urban",
+    "vehicle",
+    "view",
+    "visibility",
+    "waiting",
+    "water",
+    "way",
+    "wet",
+    "wheel",
+    "whiteout",
+    "wide",
+    "winding",
+    "with",
+    "works",
+    "wrong",
+    "zero",
+    "zone"
+  ],
+  "parameters": 412675,
+  "sha256": "35004743025c7505b7b437969c71c41c65f7438baae5b139b3f74c6380b22ccc"
+}

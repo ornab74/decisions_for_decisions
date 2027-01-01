@@ -1,0 +1,4 @@
+35004743025c7505b7b437969c71c41c65f7438baae5b139b3f74c6380b22ccc  cpu/model.pt
+814bcef3e5cd26a6b3ced7c123f53dec4255ef120fd3c6d262eaefb423b7ced7  h200/model.pt
+d478b69e24deb1bd074711c0baa8c7e9649359ef35e43b3e96a0691a2304be7c  h200/vision.pt
+d8335eb5cead4c6fcafb70a5ca2fd61b70fc02d4ecabaec81e48d0d746e0c0a7  results/approved.zip

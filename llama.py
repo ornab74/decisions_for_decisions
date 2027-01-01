@@ -1,7 +1,7 @@
 """Reader for the pinned Llama 2 7B GGJT v3 Q8_0 file. No executable model code."""
 
 import hashlib
-import itertools
+import heapq
 import mmap
 import struct
 import tempfile
@@ -85,19 +85,42 @@ def index(buf):
 def encode(text, vocab):
     # Original llama.cpp score-based BPE with UTF-8 byte fallback.
     parts = [c.encode() for c in " " + text]
-    while True:
-        candidates = (
-            (vocab[a + b][1], -i)
-            for i, (a, b) in enumerate(itertools.pairwise(parts))
-            if a + b in vocab
-        )
-        best = max(candidates, default=None)
-        if best is None:
-            break
-        i = -best[1]
-        parts[i : i + 2] = [parts[i] + parts[i + 1]]
+    # Keep a priority queue of adjacent pairs, resolving ties left to right.
+    left = list(range(-1, len(parts) - 1))
+    right = list(range(1, len(parts) + 1))
+    heap = []
+
+    def offer(i):
+        if i < 0 or right[i] >= len(parts):
+            return
+        j = right[i]
+        token = parts[i] + parts[j]
+        item = vocab.get(token)
+        if item is not None:
+            heapq.heappush(heap, (-item[1], i, j, len(token)))
+
+    for i in range(len(parts) - 1):
+        offer(i)
+    while heap:
+        _, i, j, length = heapq.heappop(heap)
+        if (
+            not parts[i]
+            or not parts[j]
+            or right[i] != j
+            or len(parts[i]) + len(parts[j]) != length
+        ):
+            continue
+        parts[i] += parts[j]
+        parts[j] = b""
+        right[i] = right[j]
+        if right[i] < len(parts):
+            left[right[i]] = i
+        offer(left[i])
+        offer(i)
     ids = [1]
     for p in parts:
+        if not p:
+            continue
         ids.extend([vocab[p][0]] if p in vocab else [b + 3 for b in p])
     if len(ids) > 512:
         raise ValueError("Scene exceeds 512 tokens. Review manually.")
@@ -134,7 +157,7 @@ class Block(nn.Module):
         self.heads = heads
         self.w = nn.ParameterDict(weights)
 
-    def forward(self, x):
+    def attend(self, x):
         b, n, d = x.shape
         h = d // self.heads
         freq = 10000 ** (-torch.arange(0, h, 2, device=x.device).float() / h)
@@ -153,7 +176,14 @@ class Block(nn.Module):
             for key in ("wq", "wk", "wv")
         ]
         y = F.scaled_dot_product_attention(rotate(q), rotate(k), v, is_causal=True)
-        x = x + F.linear(y.transpose(1, 2).reshape(b, n, d), self.w["attention_wo"])
+        return y.transpose(1, 2).reshape(b, n, d)
+
+    def forward(self, x):
+        return self.finish(x, self.attend(x))
+
+    def finish(self, x, y):
+        d = x.size(-1)
+        x = x + F.linear(y, self.w["attention_wo"])
         z = F.rms_norm(x, (d,), self.w["ffn_norm"], 1e-5)
         return x + F.linear(
             F.silu(F.linear(z, self.w["feed_forward_w1"]))
@@ -188,16 +218,34 @@ class Backbone(nn.Module):
                         if key.startswith(prefix)
                     }
                     self.blocks.append(Block(weights).requires_grad_(False))
-        self.blocks[-1].float().requires_grad_(True)
+        self.blocks[-1].float()
+        self.blocks[-1].w["attention_wo"].requires_grad_(True)
 
-    def forward(self, texts):
-        seqs = [encode(t, self.vocab) for t in texts]
+    @torch.no_grad()
+    def features(self, seqs):
+        """Cache the residual and pre-projection attention for the last readout token."""
+        lengths = [len(s) for s in seqs]
+        n = max(lengths)
         ids = torch.tensor(
-            [s + [0] * (max(map(len, seqs)) - len(s)) for s in seqs], device="cuda"
+            [s + [0] * (n - len(s)) for s in seqs], device=self.norm.device
         )
+        rows = torch.arange(len(seqs), device=ids.device)
+        last = torch.tensor(lengths, device=ids.device) - 1
         x = F.embedding(ids, self.embedding)
-        for block in self.blocks[:-1]:
+        tiles = []
+        seq = torch.arange(n, device=ids.device)[None, :]
+        parts = (seq * 8 // (last[:, None] + 1)).clamp(max=7)
+        pool = F.one_hot(parts, 8).transpose(1, 2).float() * (
+            seq <= last[:, None]
+        ).unsqueeze(1)
+        pool = (pool / pool.sum(-1, keepdim=True).clamp_min(1)).to(x.dtype)
+        for i, block in enumerate(self.blocks[:-1]):
             x = block(x)
-        x = self.blocks[-1](x.float())
-        last = x[range(len(seqs)), [len(s) - 1 for s in seqs]]
-        return F.rms_norm(last, (4096,), self.norm.float(), 1e-5)
+            if i in (7, 15, 23):
+                tiles.append(pool @ x)
+        attended = self.blocks[-1].attend(x.float())[rows, last]
+        return x[rows, last].float(), attended, torch.cat(tiles, 1)
+
+    def readout(self, residual, attended):
+        x = self.blocks[-1].finish(residual, attended)
+        return F.rms_norm(x, (4096,), self.norm.float(), 1e-5)

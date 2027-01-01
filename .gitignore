@@ -5,5 +5,10 @@ __pycache__/
 *.pt
 *.part
 *.jsonl
+*.pem
+*.key
+*.pub
+*.log
 runs/
 data/
+.ruff_cache/

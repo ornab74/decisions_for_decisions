@@ -1,0 +1,27 @@
+{
+  "scenario": "fork-2s-v1",
+  "input": "SIMULATED",
+  "pairs": 360,
+  "time_seconds": [
+    -1,
+    0,
+    2
+  ],
+  "pixels_metres": 1,
+  "ordinary": {
+    "provenance": "DERIVED",
+    "accuracy": {
+      "local": 0.5,
+      "nonlocal": 0.5
+    },
+    "bound": 0.5
+  },
+  "fictional": {
+    "provenance": "ASSUMED-IMPOSSIBLE",
+    "axiom": "retrocausal_query",
+    "accuracy": 1.0,
+    "corrupt_every_fifth_pair": 0.800000011920929
+  },
+  "real_evidence": null,
+  "vision_sha256": "d478b69e24deb1bd074711c0baa8c7e9649359ef35e43b3e96a0691a2304be7c"
+}

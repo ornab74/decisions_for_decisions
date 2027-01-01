@@ -1,0 +1,17 @@
+{
+  "sha256": "c6bde750d8fe0d301e17a1526763e2e7a41f831638fb3d7c348725344c3de51c",
+  "screen": {
+    "accepted": 18933,
+    "inconsistent": 3945
+  },
+  "circuit_entropy_bits": 3.3073954490344537,
+  "counts": {
+    "train": 9505,
+    "dev": 1225,
+    "route": 2492,
+    "cal": 2488,
+    "test": 1164,
+    "stress": 895,
+    "challenge": 1164
+  }
+}
