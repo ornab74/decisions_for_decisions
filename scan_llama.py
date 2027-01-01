@@ -99,7 +99,9 @@ class ScanBackbone(nn.Module):
         super().__init__()
         self.device = device
         self.dtype = torch.bfloat16
-        if device == "cuda" and not torch.cuda.is_bf16_supported(including_emulation=False):
+        if device == "cuda" and not torch.cuda.is_bf16_supported(
+            including_emulation=False
+        ):
             self.dtype = torch.float16
         if device == "cpu" and not fast_bf16():
             # Retain the training-time BF16 rounding of the base weights, but
@@ -135,7 +137,11 @@ class ScanBackbone(nn.Module):
         return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
 
     def check_file(self):
-        if self.signature(self.path.stat()) != self.identity:
+        # Windows can expose different st_dev/st_ino representations through
+        # stat(path) and fstat(fd). Compare two open handles on every platform.
+        with self.path.open("rb") as current:
+            identity = self.signature(os.fstat(current.fileno()))
+        if identity != self.identity:
             raise RuntimeError(
                 "The verified Llama base changed. Restart and verify the model."
             )

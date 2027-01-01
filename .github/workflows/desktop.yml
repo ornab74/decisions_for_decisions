@@ -1,6 +1,11 @@
 name: Windows and Linux desktop
 on:
   workflow_dispatch:
+    inputs:
+      windows_only:
+        description: Run only the Windows installer and model checks
+        type: boolean
+        default: false
   push:
     tags:
       - 'v[0-9]*'
@@ -8,19 +13,15 @@ permissions:
   contents: read
 jobs:
   build:
-    name: ${{ matrix.label }}
+    name: &platform ${{ matrix.os == 'windows-2025' && 'Windows-x64' || matrix.os == 'ubuntu-22.04' && 'Linux-x64' || 'Linux-arm64' }}
+    env:
+      PACKAGE_PLATFORM: *platform
     runs-on: ${{ matrix.os }}
     timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - label: Windows-x64
-            os: windows-2025
-          - label: Linux-x64
-            os: ubuntu-22.04
-          - label: Linux-arm64
-            os: ubuntu-24.04-arm
+        os: ${{ fromJSON(inputs.windows_only && '["windows-2025"]' || '["windows-2025","ubuntu-22.04","ubuntu-24.04-arm"]') }}
     steps:
       - name: Fetch the exact public commit using Git's native object format
         shell: bash
@@ -62,7 +63,7 @@ jobs:
             sudo apt-get install -y xvfb xauth
           fi
           python scripts/package_release.py
-          package=RoadReview-2.0.0-${{ matrix.label }}
+          package=RoadReview-2.0.0-${{ env.PACKAGE_PLATFORM }}
           bash dist/RoadReview/install.sh
           "$HOME/.local/bin/road-review" --version
           xvfb-run -a -s '-screen 0 1366x900x24' python scripts/measure_linux.py \
@@ -98,10 +99,10 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/package_release.py --checksums
-          mv release/SHA256SUMS.txt "release/${{ matrix.label }}.sha256"
+          mv release/SHA256SUMS.txt "release/${{ env.PACKAGE_PLATFORM }}.sha256"
       - uses: actions/upload-artifact@v4
         with:
-          name: RoadReview-${{ matrix.label }}
+          name: RoadReview-${{ env.PACKAGE_PLATFORM }}
           path: release/*
           if-no-files-found: error
           compression-level: 0

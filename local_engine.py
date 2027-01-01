@@ -47,7 +47,7 @@ class LocalClient:
                 raise ValueError(f"Expected a regular weight file at {path}")
             if not path.is_file():
                 raise RuntimeError(
-                    f"Missing {name}. Use Models → Install, /download or setup."
+                    f"Missing {name}. Choose Install and activate in Models, /download or setup."
                 )
             st = path.stat()
             if st.st_size != FILES[name][0]:

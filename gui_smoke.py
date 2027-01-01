@@ -131,7 +131,7 @@ def check_window(ui, folder, *, benchmark=False):
             raise RuntimeError("Vision tab did not load")
         mark("motion")
         ui.tabs.set("Models")
-        ui.models.start(check=True)
+        ui.models.start(check=True, remember=False)
         yield
         if not ui.models.current.cget("text").startswith("Verified"):
             raise RuntimeError("Verification panel failed")

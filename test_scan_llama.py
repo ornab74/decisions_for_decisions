@@ -1,6 +1,9 @@
 """Fast checks for attention equivalence, precision selection and model boundaries."""
 
+import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import torch
@@ -37,6 +40,25 @@ class PrefixAttention(unittest.TestCase):
         b = scan_llama.PrefixBatch([[1, 3], [1, 2]], "cpu")
         self.assertEqual(a.ids.tolist(), [1, 2, 3])
         self.assertEqual(b.ids.tolist(), [1, 3, 2])
+
+    def test_weight_identity_uses_matching_handle_metadata(self):
+        from scan_llama import ScanBackbone
+
+        base = ScanBackbone.__new__(ScanBackbone)
+        with tempfile.TemporaryDirectory() as d:
+            base.path = Path(d) / "model.bin"
+            base.path.write_bytes(b"original")
+            with base.path.open("rb") as first:
+                base.identity = base.signature(os.fstat(first.fileno()))
+            with patch.object(
+                Path, "stat", side_effect=AssertionError("mixed file identities")
+            ):
+                base.check_file()
+            other = Path(d) / "new.bin"
+            other.write_bytes(b"modified")
+            other.replace(base.path)
+            with self.assertRaisesRegex(RuntimeError, "base changed"):
+                base.check_file()
 
     def test_device_choices(self):
         with patch("torch.cuda.is_available", return_value=False):

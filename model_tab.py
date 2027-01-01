@@ -155,7 +155,7 @@ class Models:
         ):
             self.start(check=False)
 
-    def start(self, *, check):
+    def start(self, *, check, remember=True):
         if self.app.busy or not self.local:
             return
         if not self.path.get().strip():
@@ -170,17 +170,23 @@ class Models:
 
         def load():
             client.configure(folder, device, remember=False)
-            return client.setup(check=check)
+            return client.setup(check=check, remember=remember)
 
         self.app.dispatch(load, self.app.ready, self.failed)
 
     def failed(self, error):
-        self.app.link.configure(
-            text="Setup required    /    Models", text_color=COLORS["Medium"]
-        )
+        self.app.link.configure(text="Setup required", text_color=COLORS["Medium"])
         self.app.digest.configure(text="No verified local model")
         if self.local:
-            self.current.configure(text=str(error)[:172], text_color=COLORS["Medium"])
+            self.current.configure(
+                text=(
+                    "Choose Install and activate to prepare Llama 2 on this device."
+                    if str(error).startswith("Missing ")
+                    and not (self.app.client.models / "llama.bin").exists()
+                    else str(error)[:172]
+                ),
+                text_color=COLORS["Medium"],
+            )
             self.bar.set(0)
 
     def update(self, stage, done, total):

@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-REVISION = "8cde207e556dcfb29b62884a8e8f6c6f4d544f5a851e5b619206f1f172ff616b"
+REVISION = "98f088b44d41444bf128df8dff5fa1c60110f044f0979c4ecf3f15a1cc91024e"
 RAW = f"https://raw.githubusercontent.com/ornab74/decisions_for_decisions/{REVISION}/"
 BASE_URL = "https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGML/resolve/main/llama-2-7b-chat.ggmlv3.q8_0.bin"
 FILES = {
