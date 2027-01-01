@@ -1,6 +1,14 @@
-# Simulation results
+# Results and limitations
 
-All model results below come from synthetic scenes. The risk target is a rule in [simulate.py](simulate.py). The reported scores measure agreement with that rule. No measured road outcomes, cameras or verified crash probabilities appear in these tests.
+## Destination study with observed pavement
+
+The frozen destination-only model predicted **Low at all 411 eligible Finnish stations** in a single winter check. It matched 12 of 411 derived pavement bands (2.92%) and missed all 162 High bands. Always Medium matched 237 of 411. The local control made the same categorical predictions. Road surface categories are a proxy and cannot measure a person's travel risk. [Protocol](results/FIELD_PROTOCOL.md) · [Scores](results/field-scores.json) · [Input sensitivity after the test](results/sensitivity.json)
+
+For Linux desktop scans, memory measurements, disk use and timing, see [system requirements](REQUIREMENTS.md). [Portable parity](results/parity.json) checks whether the implementation preserved the CPU and motion models. It supplies no evidence of real-world accuracy.
+
+## Simulation results
+
+The scene and motion results below come from synthetic inputs. The risk target is a rule in [simulate.py](simulate.py). The reported scores measure agreement with that rule. No measured road outcomes, cameras or verified crash probabilities appear in these tests.
 
 ## H200 run
 

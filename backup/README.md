@@ -23,3 +23,18 @@ python scripts/restore_h200.py --out ../restored-h200 --download-base
 An existing base needs about 7.3 GB of additional space for a full restore. A new download plus restore needs about 14.5 GB. The script checks every byte count and digest, verifies the original reports and puts [the replay script](replay.sh) outside the restored project. Downloading and restoring never create a server or launch a training job.
 
 For a separate research reproduction on a compatible machine, install Python 3.12, NumPy 2.2.6 and PyTorch 2.7.1 with CUDA 12.6. The original hardware used BF16 on one NVIDIA H200. From the restored root, `bash replay.sh` runs the three original training, vision and prediction commands with output redirected to `decision/replay`. Floating point differences across drivers and hardware can affect the resulting weights. Use the preserved checkpoint for exact inference.
+
+## Independent GitHub copy
+
+The [backup release](https://github.com/ornab74/decisions_for_decisions/releases/tag/h200-backup-v1) holds the project archive, original checkpoint, inventory and a second distribution of the pinned Llama base under its own license. The [verification record](verification.json) lists the 15 downloaded assets and the restoration check completed before removal of the H200. The project copy was checked against the original inventory and the decompressed base was verified across all eight parts.
+
+Use the **v1.0.0 source or newer** for the join script, which was added after the original inventory tag. Download all eight `llama-2-7b-q8-*.zip` files and `LLAMA-PARTS.sha256` into a directory called `parts`. Keep the files zipped. In the source checkout, choose a fresh output path for the reassembled base.
+
+```bash
+(cd parts && sha256sum -c LLAMA-PARTS.sha256)
+python scripts/base_parts.py join parts --base llama.bin
+python scripts/restore_h200.py --check --base llama.bin
+python scripts/restore_h200.py --out ../restored-h200 --base llama.bin
+```
+
+The Python join command works on Windows as well. It checks every expected payload length and the complete base SHA-256 before creating the final hard link. Budget at least 23 GB if keeping the parts, the joined base and the restored tree simultaneously. No compute resources are provisioned by any of these commands.

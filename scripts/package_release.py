@@ -82,6 +82,8 @@ def bundle():
     for src, dst in [
         ("docs/road-review.png", "road-review.png"),
         ("docs/START-HERE.txt", "START-HERE.txt"),
+        ("REQUIREMENTS.md", "REQUIREMENTS.md"),
+        ("LOCAL_SETUP.md", "LOCAL_SETUP.md"),
         ("SHA256SUMS", "WEIGHTS.sha256"),
         ("SHA256SUMS.base", "BASE.sha256"),
     ]:
@@ -116,7 +118,7 @@ def checksums():
         [
             p
             for p in OUT.glob("RoadReview-*")
-            if p.is_file() and p.suffix in (".zip", ".exe", ".gz")
+            if p.is_file() and p.suffix in (".zip", ".exe", ".gz", ".json")
         ]
     )
     if not paths:

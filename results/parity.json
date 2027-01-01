@@ -1,0 +1,31 @@
+{
+  "device": "CPU",
+  "torch": "2.16.0+cpu",
+  "numpy": "2.3.5",
+  "approved_zip_sha256": "d8335eb5cead4c6fcafb70a5ca2fd61b70fc02d4ecabaec81e48d0d746e0c0a7",
+  "tolerance": 1e-05,
+  "scene": {
+    "counts": {
+      "train": 9505,
+      "dev": 1225,
+      "route": 2492,
+      "cal": 2488,
+      "test": 1164,
+      "stress": 895,
+      "challenge": 1164,
+      "grid": 28,
+      "integration": 4
+    },
+    "total": 18965,
+    "withheld": 4671,
+    "matched_choices_actions_and_flags": true,
+    "probabilities": 170685,
+    "max_absolute_error": 8.344650268554688e-07
+  },
+  "motion": {
+    "frame_pairs": 360,
+    "matched_classes": true,
+    "probabilities": 720,
+    "max_absolute_error": 7.748603820800781e-07
+  }
+}

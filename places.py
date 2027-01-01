@@ -10,6 +10,7 @@ import json
 import math
 import re
 import unicodedata
+import zlib
 from dataclasses import dataclass
 from datetime import timedelta, timezone
 from functools import cache
@@ -21,6 +22,7 @@ import numpy as np
 ASSETS = Path(__file__).resolve().parent / "assets"
 PLACE_SHA = "97ce9a411a02a293ba5e0fd8ce7dc5d0677e47f0d3f6d5e0fdf16e10c7d31420"
 REGION_SHA = "fa9daa2ed91f81a322ad05a951eccf927677e94bfabd8a8370778967fdd91dc5"
+INDEX_SHA = "65fffc7e19ad537f049af77b2c0d0a18f98f49f82734c803f856af7a440f34aa"
 ALIASES = {
     "nyc": "new york city",
     "la": "los angeles",
@@ -102,6 +104,51 @@ def checked(name, pin):
     return data
 
 
+class CityRows:
+    """Read only matching records. A CRC narrows the range, never identifies a city."""
+
+    def __init__(self):
+        index_data = checked("places.idx", INDEX_SHA)
+        self.keys, self.offsets = np.frombuffer(index_data, dtype="<u4").reshape(2, -1)
+        raw = io.BytesIO()
+        with gzip.GzipFile(
+            fileobj=io.BytesIO(checked("places.csv.gz", PLACE_SHA))
+        ) as stream:
+            while block := stream.read(256 * 1024):
+                raw.write(block)
+        self.lines = raw.getvalue()
+
+    def get(self, name):
+        key = np.uint32(zlib.crc32(name.encode("utf-8")))
+        start = self.keys.searchsorted(key, side="left")
+        stop = self.keys.searchsorted(key, side="right")
+        rows = []
+        for position in self.offsets[start:stop]:
+            i = int(position)
+            j = self.lines.index(b"\n", i)
+            row = self.lines[i:j].decode("utf-8")
+            identity, city, country, region, lat, lon, people, tz = next(
+                csv.reader([row])
+            )
+            if norm(city) == name:
+                rows.append(
+                    (
+                        city,
+                        country,
+                        region,
+                        float(lat),
+                        float(lon),
+                        int(people),
+                        tz,
+                        identity,
+                    )
+                )
+        return rows or None
+
+    def __contains__(self, name):
+        return bool(self.get(name))
+
+
 @cache
 def index():
     regions = json.loads(checked("regions.json", REGION_SHA))
@@ -117,24 +164,7 @@ def index():
         }
     )
     states = {norm(name): code for code, name in regions["states"].items()}
-    raw = checked("places.csv.gz", PLACE_SHA)
-    db = {}
-    with gzip.open(io.BytesIO(raw), "rt", encoding="utf-8") as stream:
-        for identity, city, country, region, lat, lon, people, tz in csv.reader(stream):
-            key = norm(city)
-            db.setdefault(key, []).append(
-                (
-                    city,
-                    country,
-                    region,
-                    float(lat),
-                    float(lon),
-                    int(people),
-                    tz,
-                    identity,
-                )
-            )
-    return db, countries, states
+    return CityRows(), countries, states
 
 
 def distances(lat, lon, coordinates):

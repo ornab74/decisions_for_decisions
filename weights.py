@@ -9,7 +9,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-REVISION = "d0c27d947d43f2fb421a76f4a7a504d4a82382405e78489ef61071e2ca388a08"
+REVISION = "8cde207e556dcfb29b62884a8e8f6c6f4d544f5a851e5b619206f1f172ff616b"
 RAW = f"https://raw.githubusercontent.com/ornab74/decisions_for_decisions/{REVISION}/"
 BASE_URL = "https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGML/resolve/main/llama-2-7b-chat.ggmlv3.q8_0.bin"
 FILES = {
@@ -32,6 +32,10 @@ FILES = {
     "assets/places.csv.gz": (
         3501404,
         "97ce9a411a02a293ba5e0fd8ce7dc5d0677e47f0d3f6d5e0fdf16e10c7d31420",
+    ),
+    "assets/places.idx": (
+        1293296,
+        "65fffc7e19ad537f049af77b2c0d0a18f98f49f82734c803f856af7a440f34aa",
     ),
     "assets/regions.json": (
         7235,
@@ -78,12 +82,14 @@ BUNDLES = {
         "flow/weights.npz",
         "flow/report.json",
         "assets/places.csv.gz",
+        "assets/places.idx",
         "assets/regions.json",
     ),
     "destination": (
         "flow/weights.npz",
         "flow/report.json",
         "assets/places.csv.gz",
+        "assets/places.idx",
         "assets/regions.json",
     ),
     "cpu": ("cpu/model.pt", "cpu/report.json"),

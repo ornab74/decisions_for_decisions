@@ -1,0 +1,112 @@
+{
+  "study": "Post hoc input sensitivity. No observations or accuracy estimates.",
+  "checkpoint": "814bcef3e5cd26a6b3ced7c123f53dec4255ef120fd3c6d262eaefb423b7ced7",
+  "weather_reports": 0,
+  "design": {
+    "latitude_deg": [
+      -65,
+      -50,
+      -30,
+      0,
+      30,
+      50,
+      65
+    ],
+    "longitude_deg": 0,
+    "population": [
+      1000,
+      null,
+      100000,
+      1000000,
+      4000000
+    ],
+    "dates": [
+      "2027-01-15",
+      "2027-01-16",
+      "2027-07-16",
+      "2027-07-17"
+    ],
+    "hours_utc": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ]
+  },
+  "n": 3360,
+  "conditions_head_dry_contribution_lower_bound": 0.5851979216900214,
+  "dry_prior_lower_bound": 0.5851979345955249,
+  "risk_by_band": {
+    "Low": {
+      "count": 3144,
+      "split_votes": 2
+    },
+    "Medium": {
+      "count": 216,
+      "split_votes": 6
+    },
+    "High": {
+      "count": 0,
+      "split_votes": 0
+    }
+  },
+  "risk_score_ranges": {
+    "Low": {
+      "min": 0.1871241908327499,
+      "max": 0.7406634465040548
+    },
+    "Medium": {
+      "min": 0.12413021237624912,
+      "max": 0.5259261244727533
+    },
+    "High": {
+      "min": 0.12255079666418818,
+      "max": 0.28733582353507353
+    }
+  },
+  "labels": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "local_rows_nonlocal_columns": [
+    [
+      3142,
+      0,
+      0
+    ],
+    [
+      2,
+      216,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ]
+  ],
+  "median_occupancy_total_variation": 0.1268795957696358,
+  "median_largest_band_change": 0.0009424561112978125,
+  "max_absolute_band_change": 0.003036715182630212
+}

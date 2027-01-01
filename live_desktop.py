@@ -542,7 +542,7 @@ class Console:
         self.root.destroy()
 
 
-def open_live(client, folder, *, smoke=False):
+def open_live(client, folder, *, smoke=False, benchmark=False):
     ctk.set_appearance_mode("dark")
     ctk.DrawEngine.preferred_drawing_method = "polygon_shapes"
     root = ctk.CTk(fg_color=BG)
@@ -552,10 +552,10 @@ def open_live(client, folder, *, smoke=False):
         ctk.set_window_scaling(max(0.58, scale))
         ctk.set_widget_scaling(max(0.58, scale))
     ui = Console(root, client, folder)
-    if smoke:
+    if smoke or benchmark:
         from gui_smoke import check_window
 
-        finish = check_window(ui, folder)
+        finish = check_window(ui, folder, benchmark=benchmark)
     root.mainloop()
-    if smoke:
+    if smoke or benchmark:
         finish()

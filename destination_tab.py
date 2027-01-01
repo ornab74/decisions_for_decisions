@@ -290,9 +290,9 @@ class Trip:
         self.match.configure(
             text=f"{report['destination']['match']}   ·   {clock:%H:%M}   ·   {report['destination']['resolution']}"
         )
-        self.elapsed.configure(
-            text=f"{report['source']}    /    {report['elapsed_ms'] / 1000:.1f} s"
-        )
+        ms = report["elapsed_ms"]
+        duration = f"{ms:.0f} ms" if ms < 1000 else f"{ms / 1000:.1f} s"
+        self.elapsed.configure(text=f"{report['source']}    /    {duration}")
         self.progress.set(1)
         if wx["stations"]:
             st = wx["stations"][0]

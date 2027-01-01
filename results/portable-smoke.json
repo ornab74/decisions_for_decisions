@@ -1,0 +1,152 @@
+{
+  "device": "CPU",
+  "checkpoint_sha256": "35004743025c7505b7b437969c71c41c65f7438baae5b139b3f74c6380b22ccc",
+  "base_sha256": null,
+  "same_instance": true,
+  "sequential": true,
+  "scenario_source": "SIMULATED",
+  "rounds": 2,
+  "checks": 16,
+  "model_ms": {
+    "min": 0.41,
+    "median": 0.46,
+    "p95": 2.18,
+    "max": 2.18
+  },
+  "roundtrip_ms": {
+    "min": 6.8,
+    "median": 10.16,
+    "p95": 12.21,
+    "max": 12.21
+  },
+  "records": [
+    {
+      "source": "NAZA",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.63,
+      "roundtrip_ms": 9.69
+    },
+    {
+      "source": "NAZA",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.5,
+      "roundtrip_ms": 7.27
+    },
+    {
+      "source": "NAZA",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.56,
+      "roundtrip_ms": 11.8
+    },
+    {
+      "source": "NAZA",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 0.48,
+      "roundtrip_ms": 9.9
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.41,
+      "roundtrip_ms": 12.21
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.42,
+      "roundtrip_ms": 6.8
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.43,
+      "roundtrip_ms": 8.98
+    },
+    {
+      "source": "Roadscanner",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 0.52,
+      "roundtrip_ms": 10.94
+    },
+    {
+      "source": "NAZA",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.45,
+      "roundtrip_ms": 11.59
+    },
+    {
+      "source": "NAZA",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.48,
+      "roundtrip_ms": 8.1
+    },
+    {
+      "source": "NAZA",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.52,
+      "roundtrip_ms": 11.94
+    },
+    {
+      "source": "NAZA",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 0.42,
+      "roundtrip_ms": 11.78
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]lexical[/action]",
+      "model_ms": 2.18,
+      "roundtrip_ms": 9.97
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.43,
+      "roundtrip_ms": 10.34
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]lexical[/action]",
+      "model_ms": 0.45,
+      "roundtrip_ms": 12.04
+    },
+    {
+      "source": "Roadscanner",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 0.42,
+      "roundtrip_ms": 9.17
+    }
+  ]
+}

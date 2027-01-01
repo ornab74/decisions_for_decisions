@@ -114,7 +114,9 @@ def scene_prediction(scene):
         raise ValueError("Nonfinite model output")
     levels = scores.argmax(-1)
     reasons = unsupported(scene)
-    if novelty > 0.15:
+    # Mirror road.load's float32 tensor.item() comparison for review flags.
+    # Temperature selection above uses a tensor-to-tensor threshold instead.
+    if float(np.float32(novelty)) > 0.15:
         reasons.append("unfamiliar wording")
     if scores.max(-1).min() < 0.70:
         reasons.append("uncertain choice")

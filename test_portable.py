@@ -33,6 +33,21 @@ class Portable(unittest.TestCase):
         for scene, expected in cases():
             self.assertEqual(self.client.predict(scene)["label"], expected)
 
+    def test_novelty_at_fifteen_percent(self):
+        scene = {
+            "road_type": "city street",
+            "weather": "high clouds with clear view",
+            "traffic": "cars moving at steady intervals",
+            "obstacles": "no obstacles in sight",
+            "sensor_notes": "stones scattered on pavement",
+        }
+        result = self.client.predict(scene)
+        self.assertIn("unfamiliar wording", result["flags"])
+        self.assertIsNone(result["label"])
+        self.assertAlmostEqual(
+            result["answers"]["risk"]["scores"]["High"], 0.9920144, places=5
+        )
+
     def test_raster(self):
         x, y = trajectories()
         self.assertEqual(len(x), len(y))

@@ -71,6 +71,10 @@ def command_line(argv):
         "replay", help="repeat the frozen Seattle check, including the original clock"
     )
     sub.add_parser("gui-test", help="test all packaged tabs in a desktop session")
+    if sys.platform == "linux":
+        sub.add_parser(
+            "gui-benchmark", help="measure RAM and scan time in the Linux GUI"
+        )
     args = parser.parse_args(argv or ["gui"])
     if (
         args.command in ("gui", "tui", "destination", "scene")
@@ -211,10 +215,15 @@ def main():
 
         print("Seattle reference replay / fixed query time")
         print(destination.summary(replay(client)))
-    elif cmd in ("gui", "gui-test"):
+    elif cmd in ("gui", "gui-test", "gui-benchmark"):
         from live_desktop import open_live
 
-        open_live(client, ROOT / "h200", smoke=cmd == "gui-test")
+        open_live(
+            client,
+            ROOT / "h200",
+            smoke=cmd == "gui-test",
+            benchmark=cmd == "gui-benchmark",
+        )
     elif cmd == "tui":
         from terminal_ui import Terminal
 

@@ -15,6 +15,10 @@ Extract the archive first. In the RoadReview folder run ./RoadReview
 for the desktop or ./RoadReview tui in a terminal. The optional
 ./install.sh creates per-user application shortcuts and a command in
 ~/.local/bin. No administrator rights or environment keys are needed.
+For the offline GUI, allow 256 MiB of available memory in addition to
+the desktop and 400 MiB of disk space during installation. Read
+REQUIREMENTS.md for measurements. Run ./RoadReview gui-benchmark in
+a Linux desktop terminal to repeat the five-tab workload offline.
 
 FIRST RUN
 Choose Destination, enter a city and region or decimal coordinates and
