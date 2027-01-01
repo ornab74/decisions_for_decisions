@@ -1,0 +1,216 @@
+{
+  "device": "NVIDIA H200",
+  "checkpoint_sha256": "814bcef3e5cd26a6b3ced7c123f53dec4255ef120fd3c6d262eaefb423b7ced7",
+  "base_sha256": "3bfdde943555c78294626a6ccd40184162d066d39774bd2c98dae24943d32cc3",
+  "same_instance": true,
+  "sequential": true,
+  "scenario_source": "SIMULATED",
+  "rounds": 3,
+  "checks": 24,
+  "model_ms": {
+    "min": 39.35,
+    "median": 40.71,
+    "p95": 50.29,
+    "max": 50.7
+  },
+  "roundtrip_ms": {
+    "min": 92.23,
+    "median": 100.78,
+    "p95": 122.49,
+    "max": 129.34
+  },
+  "records": [
+    {
+      "source": "NAZA",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]blend[/action]",
+      "model_ms": 45.9,
+      "roundtrip_ms": 114.67
+    },
+    {
+      "source": "NAZA",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]blend[/action]",
+      "model_ms": 40.39,
+      "roundtrip_ms": 110.41
+    },
+    {
+      "source": "NAZA",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]blend[/action]",
+      "model_ms": 40.45,
+      "roundtrip_ms": 100.15
+    },
+    {
+      "source": "NAZA",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 39.35,
+      "roundtrip_ms": 105.92
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]blend[/action]",
+      "model_ms": 40.29,
+      "roundtrip_ms": 106.97
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]blend[/action]",
+      "model_ms": 50.7,
+      "roundtrip_ms": 122.49
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]blend[/action]",
+      "model_ms": 39.64,
+      "roundtrip_ms": 97.64
+    },
+    {
+      "source": "Roadscanner",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 50.29,
+      "roundtrip_ms": 109.93
+    },
+    {
+      "source": "NAZA",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]blend[/action]",
+      "model_ms": 41.43,
+      "roundtrip_ms": 100.69
+    },
+    {
+      "source": "NAZA",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]blend[/action]",
+      "model_ms": 40.82,
+      "roundtrip_ms": 96.21
+    },
+    {
+      "source": "NAZA",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]blend[/action]",
+      "model_ms": 39.76,
+      "roundtrip_ms": 98.76
+    },
+    {
+      "source": "NAZA",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 40.72,
+      "roundtrip_ms": 98.84
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]blend[/action]",
+      "model_ms": 41.48,
+      "roundtrip_ms": 102.94
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]blend[/action]",
+      "model_ms": 40.7,
+      "roundtrip_ms": 102.93
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]blend[/action]",
+      "model_ms": 42.72,
+      "roundtrip_ms": 100.86
+    },
+    {
+      "source": "Roadscanner",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 41.97,
+      "roundtrip_ms": 101.94
+    },
+    {
+      "source": "NAZA",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]blend[/action]",
+      "model_ms": 40.84,
+      "roundtrip_ms": 129.34
+    },
+    {
+      "source": "NAZA",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]blend[/action]",
+      "model_ms": 39.61,
+      "roundtrip_ms": 92.23
+    },
+    {
+      "source": "NAZA",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]blend[/action]",
+      "model_ms": 39.68,
+      "roundtrip_ms": 96.28
+    },
+    {
+      "source": "NAZA",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 41.22,
+      "roundtrip_ms": 113.17
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Low",
+      "label": "Low",
+      "action": "[action]blend[/action]",
+      "model_ms": 40.86,
+      "roundtrip_ms": 98.13
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "Medium",
+      "label": "Medium",
+      "action": "[action]blend[/action]",
+      "model_ms": 40.23,
+      "roundtrip_ms": 93.69
+    },
+    {
+      "source": "Roadscanner",
+      "expected": "High",
+      "label": "High",
+      "action": "[action]blend[/action]",
+      "model_ms": 40.58,
+      "roundtrip_ms": 92.77
+    },
+    {
+      "source": "Roadscanner",
+      "expected": null,
+      "label": null,
+      "action": "[action]review[/action]",
+      "model_ms": 39.82,
+      "roundtrip_ms": 96.29
+    }
+  ]
+}

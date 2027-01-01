@@ -1,0 +1,6 @@
+-r requirements.txt
+waitress==3.0.2
+cryptography==50.0.0
+httpx==0.28.1
+aiosqlite==0.22.1
+tzdata>=2025.2

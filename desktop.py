@@ -6,9 +6,6 @@ from pathlib import Path
 
 import customtkinter as ctk
 
-import vision
-from simulate import ALT, FLOW, GROUND, LABELS, OBJECT, QUESTIONS, ROAD, SKY
-
 BG = "#0d161f"
 PANEL = "#152431"
 MUTED = "#a1b5c5"
@@ -48,6 +45,8 @@ def panel(tab, column):
 
 
 def vision_tab(tab, folder):
+    import vision
+
     left, right = panel(tab, 0), panel(tab, 1)
     label(left, "Two-frame occupancy", 19, bold=True).pack(
         fill="x", padx=24, pady=(17, 0)
@@ -140,8 +139,14 @@ def vision_tab(tab, folder):
     draw()
 
 
-def run(folder, base):
+def run(folder, base, client=None):
+    if client is not None:
+        from live_desktop import open_live
+
+        return open_live(client, folder)
+
     from road import load
+    from simulate import ALT, FLOW, GROUND, LABELS, OBJECT, QUESTIONS, ROAD, SKY
 
     folder = Path(folder)
     ctk.set_appearance_mode("dark")
