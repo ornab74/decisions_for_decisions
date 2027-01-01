@@ -2,10 +2,14 @@ name: Windows and Linux desktop
 on:
   workflow_dispatch:
     inputs:
-      windows_only:
-        description: Run only the Windows installer and model checks
-        type: boolean
-        default: false
+      target:
+        description: Native installer and model checks
+        type: choice
+        default: all
+        options:
+          - all
+          - linux
+          - windows
   push:
     tags:
       - 'v[0-9]*'
@@ -21,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(inputs.windows_only && '["windows-2025"]' || '["windows-2025","ubuntu-22.04","ubuntu-24.04-arm"]') }}
+        os: ${{ fromJSON(inputs.target == 'windows' && '["windows-2025"]' || inputs.target == 'linux' && '["ubuntu-22.04","ubuntu-24.04-arm"]' || '["windows-2025","ubuntu-22.04","ubuntu-24.04-arm"]') }}
     steps:
       - name: Fetch the exact public commit using Git's native object format
         shell: bash
@@ -68,7 +72,7 @@ jobs:
           "$HOME/.local/bin/road-review" --version
           xvfb-run -a -s '-screen 0 1366x900x24' python scripts/measure_linux.py \
             "$HOME/.local/bin/road-review" --archive "release/$package.tar.gz" \
-            > "release/$package-benchmark.json"
+            --output "release/$package-benchmark.json"
           python -c 'import json,sys; print(json.load(open(sys.argv[1]))["summary"])' "release/$package-benchmark.json"
       - name: Test Windows window, TUI and per-user installer
         if: runner.os == 'Windows'

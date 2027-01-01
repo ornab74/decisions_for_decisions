@@ -1,0 +1,94 @@
+{
+  "purpose": "Local classifier equivalence to the original H200. Simulated scenes only.",
+  "backend": {
+    "ready": true,
+    "kind": "llama",
+    "device": "CPU",
+    "engine": "cpu",
+    "torch": "2.16.0+cpu",
+    "threads": 4,
+    "sha256": "814bcef3e5cd26a6b3ced7c123f53dec4255ef120fd3c6d262eaefb423b7ced7",
+    "base_sha256": "3bfdde943555c78294626a6ccd40184162d066d39774bd2c98dae24943d32cc3",
+    "training": "SIMULATED",
+    "instance": "319f4292f0cb"
+  },
+  "executions": [
+    {
+      "prompts": 53,
+      "input_tokens": 2178,
+      "prefix_nodes": 1014,
+      "dtype": "bfloat16",
+      "storage": "streamed",
+      "scan_id": "a0baf4ebe779d0e1ebec5776",
+      "layers": 32,
+      "scenes": 28,
+      "device": "cpu",
+      "elapsed_ms": 173175.78
+    },
+    {
+      "prompts": 53,
+      "input_tokens": 2178,
+      "prefix_nodes": 1014,
+      "dtype": "bfloat16",
+      "storage": "streamed",
+      "scan_id": "ca38af1b058e512100dbf4c8",
+      "layers": 32,
+      "scenes": 28,
+      "device": "cpu",
+      "elapsed_ms": 195910.12
+    },
+    {
+      "prompts": 22,
+      "input_tokens": 595,
+      "prefix_nodes": 319,
+      "dtype": "bfloat16",
+      "storage": "streamed",
+      "scan_id": "e9c2dae9b5fac3db0d8be7e4",
+      "layers": 32,
+      "scenes": 4,
+      "device": "cpu",
+      "elapsed_ms": 115899.42
+    }
+  ],
+  "comparison": {
+    "risk": {
+      "equal_top_choices": 28,
+      "max_absolute_score_delta": 2.2932625142857432e-05,
+      "mean_absolute_score_delta": 1.0862102066216172e-06,
+      "local_scores_sha256": "9f1ab7b03b04ab2be73a00807b723f7af52cd951868cfe14f07124b3209afdb0"
+    },
+    "conditions": {
+      "equal_top_choices": 28,
+      "max_absolute_score_delta": 3.948698577005416e-07,
+      "mean_absolute_score_delta": 9.10531596007217e-09,
+      "local_scores_sha256": "a37402012541fcf7d88b28697425b3118f44a2518c274c7f29a83c3886f00b10"
+    }
+  },
+  "risk_score_bytes_equal_across_local_passes": true,
+  "example_labels": [
+    "Low",
+    "Medium",
+    "High",
+    null
+  ],
+  "seattle_at_reference_time": {
+    "query_time_utc": "2027-01-01T03:57:00+00:00",
+    "local": {
+      "label": "Low",
+      "scores": {
+        "Low": 0.6087778004698634,
+        "Medium": 0.20744586310014237,
+        "High": 0.18377633642999427
+      }
+    },
+    "reference": {
+      "label": "Low",
+      "scores": {
+        "Low": 0.6087777805350819,
+        "Medium": 0.20744633770139542,
+        "High": 0.18377588176352258
+      }
+    }
+  },
+  "procedure": "First batch via road.load directly. Next two via the installed CPU worker. Times include contention with other tests. See scripts/check_local.py for a single-session repetition."
+}

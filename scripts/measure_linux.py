@@ -123,6 +123,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("executable", type=Path)
     p.add_argument("--archive", type=Path)
+    p.add_argument("--output", type=Path, help="write only the structured report here")
     p.add_argument("--models", type=Path)
     p.add_argument("--device", choices=("auto", "cpu", "cuda"), default="cpu")
     args = p.parse_args()
@@ -195,7 +196,11 @@ def main():
         "gui_scan_ms": [s["wall_ms"] for s in scans],
         "tui_with_load_ms": tui["wall_ms"],
     }
-    print(json.dumps(dict(report, desktop=desktop, tui=tui), indent=2))
+    body = json.dumps(dict(report, desktop=desktop, tui=tui), indent=2, allow_nan=False)
+    if args.output:
+        args.output.write_text(body + "\n", encoding="utf-8")
+    else:
+        print(body)
 
 
 if __name__ == "__main__":
