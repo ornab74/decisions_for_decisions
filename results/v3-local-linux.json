@@ -1,0 +1,59 @@
+{
+  "method": "Linux GUI for four public cities, combined RSS sampled from /proc every 200 ms during the session. The process tree includes the actual PyTorch worker. The kernel file cache outside these processes and GPU memory are excluded.",
+  "platform": "Debian Linux x86_64, native BF16, CPU, 4 threads",
+  "gui_peak_kib": 106616,
+  "worker_peak_kib": 2101112,
+  "simultaneous_peak_kib": 2192472,
+  "samples": 2064,
+  "scans": [
+    {
+      "city": "London, GB",
+      "model_ms": 133286.75,
+      "wall_ms": 134675.56,
+      "scan_id": "5a1856bae6e9737430c4b739",
+      "peak_since_previous_scan_kib": 2137604
+    },
+    {
+      "city": "Sydney, NSW, AU",
+      "model_ms": 121666.2,
+      "wall_ms": 121758.2,
+      "scan_id": "ae9cd11cb7915b5b47a62210",
+      "peak_since_previous_scan_kib": 2187308
+    },
+    {
+      "city": "Seattle, WA, US",
+      "model_ms": 110914.36,
+      "wall_ms": 110995.27,
+      "scan_id": "a3b3a2697e91bbedab86b4c1",
+      "peak_since_previous_scan_kib": 2192472
+    },
+    {
+      "city": "Tokyo, JP",
+      "model_ms": 148492.0,
+      "wall_ms": 148842.34,
+      "scan_id": "67a6bff8ac69abf4df2003a6",
+      "peak_since_previous_scan_kib": 2182072
+    }
+  ],
+  "file_bytes": {
+    "h200/report.json": 29403,
+    "h200/model.pt": 75367623,
+    "llama.bin": 7160799872
+  },
+  "application": {
+    "apparent_bytes": 139796892,
+    "allocated_bytes": 143130624
+  },
+  "engines": {
+    "apparent_bytes": 946177099,
+    "allocated_bytes": 989040640
+  },
+  "runtime_python": {
+    "apparent_bytes": 103975627,
+    "allocated_bytes": 113504256
+  },
+  "manifest_sha256": "314991594cd54e6ac3b2b4a4358b3598fbe1fc7b04e0a89812c6c07d98fb0462",
+  "archive_bytes": 58442810,
+  "archive_sha256": "6079181c78a3d0d914f39223b74e0430de284d11fa2270aa5c83e10192dee083",
+  "note": "Local pre-release Linux build. Separate processes such as the development server are not included."
+}
