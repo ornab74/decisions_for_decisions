@@ -1,5 +1,17 @@
 # Road review
 
+## Six Minutes Ahead
+
+| [<img src="docs/film/Poster.jpg" width="440" alt="Six Minutes Ahead poster showing a red light through a rain-streaked windscreen">](https://github.com/ornab74/decisions_for_decisions/releases/download/film-six-minutes-ahead/Six-Minutes-Ahead.mp4) | [<img src="docs/film/Preview.gif" width="440" alt="Animated preview of London traffic, the simulation grid and the Tokyo result">](https://github.com/ornab74/decisions_for_decisions/releases/download/film-six-minutes-ahead/Opening.mp4) |
+|:---:|:---:|
+| **[▶ Watch the full documentary](https://github.com/ornab74/decisions_for_decisions/releases/download/film-six-minutes-ahead/Six-Minutes-Ahead.mp4)** · 24:45 | **[▶ Watch the preview](https://github.com/ornab74/decisions_for_decisions/releases/download/film-six-minutes-ahead/Opening.mp4)** · 1:59 |
+
+What can a city name tell you about the next six minutes on the road? Follow Graylan’s work from NAZA and Roadscanner to four local Llama 2 runs. The film imagines two collisions. The software simulates traffic queues, and its ability to predict real crashes remains unproven.
+
+[Film release, English subtitles and checksums](https://github.com/ornab74/decisions_for_decisions/releases/tag/film-six-minutes-ahead) · GitHub may download the MP4 for playback in your video player.
+
+---
+
 **3.0 · Windows and Linux · Local Llama 2 7B · GUI and terminal**
 
 Enter one city or a coordinate pair. Road review feeds the **place, coordinates, local time and 81 simulated cells directly into Llama 2 7B**. Two attention graphs run within the same forward pass. The application displays the predicted queue occupancy band six simulated minutes later, the three raw class logits, their softmax percentages and a comparison with long edges turned off.
